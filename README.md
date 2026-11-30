@@ -1,0 +1,47 @@
+# Wissensbasis der Schwarm-Bürokratie
+
+Hier entsteht das Schwarmwissen über Verwaltungsvorgänge: je Vorgang ein Modul, das beschreibt, wer betroffen ist, was zusteht oder zu tun ist, welches Formular wo gilt und auf welcher Rechtsgrundlage. KI-Agenten lesen diese Module und arbeiten damit Menschen und Unternehmen zu. Die Person entscheidet und reicht selbst ein.
+
+> **Stand:** Konzeptphase. Eine Förderung beim Prototype Fund ist beantragt. Dieses Repository enthält noch keine Module und keinen Code. Was hier steht, beschreibt den Plan.
+
+Worum es im Ganzen geht, steht auf der [Projektseite](https://github.com/schwarm-buerokratie).
+
+## Was hier entsteht
+
+### Das Modulformat
+
+Jeder Vorgang wird ein Modul aus Markdown-Dateien, versioniert in Git. Das Format ist offen und für Agenten gedacht, bleibt aber für Menschen lesbar:
+
+- **Beschreibung** des Vorgangs in Klartext, mit Quellen und Rechtsgrundlagen.
+- **Blöcke mit festem Schema** für Bedingungen, Fristen und Formularfelder. So lassen sich die Angaben maschinell prüfen.
+- **Ein Skill**, der dem Agenten den Ablauf erklärt und die Grenzen nennt: was er vorbereiten darf, wo er auf eine Beratungsstelle verweist.
+- **Testfälle** mit Musterhaushalten oder Musterbetrieben und dem erwarteten Ergebnis.
+
+Das Format wird im Juni 2027 veröffentlicht, zusammen mit einer Vorlage für neue Module.
+
+### Die ersten Vorgänge
+
+| Vorgang | Für wen | geplant |
+|---|---|---|
+| Elterngeld | Familien | Juli 2027 |
+| Wohngeld | Haushalte mit wenig Einkommen | September 2027 |
+| Künstlersozialabgabe | Unternehmen und Selbstständige, die künstlerische oder publizistische Leistungen einkaufen | Oktober 2027 |
+
+Für die Berechnung binden wir [GETTSIM](https://github.com/iza-institute-of-labor-economics/gettsim) ein. Erste Tests: Ein Musterhaushalt beim Wohngeld stimmt auf den Euro mit dem Rechner des Bauministeriums überein, ein Musterfall beim Elterngeld bis auf wenige Cent mit der gesetzlichen Formel.
+
+### Wie das Wissen gepflegt wird
+
+Wissen über Vorgänge veraltet, sobald niemand es pflegt. Deshalb sind diese Wege geplant:
+
+- Nach einem abgeschlossenen Antrag kann der Agent einen Erfahrungsbericht ohne Personendaten einreichen, nur mit Zustimmung der Person.
+- Tests und ein Prüf-Agent prüfen Beiträge vor, Patinnen und Paten eines Vorgangs geben sie frei.
+- Wächter melden, wenn sich Gesetze oder Formulare ändern.
+
+## Mitmachen
+
+Noch ist vieles offen, und genau jetzt lassen sich Format und Vorgehen mitgestalten. Wie du beitragen kannst, steht in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lizenzen
+
+- Code in diesem Repository: [AGPL-3.0](LICENSE)
+- Wissen und Inhalte (Modulbeschreibungen, Testfälle, Dokumentation): [CC BY 4.0](LICENSE-CONTENT.md)
