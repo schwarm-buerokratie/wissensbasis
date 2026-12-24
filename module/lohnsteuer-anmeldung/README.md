@@ -1,12 +1,14 @@
 # Lohnsteuer-Anmeldung für den eigenen Geschäftsführer
 
-*Reifegrad 1, Entwurf. Recherchiert und gerechnet nach dem amtlichen Programmablaufplan, aber noch von keiner Fachperson geprüft und noch nicht mit einem echten Vorgang durchlaufen. Keine Steuerberatung.*
+*Reifegrad 1, Entwurf. Regeln mit Testfällen und ein Rechner nach dem amtlichen Programmablaufplan sind da, an einem echten Jahresverlauf 2026 einer Kanzlei-Abrechnung auf den Cent nachgeprüft. Reifegrad 2 ist erreicht, sobald die erste echte Anmeldung damit vorbereitet ist (geplant für den Anmeldezeitraum Januar 2027). Ohne Fachbegleitung. Keine Steuerberatung.*
+
+Modulpate: [@jakobwowy](https://github.com/jakobwowy) · Diskussion und Fortschritt: [Discussion #2](https://github.com/schwarm-buerokratie/wissensbasis/discussions/2)
 
 ## Worum es geht
 
 Eine GmbH oder UG zahlt ihrem Geschäftsführer ein Gehalt. Davon muss sie Lohnsteuer einbehalten und regelmäßig beim Finanzamt anmelden. Viele Gesellschaften lassen das ein Steuerbüro machen, obwohl die Abrechnung jeden Monat gleich aussieht.
 
-Ist der Geschäftsführer zugleich beherrschender Gesellschafter und die einzige Person mit Lohn, bleibt nur die Lohnsteuer übrig. Die Sozialversicherung fällt weg, und alles geht kostenlos über Mein ELSTER. Diesen Fall deckt das Modul ab.
+Ist der Geschäftsführer zugleich beherrschender Gesellschafter und die einzige Person mit Lohn, bleibt nur die Lohnsteuer übrig. Die Sozialversicherung fällt weg, und alles geht kostenlos über Mein ELSTER. Diesen Fall deckt das Modul ab, ohne Steuerbüro und ohne kostenpflichtiges Lohnprogramm.
 
 ## Für wen
 

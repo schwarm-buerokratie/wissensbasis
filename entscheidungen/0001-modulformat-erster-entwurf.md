@@ -13,7 +13,7 @@ KONZEPT.md beschreibt, was ein Modul enthalten soll, aber noch nicht, wie die Da
 
 | Datei | Inhalt |
 |---|---|
-| `modul.yaml` | Steckbrief: Titel, Art, Zielgruppe, Geltungsbereich, Reifegrad, Stand, Patenschaft, Varianten, was Wächter beobachten sollen |
+| `modul.yaml` | Steckbrief: Titel, Art, Zielgruppe, Geltungsbereich, Reifegrad, Stand, Modulpatin (`patin`, GitHub-Name), Fachbegleitung (`fachbegleitung`, Liste), Link zur Discussion, Varianten, was Wächter beobachten sollen |
 | `README.md` | Überblick in einfacher Sprache, für Menschen |
 | `fragen.md` | Ausschlussfragen und Fragen an die Person, je Frage ein Feld |
 | `regeln.md` | Regeln, die aus den Antworten Ergebnisse ableiten |

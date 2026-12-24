@@ -52,6 +52,11 @@ class Module:
             for key in REQUIRED_META:
                 if key not in self.meta:
                     self.errors.append(f"modul.yaml: Feld '{key}' fehlt")
+            # From maturity level 2 on a module needs a human sponsor (KONZEPT.md, MODULWEG.md).
+            if int(self.meta.get("reifegrad", 0)) >= 2 and not self.meta.get("patin"):
+                self.errors.append("modul.yaml: ab Reifegrad 2 ist 'patin' Pflicht")
+            if not isinstance(self.meta.get("fachbegleitung", []), list):
+                self.errors.append("modul.yaml: 'fachbegleitung' muss eine Liste sein")
         for md in sorted(self.path.rglob("*.md")):
             rel = md.relative_to(self.path)
             for kind, body in BLOCK.findall(md.read_text()):
