@@ -1,10 +1,9 @@
 # Module
 
-Je Verwaltungsvorgang ein Ordner. Aufbau und Schema-Blöcke: [Entscheidung 0001](../entscheidungen/0001-modulformat-erster-entwurf.md). Das Format ist ein erster Entwurf und wird am ersten Modul erprobt.
+Je Verwaltungsvorgang ein Ordner. Aufbau und Schema-Blöcke: [Entscheidung 0001](../entscheidungen/0001-modulformat-erster-entwurf.md). Das Format ist ein erster Entwurf und wird an den ersten Modulen erprobt. Die Fallakte mit den echten Angaben liegt nie hier, sondern bei der Person ([Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md)).
 
 | Modul | Vorgang | Reifegrad | Stand |
 |---|---|---|---|
-| [steckersolar](steckersolar/) | Steckersolargerät anmelden, Förderung in Sachsen prüfen | 1 Entwurf | 24.12.2026 |
 | [lohnsteuer-anmeldung](lohnsteuer-anmeldung/) | Lohnsteuer-Anmeldung einer GmbH oder UG für den beherrschenden Gesellschafter-Geschäftsführer | 1 Entwurf | 24.12.2026 |
 
 ## Prüfen
