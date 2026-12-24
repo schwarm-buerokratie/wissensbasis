@@ -37,3 +37,23 @@ Viele Geschäftsführer bekommen zusätzlich einen steuerfreien Sachbezug bis 50
 ## Zahlung vergessen
 
 Die Anmeldung allein bezahlt nichts. Wer per Überweisung zahlt, muss jeden Monat daran denken. Ein SEPA-Lastschriftmandat beim Finanzamt nimmt das ab.
+
+## Lohnkonto als Tabelle ohne DLS
+
+Eine Tabelle oder ein eigenes Skript genügt für das Rechnen. Wer das Lohnkonto elektronisch führt, muss es bei einer Prüfung aber im Format der Digitalen LohnSchnittstelle herausgeben können, das gilt unabhängig vom Programm. Wer das nicht kann, braucht vorher eine Erlaubnis des Finanzamts für eine andere Form.
+
+## Monatsdateien überschrieben
+
+Lohnkonto und Abrechnungen müssen so aufbewahrt werden, dass spätere Änderungen erkennbar bleiben. Eine Datei, die jeden Monat neu geschrieben wird, erfüllt das nicht, eine Ablage im normalen Dateisystem nach den GoBD regelmäßig auch nicht. Abgeschlossene Monate nicht mehr anfassen, Korrekturen als eigene Zeile mit Datum, Dateien zusätzlich schreibgeschützt sichern und die Programmversion festhalten.
+
+## Sachbezug nur als Summe
+
+Ein steuerfreier Sachbezug bis 50 € taucht im Lohnkonto oft nur als Betrag auf. Verlangt ist, ihn einzeln zu bezeichnen, mit Abgabezeitraum, Abgabeort und Entgelt. Das Finanzamt soll davon befreien, wenn betrieblich sichergestellt ist, dass die Grenze nicht überschritten wird.
+
+## Ablage nur in der Cloud außerhalb der EU
+
+Elektronische Bücher und Aufzeichnungen dürfen im Inland oder in einem anderen EU-Staat liegen. Für einen Speicherort außerhalb der EU braucht es eine Bewilligung des Finanzamts (§ 146 Abs. 2b AO). Ein Cloudspeicher in den USA als einzige Ablage ist deshalb heikel.
+
+## Rentenversicherungspflicht mit nur einem Kunden
+
+Die Lohnsteuer ist geregelt, aber der Geschäftsführer selbst kann als Selbständiger rentenversicherungspflichtig sein, wenn die Gesellschaft im Wesentlichen für einen einzigen Auftraggeber arbeitet und niemanden versicherungspflichtig beschäftigt (§ 2 Satz 1 Nr. 9 SGB VI). Das betrifft nicht die Lohnabrechnung, sondern ihn persönlich, und wird binnen drei Monaten bei der Rentenversicherung gemeldet. Das Modul prüft das nicht. Wer überwiegend für einen Kunden arbeitet, klärt es mit der Deutschen Rentenversicherung.

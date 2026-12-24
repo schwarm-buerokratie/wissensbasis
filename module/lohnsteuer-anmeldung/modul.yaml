@@ -20,6 +20,7 @@ grenzen:
   - Dienstwagen, Sachbezüge (außer steuerfreien bis 50 € im Monat), Tantiemen, Einmalzahlungen, betriebliche Altersversorgung, Pensionszusagen und Faktorverfahren sind ausgeschlossen. Hier an ein Steuerbüro verweisen.
   - Freiwillig gesetzlich versicherte Geschäftsführer rechnet der Rechner, die Vorsorgepauschale dafür ist aber noch nicht an einem Rechenfall geprüft.
   - Ob das Gehalt angemessen ist (verdeckte Gewinnausschüttung), ist eine Frage der Körperschaftsteuer und nicht Teil dieses Moduls.
+  - Die Werkzeuge erzeugen noch keinen Export im Format der Digitalen LohnSchnittstelle, und das Lohnkonto ist noch nicht gegen Änderungen geschützt (fristen-nachweise.md, Aufbewahrung). Bis dahin selbst sichern oder beim Finanzamt eine andere Form beantragen.
   - Der Agent reicht nichts ein. Die Person überträgt die Werte selbst in Mein ELSTER.
 beobachten:
   - url: https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/programmablaufplan.html
@@ -28,3 +29,5 @@ beobachten:
     warum: maschinenlesbare Fassung des PAP, aus der werkzeuge/pap/ erzeugt wird
   - url: https://www.gesetze-im-internet.de/estg/__41a.html
     warum: Anmeldezeiträume und Grenzen (Einkommensteuerreformgesetz 2027 im Verfahren)
+  - url: https://www.bzst.de/DE/Unternehmen/Aussenpruefungen/DigitaleLohnschnittstelle/digitalelohnschnittstelle.html
+    warum: neue Version der DLS-Datensatzbeschreibung, in der Regel bis 31.10. für das Folgejahr
