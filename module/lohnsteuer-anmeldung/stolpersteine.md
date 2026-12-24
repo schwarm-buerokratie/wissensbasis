@@ -30,6 +30,10 @@ Die Lohnsteuer-Anmeldung meldet die Gesellschaft an, nicht der Geschäftsführer
 
 Die Lohnsteuer ab Januar 2027 ist vorläufig, weil die Programmablaufpläne für 2027 fehlen. Sobald sie da sind, müssen die Monate ab Januar neu gerechnet und korrigiert werden. Wer das vergisst, merkt es spätestens bei der Lohnsteuerbescheinigung.
 
+## Steuerfreier Sachbezug im Bruttolohn
+
+Viele Geschäftsführer bekommen zusätzlich einen steuerfreien Sachbezug bis 50 € im Monat, etwa eine Guthabenkarte. Auf der Abrechnung steht er im Gesamtbrutto, aber nicht im Steuerbrutto. Wer das Gesamtbrutto in den Rechner einträgt, rechnet zu viel Lohnsteuer aus. Maßgeblich ist das Steuerbrutto.
+
 ## Zahlung vergessen
 
 Die Anmeldung allein bezahlt nichts. Wer per Überweisung zahlt, muss jeden Monat daran denken. Ein SEPA-Lastschriftmandat beim Finanzamt nimmt das ab.

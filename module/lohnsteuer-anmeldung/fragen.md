@@ -51,7 +51,7 @@ id: sonderverguetungen
 typ: auswahl
 optionen: [ja, nein]
 frage: Bekommst du neben dem festen Monatsgehalt Dienstwagen, Sachbezüge, Tantiemen, Einmalzahlungen oder eine Pensionszusage?
-erklaerung: Diese Bestandteile rechnet das Modul noch nicht. Eine Direktversicherung oder Pensionszusage steht im Geschäftsführervertrag.
+erklaerung: Diese Bestandteile rechnet das Modul noch nicht. Eine Direktversicherung oder Pensionszusage steht im Geschäftsführervertrag. Ein steuerfreier Sachbezug bis 50 € im Monat, etwa eine Guthabenkarte, zählt hier nicht. Er bleibt außerhalb des steuerpflichtigen Arbeitslohns und ändert die Lohnsteuer nicht.
 ```
 
 ## Anmeldung beim Finanzamt

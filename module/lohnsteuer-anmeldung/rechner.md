@@ -30,7 +30,7 @@ geburtsjahr: 1985
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
 | `monat` oder `monate` | ja | Abrechnungsmonat im Format JJJJ-MM. Mehrere Monate für eine Quartals- oder Jahresanmeldung |
-| `bruttolohn_monat` | ja | Gehalt laut Vertrag in Euro |
+| `bruttolohn_monat` | ja | steuerpflichtiges Gehalt laut Vertrag in Euro, ohne steuerfreie Sachbezüge bis 50 € (§ 8 Abs. 2 Satz 11 EStG) |
 | `steuerklasse` | ja | 1 bis 6 laut ELStAM |
 | `krankenversicherung` | ja | `privat` oder `gesetzlich` |
 | `pkv_basisbeitrag_monat` | bei privat | Basisbeitrag Kranken- und Pflegeversicherung im Monat laut ELStAM |
@@ -53,12 +53,17 @@ Lohnsteuer, Solidaritätszuschlag und Kirchensteuer je Monat, bei mehreren Monat
 |---|---|
 | 86 | Zahl der Arbeitnehmer, hier 1 |
 | 42 | Summe der einzubehaltenden Lohnsteuer |
+| 48 | Verbleiben, hier gleich Kennzahl 42 |
 | 49 | Solidaritätszuschlag |
 | 61 | evangelische Kirchensteuer |
 | 62 | römisch-katholische Kirchensteuer |
 | 83 | Gesamtbetrag, rechnet ELSTER selbst |
 
-Die Kennzahlen stammen aus einer Zweitquelle ([Haufe](https://www.haufe.de/id/beitrag/lohnsteuer-anmeldung-und-beitragsnachweis-verfahren-21-auszufuellende-kennziffern-HI2581618.html)) und den Vordrucken einzelner Länder. Vor der ersten Abgabe am Formular des Jahres in Mein ELSTER prüfen.
+Die Kennzahlen stimmen mit einer echten Lohnsteuer-Anmeldung 2026 überein, die eine Kanzlei mit ihrer Lohnsoftware erstellt hat, und mit der Zweitquelle [Haufe](https://www.haufe.de/id/beitrag/lohnsteuer-anmeldung-und-beitragsnachweis-verfahren-21-auszufuellende-kennziffern-HI2581618.html). Für 2027 vor der ersten Abgabe trotzdem am Formular in Mein ELSTER prüfen.
+
+## Praxisabgleich
+
+Am 24.12.2026 hat der Rechner einen kompletten Jahresverlauf 2026 einer Kanzlei-Abrechnung für einen beherrschenden Gesellschafter-Geschäftsführer (privat versichert, Steuerklasse I) auf den Cent reproduziert, jeden Monat und die Jahressumme. Der PKV-Basisbeitrag war dabei aus dem Ergebnis zurückgerechnet, nicht aus den ELStAM abgelesen. Die Zahlen selbst stehen nicht im Repository.
 
 ## Was der Rechner annimmt
 

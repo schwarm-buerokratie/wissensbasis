@@ -147,7 +147,7 @@ def compute_month(data: dict, month: str) -> Result:
     wage_tax = euro(calc.getLstlzz())
     solidarity = euro(calc.getSolzlzz())
     church_base = euro(calc.getBk())
-    church_tax = Decimal(0)
+    church_tax = Decimal("0.00")
     if p["R"]:
         rate = 8 if data.get("bundesland") in CHURCH_RATE_8 else 9
         church_tax = (church_base * rate / 100).quantize(
@@ -172,7 +172,7 @@ def compute(data: dict) -> list[Result]:
 
 def report(results: list[Result]) -> str:
     lines = ["| Monat | Lohnsteuer | Soli | Kirchensteuer |", "|---|---:|---:|---:|"]
-    total = [Decimal(0)] * 3
+    total = [Decimal("0.00")] * 3
     for r in results:
         vals = (r.wage_tax, r.solidarity, r.church_tax)
         total = [t + v for t, v in zip(total, vals)]
