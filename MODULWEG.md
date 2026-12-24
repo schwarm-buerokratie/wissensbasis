@@ -79,6 +79,8 @@ Veröffentlicht werden kann ein Modul, bevor ein Vorgang ganz durchlaufen ist. D
 
 Testerinnen und Tester arbeiten mit ihren echten Angaben, genau das macht sie wertvoll. Ins Repository und in Discussions gehören trotzdem keine Personendaten: Rückmeldungen beschreiben, wo es hakte, nicht wer betroffen ist. Testfälle sind ausgedacht oder so abgewandelt, dass niemand erkennbar ist.
 
+Die echten Angaben gehören in die eigene Fallakte, die der Agent zu Beginn des Vorgangs anlegt (`werkzeuge/akte.py`, [Entscheidung 0003](entscheidungen/0003-modul-und-fallakte.md)). Was sich daraus für alle lohnt, kommt verallgemeinert ins Modul: als Stolperstein, Regel, Quelle oder ausgedachter Testfall mit `ausgedacht: true`. Das Prüfskript schlägt an, wenn etwas nach einer echten Steuer-ID, IBAN, Steuer- oder Versicherungsnummer aussieht.
+
 ## Wie diese Regeln weiterentwickelt werden
 
 Fristen, parallele Arbeit und Patenwechsel probieren wir mit den ersten Modulen aus. Was sich ändert, halten wir wie andere Entscheidungen schriftlich mit Begründung fest.
