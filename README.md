@@ -1,6 +1,6 @@
 # Wissensbasis der Schwarm-Bürokratie
 
-Hier entsteht das Schwarmwissen über Verwaltungsvorgänge: je Vorgang ein Modul, das beschreibt, wer betroffen ist, was zusteht oder zu tun ist, welches Formular wo gilt und auf welcher Rechtsgrundlage. KI-Agenten lesen diese Module und arbeiten damit Menschen und Unternehmen zu. Die Person entscheidet und reicht selbst ein.
+Hier entsteht das Schwarmwissen über Verwaltungsvorgänge: je Vorgang ein Modul, das beschreibt, wer betroffen ist, was zusteht oder zu tun ist, welches Formular wo gilt und auf welcher Rechtsgrundlage. KI-Agenten lesen diese Module und begleiten damit Menschen und Unternehmen sicher durch Anträge und Meldungen. Der Agent erklärt, rechnet, prüft und füllt vor, die Person entscheidet und reicht selbst ein.
 
 > **Stand:** Konzeptphase. Eine Förderung beim Prototype Fund ist beantragt. Dieses Repository enthält noch keine Module und keinen Code. Was hier steht, beschreibt den Plan.
 
@@ -23,9 +23,9 @@ Das Format wird im Juni 2027 veröffentlicht, zusammen mit einer Vorlage für ne
 
 | Vorgang | Für wen | geplant |
 |---|---|---|
-| Elterngeld | Familien | Juli 2027 |
+| Elterngeld | Eltern | Juli 2027 |
 | Wohngeld | Haushalte mit wenig Einkommen | September 2027 |
-| Künstlersozialabgabe | Unternehmen und Selbstständige, die künstlerische oder publizistische Leistungen einkaufen | Oktober 2027 |
+| Künstlersozialabgabe | Unternehmen, die Kunstschaffende beauftragen | Oktober 2027 |
 
 Für die Berechnung binden wir [GETTSIM](https://github.com/iza-institute-of-labor-economics/gettsim) ein. Erste Tests: Ein Musterhaushalt beim Wohngeld stimmt auf den Euro mit dem Rechner des Bauministeriums überein, ein Musterfall beim Elterngeld bis auf wenige Cent mit der gesetzlichen Formel.
 
@@ -36,6 +36,16 @@ Wissen über Vorgänge veraltet, sobald niemand es pflegt. Deshalb sind diese We
 - Nach einem abgeschlossenen Antrag kann der Agent einen Erfahrungsbericht ohne Personendaten einreichen, nur mit Zustimmung der Person.
 - Tests und ein Prüf-Agent prüfen Beiträge vor, Patinnen und Paten eines Vorgangs geben sie frei.
 - Wächter melden, wenn sich Gesetze oder Formulare ändern.
+
+## Zum Weiterlesen
+
+| Dokument | Inhalt |
+|---|---|
+| [MANIFEST.md](MANIFEST.md) | Warum wir das machen, wofür wir stehen, wie wir zusammenarbeiten |
+| [VISION.md](VISION.md) | Wohin das Projekt in zehn Jahren führen soll und wer es dann trägt |
+| [KONZEPT.md](KONZEPT.md) | Wie es funktioniert: Module, Reifegrade, Schnittstellen, Abgrenzung |
+| [ROADMAP.md](ROADMAP.md) | Was wann entsteht |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Wie du mitmachen kannst, heute und später, und wie wir mit KI arbeiten |
 
 ## Mitmachen
 

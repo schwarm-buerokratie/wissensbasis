@@ -1,0 +1,17 @@
+# Changelog
+
+Wesentliche Änderungen an Vision, Konzept und Werten werden hier festgehalten.
+
+Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
+
+## [0.1.0] 2026-11-30
+
+### Hinzugefügt
+
+- README mit Stand und Überblick
+- Manifest mit Motivation, Werten und Grundsätzen der Zusammenarbeit
+- Vision mit Stufen bis in zehn Jahren und Gedanken zur Trägerschaft
+- Konzept: Module, Schichten, Reifegrade, Schnittstellen, Pflege, Abgrenzung, Lizenzen
+- Roadmap mit den ersten drei Vorgängen Elterngeld, Wohngeld und Künstlersozialabgabe
+- Leitfaden zum Mitmachen mit Regeln für die Arbeit mit KI
+- Lizenzen: AGPL-3.0 für Code, CC BY 4.0 für Inhalte
