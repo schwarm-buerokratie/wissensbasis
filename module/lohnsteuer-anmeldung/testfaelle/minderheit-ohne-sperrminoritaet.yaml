@@ -1,0 +1,12 @@
+beschreibung: Geschäftsführer mit 30 % ohne Sperrminorität, damit sozialversicherungspflichtig
+angaben:
+  rechtsform: gmbh
+  beteiligung_prozent: 30
+  sperrminoritaet: nein
+  weitere_beschaeftigte: nein
+  rentenversicherungspflichtig: ja
+  sonderverguetungen: nein
+erwartet:
+  beherrschend: nein
+  modul_passt: nein
+  korrektur_2027: nein

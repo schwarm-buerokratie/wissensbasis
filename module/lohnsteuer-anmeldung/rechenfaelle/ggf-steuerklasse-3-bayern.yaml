@@ -1,0 +1,17 @@
+beschreibung: Verheiratet, Steuerklasse III, ein Kinderfreibetrag, katholisch, Bayern (8 %)
+abrechnung:
+  monat: 2027-03
+  bruttolohn_monat: 7000.00
+  steuerklasse: 3
+  kinderfreibetraege: 1.0
+  kirchensteuer: rk
+  bundesland: bayern
+  krankenversicherung: privat
+  pkv_basisbeitrag_monat: 800
+# Lohnsteuer, Soli und Bemessungsgrundlage: BMF-Testschnittstelle PAP 2026, abgefragt am 24.12.2026.
+# Kirchensteuer: Bemessungsgrundlage mal Landessatz, auf Cent abgerundet.
+erwartet:
+  lohnsteuer: 1023.83
+  soli: 0.00
+  kirchensteuer_bemessung: 783.00
+  kirchensteuer: 62.64

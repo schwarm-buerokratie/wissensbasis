@@ -1,0 +1,21 @@
+beschreibung: GmbH mit zwei Gesellschaftern zu je 50 %, freiwillig gesetzlich versichert, ohne Zuschuss, monatliche Anmeldung, noch kein Zertifikat
+angaben:
+  rechtsform: gmbh
+  beteiligung_prozent: 50
+  weitere_beschaeftigte: nein
+  rentenversicherungspflichtig: nein
+  sonderverguetungen: nein
+  lohnsteuer_vorjahr: 14000
+  elster_zertifikat: nein
+  elstam_angemeldet: ja
+  krankenversicherung: gesetzlich
+  kv_zuschuss_monat: 0
+erwartet:
+  beherrschend: ja
+  modul_passt: ja
+  anmeldung_monatlich: ja
+  anmeldung_vierteljaehrlich: nein
+  zertifikat_beantragen: ja
+  elstam_anmelden: nein
+  zuschuss_steuerpflichtig: nein
+  pkv_aus_elstam: nein

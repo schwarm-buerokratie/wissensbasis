@@ -1,0 +1,13 @@
+beschreibung: 40 % mit echter Sperrminorität, aber zusätzlich ein Minijob in der Gesellschaft
+angaben:
+  rechtsform: ug
+  beteiligung_prozent: 40
+  sperrminoritaet: ja
+  weitere_beschaeftigte: ja
+  rentenversicherungspflichtig: nein
+  sonderverguetungen: nein
+  lohnsteuer_vorjahr: 900
+erwartet:
+  beherrschend: ja
+  modul_passt: nein
+  anmeldung_jaehrlich: ja

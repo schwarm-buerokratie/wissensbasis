@@ -1,0 +1,236 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
+"""Validate a module and run its test cases.
+
+Usage: uv run werkzeuge/pruefen.py module/<id> [module/<id> ...]
+
+Reads all ```yaml schwarm:<type>``` blocks from the module's Markdown files,
+checks references (fields, rules, sources) and evaluates every rule against
+every test case in testfaelle/. Exit code 0 only if everything passes.
+Format: entscheidungen/0001-modulformat-erster-entwurf.md
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+BLOCK = re.compile(r"^```yaml schwarm:(\w+)\n(.*?)^```", re.M | re.S)
+CONDITION = re.compile(r"^(\w+)\s*(<=|>=|==|!=|<|>|\bin\b)\s*(.+)$")
+REQUIRED_META = ["id", "titel", "art", "reifegrad", "stand"]
+REQUIRED_KEYS = {
+    "frage": ["id", "typ", "frage"],
+    "regel": ["id", "wenn", "quellen"],
+    "frist": ["id", "was", "quellen"],
+    "nachweis": ["id", "was"],
+    "quelle": ["id", "titel", "url", "fassung"],
+    "variante": ["id", "status", "stand", "quellen"],
+}
+
+
+class Module:
+    def __init__(self, path: Path):
+        self.path = path
+        self.errors: list[str] = []
+        self.blocks: dict[str, dict[str, dict]] = {t: {} for t in REQUIRED_KEYS}
+        self._load()
+
+    def _load(self) -> None:
+        meta_file = self.path / "modul.yaml"
+        if not meta_file.exists():
+            self.errors.append("modul.yaml fehlt")
+            self.meta = {}
+        else:
+            self.meta = yaml.safe_load(meta_file.read_text()) or {}
+            for key in REQUIRED_META:
+                if key not in self.meta:
+                    self.errors.append(f"modul.yaml: Feld '{key}' fehlt")
+        for md in sorted(self.path.rglob("*.md")):
+            rel = md.relative_to(self.path)
+            for kind, body in BLOCK.findall(md.read_text()):
+                if kind not in self.blocks:
+                    self.errors.append(f"{rel}: unbekannter Blocktyp '{kind}'")
+                    continue
+                try:
+                    data = yaml.safe_load(body)
+                except yaml.YAMLError as exc:
+                    self.errors.append(f"{rel}: YAML-Fehler in schwarm:{kind}: {exc}")
+                    continue
+                missing = [k for k in REQUIRED_KEYS[kind] if k not in data]
+                if missing:
+                    self.errors.append(
+                        f"{rel}: schwarm:{kind} {data.get('id', '?')} ohne {missing}"
+                    )
+                    continue
+                if data["id"] in self.blocks[kind]:
+                    self.errors.append(f"{rel}: doppelte id '{data['id']}' ({kind})")
+                self.blocks[kind][data["id"]] = data
+
+    @property
+    def fields(self) -> dict:
+        return self.blocks["frage"]
+
+    @property
+    def rules(self) -> dict:
+        return self.blocks["regel"]
+
+    def known_name(self, name: str) -> bool:
+        return name in self.fields or name in self.rules
+
+    def check_references(self) -> None:
+        sources = self.blocks["quelle"]
+        for kind in ("regel", "frist", "variante"):
+            for bid, block in self.blocks[kind].items():
+                for src in block.get("quellen", []):
+                    if src not in sources:
+                        self.errors.append(
+                            f"{kind} {bid}: Quelle '{src}' nicht in quellen.md"
+                        )
+        for rid, rule in self.rules.items():
+            for cond in iter_conditions(rule["wenn"]):
+                self._check_condition(f"regel {rid}", cond)
+        for kind in ("frage", "nachweis"):
+            for bid, block in self.blocks[kind].items():
+                if "nur_wenn" in block:
+                    self._check_condition(f"{kind} {bid}", block["nur_wenn"])
+        for fid, field in self.fields.items():
+            if field["typ"] == "auswahl" and not field.get("optionen"):
+                self.errors.append(f"frage {fid}: auswahl ohne optionen")
+
+    def _check_condition(self, where: str, cond: str) -> None:
+        match = CONDITION.match(str(cond))
+        if not match:
+            self.errors.append(f"{where}: Bedingung nicht lesbar: '{cond}'")
+        elif not self.known_name(match.group(1)):
+            self.errors.append(f"{where}: unbekanntes Feld '{match.group(1)}'")
+
+    def evaluate(self, rule_id: str, answers: dict, seen: tuple = ()) -> bool:
+        if rule_id in seen:
+            raise ValueError(f"Zirkelbezug: {' -> '.join(seen + (rule_id,))}")
+        return eval_node(
+            self.rules[rule_id]["wenn"],
+            lambda n: self._value(n, answers, seen + (rule_id,)),
+        )
+
+    def _value(self, name: str, answers: dict, seen: tuple):
+        if name in self.rules:
+            return "ja" if self.evaluate(name, answers, seen) else "nein"
+        return answers.get(name)
+
+    def run_tests(self) -> tuple[int, int]:
+        passed = failed = 0
+        for case_file in sorted((self.path / "testfaelle").glob("*.yaml")):
+            case = yaml.safe_load(case_file.read_text())
+            name = case_file.stem
+            for key in case.get("angaben", {}):
+                if key not in self.fields:
+                    self.errors.append(f"testfall {name}: unbekannte Angabe '{key}'")
+            for rid, expected in case.get("erwartet", {}).items():
+                if rid not in self.rules:
+                    self.errors.append(f"testfall {name}: unbekannte Regel '{rid}'")
+                    continue
+                got = "ja" if self.evaluate(rid, case["angaben"]) else "nein"
+                if got == expected:
+                    passed += 1
+                else:
+                    failed += 1
+                    self.errors.append(
+                        f"testfall {name}: {rid} erwartet {expected}, ergibt {got}"
+                    )
+        return passed, failed
+
+
+def run_calculator(module: Module) -> tuple[int, int]:
+    """Run the module's calculator cases if modul.yaml names a calculator."""
+    script = module.meta.get("rechner")
+    if not script:
+        return 0, 0
+    path = REPO_ROOT / script
+    if not path.exists():
+        module.errors.append(f"modul.yaml: rechner '{script}' nicht gefunden")
+        return 0, 0
+    spec = importlib.util.spec_from_file_location("calculator", path)
+    assert spec and spec.loader
+    calculator = importlib.util.module_from_spec(spec)
+    sys.modules["calculator"] = calculator  # dataclasses need the module registered
+    spec.loader.exec_module(calculator)
+    passed, failed, errors = calculator.check_cases(module.path)
+    module.errors.extend(errors)
+    return passed, failed
+
+
+def iter_conditions(node):
+    if isinstance(node, dict):
+        for child in node.get("alle", []) + node.get("eine", []):
+            yield from iter_conditions(child)
+    else:
+        yield node
+
+
+def eval_node(node, lookup) -> bool:
+    if isinstance(node, dict):
+        if "alle" in node:
+            return all(eval_node(c, lookup) for c in node["alle"])
+        if "eine" in node:
+            return any(eval_node(c, lookup) for c in node["eine"])
+        raise ValueError(f"Knoten ohne alle/eine: {node}")
+    match = CONDITION.match(str(node))
+    if match is None:
+        raise ValueError(f"Bedingung nicht lesbar: {node}")
+    name, op, raw = match.groups()
+    actual = lookup(name)
+    if actual is None:
+        return False  # unasked field: condition not met
+    expected = yaml.safe_load(raw)
+    if op == "in":
+        return actual in expected
+    if op == "==":
+        return actual == expected
+    if op == "!=":
+        return actual != expected
+    try:
+        return {
+            "<=": actual <= expected,
+            ">=": actual >= expected,
+            "<": actual < expected,
+            ">": actual > expected,
+        }[op]
+    except TypeError:
+        return False
+
+
+def main(paths: list[str]) -> int:
+    if not paths:
+        print(__doc__)
+        return 2
+    ok = True
+    for p in paths:
+        module = Module(Path(p))
+        module.check_references()
+        passed, failed = module.run_tests() if not module.errors else (0, 0)
+        calc_passed, calc_failed = run_calculator(module)
+        counts = ", ".join(f"{len(v)} {k}" for k, v in module.blocks.items() if v)
+        calc = (
+            f"; Rechenfälle: {calc_passed} bestanden, {calc_failed} fehlgeschlagen"
+            if module.meta.get("rechner")
+            else ""
+        )
+        status = "OK" if not module.errors else "FEHLER"
+        print(
+            f"{status}  {p}  ({counts}; Testfälle: {passed} bestanden, {failed} fehlgeschlagen{calc})"
+        )
+        for err in module.errors:
+            print(f"  - {err}")
+        ok &= not module.errors
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
