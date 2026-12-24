@@ -10,7 +10,7 @@ Er läuft lokal. Gehaltsdaten verlassen den Rechner nicht.
 uv run werkzeuge/lohnsteuer.py meine-abrechnung.yaml
 ```
 
-Die Datei mit den eigenen Angaben gehört **nicht** ins Repository. Am besten liegt sie außerhalb, etwa im Ordner der Buchhaltung.
+Die Datei mit den eigenen Angaben gehört **nicht** ins Repository, sondern in die Fallakte unter `angaben/` ([Entscheidung 0003](../../entscheidungen/0003-modul-und-fallakte.md)).
 
 ## Eingabe
 
@@ -48,7 +48,7 @@ geburtsjahr: 1985
 ## Belege für den Monat
 
 ```bash
-uv run werkzeuge/lohnbelege.py meine-abrechnung.yaml ~/Buchhaltung/lohn/2027
+uv run werkzeuge/lohnbelege.py ../akten/lohnsteuer-anmeldung/<kurzname>/angaben/2027-01.yaml ../akten/lohnsteuer-anmeldung/<kurzname>/belege/2027
 ```
 
 Das Skript nimmt die Beträge aus dem Rechner und schreibt, was sonst ein Lohnprogramm erzeugt:

@@ -23,6 +23,7 @@ KONZEPT.md beschreibt, was ein Modul enthalten soll, aber noch nicht, wie die Da
 | `varianten/<ort>.md` | was je Land oder Kommune anders ist, etwa ein Förderprogramm |
 | `SKILL.md` | Anleitung für den Agenten: Ablauf und Grenzen |
 | `testfaelle/*.yaml` | Musterfälle mit erwartetem Ergebnis |
+| `akte-vorlage/` | Aufbau der Fallakte, die bei der Person liegt ([Entscheidung 0003](0003-modul-und-fallakte.md)) |
 
 Fließtext und Schema stehen in denselben Markdown-Dateien. Menschen lesen das Ganze, das Werkzeug liest nur die Schema-Blöcke.
 

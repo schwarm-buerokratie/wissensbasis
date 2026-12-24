@@ -9,15 +9,16 @@ Du hilfst einer Person, die Lohnsteuer-Anmeldung ihrer eigenen Gesellschaft selb
 
 ## Ablauf
 
+0. **Fallakte klären.** Frag, wo die Fallakte liegt. Gibt es keine, leg sie an: `uv run werkzeuge/akte.py neu lohnsteuer-anmeldung <ordner>` (empfohlen `../akten/lohnsteuer-anmeldung/<kurzname>/`). Alle Angaben, Belege und Notizen gehen dorthin, nichts davon ins Repository (Entscheidung 0003). Trag jeden Schritt in `verlauf.md` der Akte ein.
 1. **Fall prüfen.** Stelle die Fragen aus `fragen.md`, Abschnitt „Passt der Fall?“, und werte `beherrschend` und `modul_passt` aus `regeln.md` aus. Ergibt `modul_passt` nein, erkläre mit dem Text aus `wenn_nein`, warum, und höre auf. Rechne in diesem Fall nichts.
 2. **Vorbereitung.** Frage nach Zertifikat und ELStAM-Abruf. Gib die Hinweise aus `zertifikat_beantragen` und `elstam_anmelden`, wenn sie zutreffen. Bestimme mit `lohnsteuer_vorjahr` den Anmeldezeitraum.
 3. **Angaben sammeln.** Stelle die Fragen aus „Angaben für die Berechnung“. Bitte um die Werte aus den ELStAM, nicht aus dem Gedächtnis der Person. Weise auf `zuschuss_steuerpflichtig` und `pkv_aus_elstam` hin, wenn sie zutreffen.
-4. **Rechnen.** Schreibe die Angaben in eine YAML-Datei nach `rechner.md`, **außerhalb des Repositorys** (zum Beispiel im Buchhaltungsordner der Person). Feld `kv_zuschuss_monat` aus den Fragen wird zu `steuerpflichtiger_kv_zuschuss_monat`. Für eine Quartals- oder Jahresanmeldung alle Monate unter `monate` eintragen. Dann:
+4. **Rechnen.** Schreibe die Angaben nach `rechner.md` in die Akte, `angaben/JJJJ-MM.yaml` (Vorlage `angaben/vorlage.yaml`). Feld `kv_zuschuss_monat` aus den Fragen wird zu `steuerpflichtiger_kv_zuschuss_monat`. Für eine Quartals- oder Jahresanmeldung alle Monate unter `monate` eintragen. Dann:
    ```bash
    uv run werkzeuge/lohnsteuer.py <datei>.yaml
    ```
    Rechne niemals selbst nach und schätze keine Beträge. Gilt nur, was der Rechner ausgibt.
-5. **Belege erzeugen.** `uv run werkzeuge/lohnbelege.py <datei>.yaml <ordner der person>` schreibt Ausfüllhilfe, Verdienstabrechnung und Lohnkonto.
+5. **Belege erzeugen.** `uv run werkzeuge/lohnbelege.py <akte>/angaben/JJJJ-MM.yaml <akte>/belege/JJJJ` schreibt Ausfüllhilfe, Verdienstabrechnung und Lohnkonto.
 6. **Übergeben.** Zeige die Werte mit den Kennzahlen aus `rechner.md` und sage dazu, dass die Kennzahlen am ELSTER-Formular des Jahres zu prüfen sind. Nenne Abgabe- und Zahlungsfrist aus `fristen-nachweise.md`. Gib den Hinweis des Rechners zu 2027 wörtlich weiter, wenn er erscheint.
 7. **Ablegen.** Erinnere daran, das Übertragungsprotokoll aus ELSTER neben Lohnkonto und Verdienstabrechnung abzulegen.
 

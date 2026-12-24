@@ -22,6 +22,16 @@ from pathlib import Path
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# Patterns that look like real personal data (entscheidungen/0003). Placeholders
+# made of zeros are allowed, see looks_personal().
+PERSONAL_PATTERNS = {
+    "Steuer-ID": re.compile(r"(?<![\d/])\d{11}(?![\d/])"),
+    "IBAN": re.compile(r"\b[A-Z]{2}\d{2}(?: ?\d{4}){4,7}(?: ?\d{1,3})?\b"),
+    "Steuernummer": re.compile(r"\b\d{2,3}/\d{3}/\d{4,5}\b"),
+    "Versicherungsnummer": re.compile(
+        r"\b\d{2}/\d{2}/\d\.\d{6}\.\d\b|\b\d{8}[A-Z]\d{3}\b"
+    ),
+}
 BLOCK = re.compile(r"^```yaml schwarm:(\w+)\n(.*?)^```", re.M | re.S)
 CONDITION = re.compile(r"^(\w+)\s*(<=|>=|==|!=|<|>|\bin\b)\s*(.+)$")
 REQUIRED_META = ["id", "titel", "art", "reifegrad", "stand"]
@@ -171,6 +181,35 @@ def run_calculator(module: Module) -> tuple[int, int]:
     return passed, failed
 
 
+def looks_personal(match: str) -> bool:
+    digits = [c for c in match if c.isdigit()]
+    return any(c != "0" for c in digits[-5:])  # trailing zeros mark a placeholder
+
+
+def check_privacy(module: Module) -> None:
+    """Flag strings that look like real personal data, and test cases not marked as invented."""
+    for path in sorted(module.path.rglob("*")):
+        if not path.is_file() or path.suffix not in {".md", ".yaml", ".yml", ".csv"}:
+            continue
+        rel = path.relative_to(module.path)
+        for lineno, line in enumerate(path.read_text().splitlines(), 1):
+            for label, pattern in PERSONAL_PATTERNS.items():
+                for m in pattern.finditer(line):
+                    if looks_personal(m.group(0)):
+                        module.errors.append(
+                            f"{rel}:{lineno}: sieht aus wie eine echte {label} ('{m.group(0)}'), gehört in die Fallakte"
+                        )
+    for folder in ("testfaelle", "rechenfaelle"):
+        for case_file in sorted((module.path / folder).glob("*.yaml")):
+            case = yaml.safe_load(case_file.read_text()) or {}
+            if case.get("ausgedacht") is not True:
+                module.errors.append(
+                    f"{folder}/{case_file.name}: 'ausgedacht: true' fehlt"
+                )
+    if not (module.path / "akte-vorlage" / "akte.yaml").exists():
+        module.errors.append("akte-vorlage/akte.yaml fehlt (Entscheidung 0003)")
+
+
 def iter_conditions(node):
     if isinstance(node, dict):
         for child in node.get("alle", []) + node.get("eine", []):
@@ -219,6 +258,7 @@ def main(paths: list[str]) -> int:
     for p in paths:
         module = Module(Path(p))
         module.check_references()
+        check_privacy(module)
         passed, failed = module.run_tests() if not module.errors else (0, 0)
         calc_passed, calc_failed = run_calculator(module)
         counts = ", ".join(f"{len(v)} {k}" for k, v in module.blocks.items() if v)
