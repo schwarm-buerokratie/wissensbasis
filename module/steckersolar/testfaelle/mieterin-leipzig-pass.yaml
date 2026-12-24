@@ -1,0 +1,22 @@
+beschreibung: Mieterin in Leipzig mit Leipzig-Pass, will ein Standardgerät kaufen und hat noch nichts bestellt
+angaben:
+  modulleistung_wp: 900
+  wechselrichter_va: 800
+  wohnverhaeltnis: mieter
+  denkmalschutz: nein
+  speicher: nein
+  verguetung_gewuenscht: nein
+  bereits_gekauft: nein
+  in_betrieb: nein
+  bundesland: sachsen
+  gemeinde: leipzig
+  leipzig_pass: ja
+  frueher_gefoerdert: nein
+erwartet:
+  ist_steckersolargeraet: ja
+  schuko_moeglich: ja
+  erlaubnis_noetig: ja
+  denkmal_klaeren: nein
+  mastr_pflicht: ja
+  netzbetreiber_melden: nein
+  leipzig_voraussetzungen: ja

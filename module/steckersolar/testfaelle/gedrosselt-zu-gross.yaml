@@ -1,0 +1,17 @@
+beschreibung: Wohnungseigentümerin mit Wechselrichter 1000 W, auf 800 W gedrosselt, Drosselung umkehrbar. Zählt als 1000 VA, also kein Steckersolargerät.
+angaben:
+  modulleistung_wp: 1200
+  wechselrichter_va: 1000
+  wohnverhaeltnis: eigentuemer_weg
+  denkmalschutz: nein
+  speicher: nein
+  verguetung_gewuenscht: nein
+  bereits_gekauft: ja
+  in_betrieb: nein
+  bundesland: anderes
+erwartet:
+  ist_steckersolargeraet: nein
+  schuko_moeglich: nein
+  erlaubnis_noetig: nein
+  mastr_pflicht: nein
+  netzbetreiber_melden: nein

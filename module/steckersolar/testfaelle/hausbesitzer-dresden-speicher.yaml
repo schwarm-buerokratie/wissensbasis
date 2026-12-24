@@ -1,0 +1,19 @@
+beschreibung: Eigentümer eines Hauses in Dresden, 1600 Wp mit Speicher
+angaben:
+  modulleistung_wp: 1600
+  wechselrichter_va: 800
+  wohnverhaeltnis: eigentuemer_haus
+  denkmalschutz: nein
+  speicher: ja
+  verguetung_gewuenscht: nein
+  bereits_gekauft: nein
+  in_betrieb: nein
+  bundesland: sachsen
+  gemeinde: andere
+erwartet:
+  ist_steckersolargeraet: ja
+  schuko_moeglich: nein
+  erlaubnis_noetig: nein
+  mastr_pflicht: ja
+  netzbetreiber_melden: ja
+  leipzig_voraussetzungen: nein

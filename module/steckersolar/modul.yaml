@@ -1,0 +1,31 @@
+id: steckersolar
+titel: Steckersolargerät (Balkonkraftwerk) anmelden und Förderung prüfen
+art: meldung            # Registrierung im Marktstammdatenregister, dazu je Ort ein möglicher Antrag
+zielgruppe:
+  - Mieterinnen und Mieter
+  - Wohnungseigentümerinnen und -eigentümer
+  - Eigentümer eines Hauses
+geltungsbereich:
+  bund: true
+  laender: [sachsen]    # Förderung bisher nur für Sachsen recherchiert
+reifegrad: 1            # Entwurf: Inhalte aufbereitet, menschliche Prüfung steht aus
+stand: 2026-12-24
+patenschaft:
+  verantwortlich: null
+  fachpatenschaft: null
+varianten:
+  - varianten/sachsen.md
+  - varianten/leipzig.md
+grenzen:
+  - Anlagen über 2000 Wp Modulleistung oder 800 VA Wechselrichterleistung sind keine Steckersolargeräte. Dafür gilt das normale Verfahren über den Netzbetreiber, nicht dieses Modul.
+  - Keine Elektroinstallation. Ob eine Steckdose geeignet ist oder eine Energiesteckvorrichtung gesetzt werden muss, entscheidet eine Elektrofachkraft.
+  - Streit mit Vermieter oder Eigentümergemeinschaft gehört zu einer Mieterberatung oder anwaltlichen Beratung.
+beobachten:
+  - url: https://www.leipzig.de/umwelt-und-verkehr/energie-und-klima/foerderung-privater-stecker-solar-geraete
+    warum: Leipzig hat Anträge für 2027 ausgesetzt, bis der Haushalt genehmigt ist
+  - url: https://www.sab.sachsen.de/balkonkraftwerke-stecker-pv-anlagen
+    warum: Landesprogramm beendet, mögliches Nachfolgeprogramm
+  - url: https://www.gesetze-im-internet.de/eeg_2014/__8.html
+    warum: EEG 2027 soll am 01.01.2027 in Kraft treten (Speicher, Vergütung)
+  - url: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/Solaranlagen/start.html
+    warum: Auslegung der BNetzA zu Leistungsgrenzen und Zähler

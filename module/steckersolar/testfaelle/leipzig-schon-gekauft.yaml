@@ -1,0 +1,21 @@
+beschreibung: Mieter in Leipzig mit Leipzig-Pass, hat schon gekauft und angeschlossen, Denkmalschutz unbekannt
+angaben:
+  modulleistung_wp: 860
+  wechselrichter_va: 800
+  wohnverhaeltnis: mieter
+  denkmalschutz: unbekannt
+  speicher: nein
+  verguetung_gewuenscht: nein
+  bereits_gekauft: ja
+  in_betrieb: ja
+  inbetriebnahme_datum: 2026-12-10
+  bundesland: sachsen
+  gemeinde: leipzig
+  leipzig_pass: ja
+  frueher_gefoerdert: nein
+erwartet:
+  ist_steckersolargeraet: ja
+  erlaubnis_noetig: ja
+  denkmal_klaeren: ja
+  mastr_pflicht: ja
+  leipzig_voraussetzungen: nein
