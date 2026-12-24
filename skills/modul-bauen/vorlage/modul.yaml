@@ -1,0 +1,21 @@
+id: neues-modul
+titel: <Vorgang in einem Satz>
+art: antrag             # antrag, meldung oder erklaerung
+zielgruppe:
+  - <wer den Vorgang macht>
+geltungsbereich:
+  bund: true
+  laender: []           # Länderkürzel, wenn der Vorgang nur dort gilt oder abweicht
+reifegrad: 1            # 1 Entwurf, 2 geprüft, 3 erprobt (KONZEPT.md)
+stand: 2026-12-24
+konzept: konzepte/<thema>.md
+patin: <github-name>    # genau eine Person (MODULWEG.md)
+fachbegleitung: []      # optional, Personen aus Beratung, Verband oder Verwaltung
+diskussion: <Link zur Discussion>
+werkzeuge: kostenlos    # sonst Begründung im Konzept und in grenzen
+grenzen:
+  - <welche Fälle das Modul nicht abdeckt und wohin der Agent dann verweist>
+  - Der Agent reicht nichts ein. Die Person entscheidet, unterschreibt und reicht selbst ein.
+beobachten:
+  - url: <Seite, deren Änderung das Modul betrifft>
+    warum: <was sich dort ändern kann>

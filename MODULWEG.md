@@ -19,7 +19,7 @@ Stimmen sind ein Signal, keine Entscheidung. Das Kernteam priorisiert danach, is
 |---|---|---|---|
 | 1 Wunsch | Jemand schlägt einen Vorgang vor. Andere voten hoch und diskutieren: Worum geht es, was ist wichtig, wo liegen die Schwierigkeiten? | niemand, jede Person kann wünschen und mitreden | Discussion „Modulwünsche“ |
 | 2 Konzept | Wer Patin werden will, arbeitet ein Konzept aus und bewirbt sich damit: Zuschnitt (welche Fälle, welche Grenzen), Quellen, Zeitplan. Die Diskussion aus dem Wunsch fließt ein. Das Kernteam nimmt an und weist die Patenschaft zu, stellt zurück oder lehnt ab, mit Begründung | die künftige Patin, Annahme durch das Kernteam | Datei in [`konzepte/`](konzepte/), Diskussion im Thread des Wunsches |
-| 3 Bau | Umsetzung in Pull Requests, automatische Prüfungen, Freigabe | die Patin | Repository |
+| 3 Bau | Umsetzung in Pull Requests nach dem Skill [`modul-bauen`](skills/modul-bauen/SKILL.md), automatische Prüfungen, Freigabe | die Patin | Repository |
 | 4 Veröffentlicht | Ab hier zeigt der [Reifegrad](KONZEPT.md#reifegrade), wie belastbar das Modul ist | die Patin | Repository |
 
 Solange sich niemand bewirbt, bleibt der Vorgang ein Wunsch, und viele Stimmen zeigen, dass eine Patin gesucht wird. Wird ein Konzept zurückgestellt oder abgelehnt, bleibt der Wunsch offen. Bewerben sich zwei Personen für dasselbe Modul, sprechen sie sich ab, die andere arbeitet als Contributor mit. Einigen sie sich nicht, entscheidet das Kernteam.
