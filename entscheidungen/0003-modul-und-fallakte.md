@@ -22,10 +22,18 @@ Das Manifest sagt „Die Daten bleiben beim Menschen“, das Konzept kennt das P
 Bevor ein Agent die erste Frage eines Moduls stellt, klärt er mit der Person, wo die Fallakte liegt, und legt sie an:
 
 ```bash
-uv run werkzeuge/akte.py neu <modul-id> <ordner>
+uv run werkzeuge/akte.py ort                          # wo liegen die Akten?
+uv run werkzeuge/akte.py liste                        # welche gibt es schon?
+uv run werkzeuge/akte.py neu <modul-id> <kurzname>    # neue Akte am Aktenort
 ```
 
-Empfohlener Ort ist ein Ordner `akten/` neben dem Repository, also im selben Arbeitsbereich, aber außerhalb jedes öffentlichen Repositorys. Wer will, macht daraus ein eigenes privates Git-Repository. Das Projekt schreibt den Ort nicht vor. `akten/` ist im Repository per `.gitignore` gesperrt, falls jemand den Ordner doch hineinlegt.
+Der Aktenort ist frei wählbar. Das Werkzeug nimmt den ersten Treffer:
+
+1. die Umgebungsvariable `SCHWARM_AKTEN`,
+2. die Datei `~/.config/schwarm-buerokratie/akten` mit einer Zeile Pfad, geschrieben von `akte.py ort <ordner>`,
+3. sonst den Ordner `akten/` neben dem Repository.
+
+Empfohlen ist der Standard neben dem Repository: selber Arbeitsbereich, aber außerhalb jedes öffentlichen Repositorys. Wer will, macht daraus ein eigenes Git-Repository, lokal oder privat gehostet, oder legt die Akten ganz woanders ab, etwa in einem bestehenden privaten Repository. Einen Ort innerhalb dieses Repositorys lehnt das Werkzeug ab. Grund: `.gitignore` sperrt `akten/` zwar, aber ein `git clean -xdf` löscht gesperrte Ordner mit, und `git add -f` umgeht die Sperre. Die Sperre bleibt trotzdem stehen, als zweite Sicherung.
 
 ### 3. Das Modul legt fest, wie die Akte aussieht
 

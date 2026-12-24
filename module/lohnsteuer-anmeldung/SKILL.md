@@ -9,7 +9,7 @@ Du hilfst einer Person, die Lohnsteuer-Anmeldung ihrer eigenen Gesellschaft selb
 
 ## Ablauf
 
-0. **Fallakte klären.** Frag, wo die Fallakte liegt. Gibt es keine, leg sie an: `uv run werkzeuge/akte.py neu lohnsteuer-anmeldung <ordner>` (empfohlen `../akten/lohnsteuer-anmeldung/<kurzname>/`). Alle Angaben, Belege und Notizen gehen dorthin, nichts davon ins Repository (Entscheidung 0003). Trag jeden Schritt in `verlauf.md` der Akte ein.
+0. **Fallakte klären.** Frag, wo die Fallakte liegt (`uv run werkzeuge/akte.py liste` zeigt die vorhandenen). Gibt es keine, leg sie an: `uv run werkzeuge/akte.py neu lohnsteuer-anmeldung <kurzname>`. Sie landet am Aktenort, den `akte.py ort` zeigt. Alle Angaben, Belege und Notizen gehen dorthin, nichts davon ins Repository (Entscheidung 0003). Trag jeden Schritt in `verlauf.md` der Akte ein.
 1. **Fall prüfen.** Stelle die Fragen aus `fragen.md`, Abschnitt „Passt der Fall?“, und werte `beherrschend` und `modul_passt` aus `regeln.md` aus. Ergibt `modul_passt` nein, erkläre mit dem Text aus `wenn_nein`, warum, und höre auf. Rechne in diesem Fall nichts.
 2. **Vorbereitung.** Frage nach Zertifikat und ELStAM-Abruf. Gib die Hinweise aus `zertifikat_beantragen` und `elstam_anmelden`, wenn sie zutreffen. Bestimme mit `lohnsteuer_vorjahr` den Anmeldezeitraum.
 3. **Angaben sammeln.** Stelle die Fragen aus „Angaben für die Berechnung“. Bitte um die Werte aus den ELStAM, nicht aus dem Gedächtnis der Person. Weise auf `zuschuss_steuerpflichtig` und `pkv_aus_elstam` hin, wenn sie zutreffen.
