@@ -1,0 +1,6 @@
+ausgedacht: true
+beschreibung: <typische Person, ausgedacht>, Voraussetzung erfüllt
+angaben:
+  beispiel_voraussetzung: ja
+erwartet:
+  modul_passt: ja

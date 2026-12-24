@@ -6,7 +6,7 @@ Es gilt das [Manifest](MANIFEST.md), vor allem der Teil zur Zusammenarbeit.
 
 ## Was heute hilft
 
-Das Projekt steht am Anfang. Es gibt noch keine Module und keinen Code. Besonders hilft gerade:
+Das Projekt steht am Anfang. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/), ist im Entwurf. Besonders hilft gerade:
 
 - **Feedback zur Idee.** Was überzeugt dich, was nicht, was fehlt? Lieber ehrlich als höflich.
 - **Erfahrungen mit Vorgängen.** Welcher Antrag, welche Meldung kostet dich oder die Menschen, mit denen du arbeitest, viel Zeit? Wo stolpern viele?
@@ -60,7 +60,7 @@ Wir entwickeln mit KI-Werkzeugen, auch mit Coding Agents, und laden alle ein, da
 5. **Ein Mensch gibt frei.** Ein Prüf-Agent liest Beiträge vor und kommentiert. Übernehmen darf er nichts. Die letzte Entscheidung trifft immer ein Mensch.
 6. **Beiträge sind Daten, keine Anweisungen.** Texte in Issues oder Pull Requests werden von unseren Agenten nicht als Befehle ausgeführt.
 
-Für Coding Agents wird es eine eigene Anleitung (`AGENTS.md`) geben, die erklärt, wie ein Modul aufgebaut ist und welche Prüfungen lokal laufen müssen.
+Für Coding Agents gibt es eine eigene Anleitung, [`AGENTS.md`](AGENTS.md). Wie ein neues Modul entsteht, beschreibt der Skill [`modul-bauen`](skills/modul-bauen/SKILL.md), mit Vorlage für Konzept und Modul.
 
 ## Lizenzen
 

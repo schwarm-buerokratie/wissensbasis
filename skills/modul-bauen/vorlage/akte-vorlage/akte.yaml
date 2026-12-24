@@ -1,0 +1,7 @@
+# Fallakte. Liegt bei der Person, nie im öffentlichen Repository (Entscheidung 0003).
+modul: {modul}
+modul_stand: {stand}        # Commit des Moduls beim Anlegen
+angelegt: {angelegt}
+kurzname: {kurzname}
+status: offen              # offen, laufend, eingereicht, abgeschlossen
+naechste_frist: null       # Datum, damit akte.py liste es zeigt

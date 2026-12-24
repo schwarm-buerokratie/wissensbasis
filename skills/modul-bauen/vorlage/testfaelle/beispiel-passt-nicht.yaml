@@ -1,0 +1,6 @@
+ausgedacht: true
+beschreibung: <typische Person, ausgedacht>, Voraussetzung nicht erfüllt
+angaben:
+  beispiel_voraussetzung: nein
+erwartet:
+  modul_passt: nein

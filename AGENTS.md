@@ -7,6 +7,10 @@ Dieses Repository ist öffentlich. Es enthält allgemeingültiges Wissen über V
 1. **Fallakte klären.** Frag die Person, wo die Fallakte für diesen Vorgang liegt oder liegen soll. `uv run werkzeuge/akte.py ort` zeigt den Aktenort (Standard: `../akten/`, neben diesem Repository; die Person kann einen anderen wählen), `liste` die vorhandenen Akten. Gibt es noch keine, leg sie an: `uv run werkzeuge/akte.py neu <modul-id> <kurzname>`. Siehe [Entscheidung 0003](entscheidungen/0003-modul-und-fallakte.md).
 2. **Modul lesen.** `module/<id>/SKILL.md` beschreibt den Ablauf.
 
+## Wenn du ein Modul baust
+
+Folge dem Skill [`skills/modul-bauen/SKILL.md`](skills/modul-bauen/SKILL.md): Konzept, Quellen, Modul nach Vorlage, Testfälle, Stolpersteine aus dem eigenen Vorgang.
+
 ## Wohin was gehört
 
 | Was | Wohin |

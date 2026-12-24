@@ -8,6 +8,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Skill `modul-bauen` mit Vorlagen für Konzept und Modul, erster Entwurf aus dem Modul `lohnsteuer-anmeldung`.
+- Modul `lohnsteuer-anmeldung` (Reifegrad 1) mit Rechner nach dem amtlichen Programmablaufplan.
+- Fallakte getrennt vom Modul, Aktenort frei wählbar (Entscheidung 0003).
 - Manifest: Grundsatz „Ohne Bezahlsoftware“. Module setzen zuerst auf kostenlose amtliche Wege und offene Werkzeuge, Ausnahmen werden begründet.
 
 ## [0.1.0] 2026-11-30
