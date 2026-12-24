@@ -52,6 +52,10 @@ Das Projekt speichert nichts Persönliches. Wer seine Daten gar nicht aus der Ha
 
 Das Projekt hängt an keinem Modell und keinem Anbieter, und es gehört keiner Firma. Später soll es ein Träger tragen, der nicht verkauft werden kann und bei dem Überschüsse im Projekt bleiben. Mehr dazu in [VISION.md](VISION.md).
 
+### Ohne Bezahlsoftware
+
+Ein Modul soll funktionieren, ohne dass jemand ein Programm kaufen oder abonnieren muss. Wir setzen zuerst auf die kostenlosen Wege des Staates, etwa Mein ELSTER oder die Portale der Behörden, und auf offene Werkzeuge. Schreibt ein Vorgang ein kostenpflichtiges oder geschlossenes Programm vor, etwa weil das Gesetz eine geprüfte Software verlangt, sagt das Modul das offen und begründet es.
+
 ### Andocken statt neu erfinden
 
 Vieles gibt es schon: Rechenmodelle wie GETTSIM, die Leistungsbeschreibungen der Verwaltung, offene Formularwerkzeuge. Wir bauen darauf auf, nennen unsere Grundlagen und geben Verbesserungen dorthin zurück.
