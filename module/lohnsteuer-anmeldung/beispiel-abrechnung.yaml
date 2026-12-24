@@ -1,0 +1,21 @@
+# Ausgedachtes Beispiel für werkzeuge/lohnsteuer.py und werkzeuge/lohnbelege.py.
+# Die eigene Datei gehört nicht ins Repository.
+monat: 2027-01
+zahltag: 2027-01-28
+arbeitgeber:
+  name: Beispiel UG (haftungsbeschränkt)
+  anschrift: Musterstraße 1, 01067 Dresden
+  steuernummer: 201/000/00000
+arbeitnehmer:
+  name: Alex Muster
+  anschrift: Musterstraße 1, 01067 Dresden
+  steuer_id: "00000000000"
+bruttolohn_monat: 5000.00
+steuerfreier_sachbezug_monat: 50.00
+steuerklasse: 1
+kinderfreibetraege: 0
+kirchensteuer: ev
+bundesland: sachsen
+krankenversicherung: privat
+pkv_basisbeitrag_monat: 520
+geburtsjahr: 1988

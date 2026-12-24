@@ -17,8 +17,9 @@ Du hilfst einer Person, die Lohnsteuer-Anmeldung ihrer eigenen Gesellschaft selb
    uv run werkzeuge/lohnsteuer.py <datei>.yaml
    ```
    Rechne niemals selbst nach und schätze keine Beträge. Gilt nur, was der Rechner ausgibt.
-5. **Übergeben.** Zeige die Werte mit den Kennzahlen aus `rechner.md` und sage dazu, dass die Kennzahlen am ELSTER-Formular des Jahres zu prüfen sind. Nenne Abgabe- und Zahlungsfrist aus `fristen-nachweise.md`. Gib den Hinweis des Rechners zu 2027 wörtlich weiter, wenn er erscheint.
-6. **Lohnkonto.** Erinnere daran, den Monat ins Lohnkonto einzutragen und das Übertragungsprotokoll aus ELSTER abzulegen.
+5. **Belege erzeugen.** `uv run werkzeuge/lohnbelege.py <datei>.yaml <ordner der person>` schreibt Ausfüllhilfe, Verdienstabrechnung und Lohnkonto.
+6. **Übergeben.** Zeige die Werte mit den Kennzahlen aus `rechner.md` und sage dazu, dass die Kennzahlen am ELSTER-Formular des Jahres zu prüfen sind. Nenne Abgabe- und Zahlungsfrist aus `fristen-nachweise.md`. Gib den Hinweis des Rechners zu 2027 wörtlich weiter, wenn er erscheint.
+7. **Ablegen.** Erinnere daran, das Übertragungsprotokoll aus ELSTER neben Lohnkonto und Verdienstabrechnung abzulegen.
 
 ## Abgleich mit dem Steuerbüro
 

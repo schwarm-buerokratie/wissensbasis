@@ -45,6 +45,24 @@ geburtsjahr: 1985
 | `freibetrag_monat`, `hinzurechnung_monat` | nein | Freibetrag oder Hinzurechnung laut ELStAM |
 | `kv_zusatzbeitrag_prozent`, `pv_kinderlos_zuschlag`, `pv_kinderabschlaege` | bei gesetzlich | für die Vorsorgepauschale freiwillig gesetzlich Versicherter, noch ungeprüft |
 
+## Belege für den Monat
+
+```bash
+uv run werkzeuge/lohnbelege.py meine-abrechnung.yaml ~/Buchhaltung/lohn/2027
+```
+
+Das Skript nimmt die Beträge aus dem Rechner und schreibt, was sonst ein Lohnprogramm erzeugt:
+
+| Datei | Wofür |
+|---|---|
+| `JJJJ-MM_ausfuellhilfe.md` | jedes Feld der Lohnsteuer-Anmeldung mit Kennzahl und Wert, dazu Fälligkeit und Prüfpunkte vor dem Absenden |
+| `JJJJ-MM_verdienstabrechnung.md` | Abrechnung in Textform für die beschäftigte Person (§ 108 GewO) |
+| `lohnkonto-JJJJ.csv` | Lohnkonto mit einer Zeile je Monat (§ 41 EStG, § 4 LStDV), ein zweiter Lauf für denselben Monat überschreibt die Zeile |
+
+Zusätzlich zu den Feldern unten liest es `zahltag`, `steuerfreier_sachbezug_monat` und die Blöcke `arbeitgeber` (name, anschrift, steuernummer) und `arbeitnehmer` (name, anschrift, steuer_id). Ein ausgedachtes Beispiel liegt in [beispiel-abrechnung.yaml](beispiel-abrechnung.yaml).
+
+Übermittelt wird nichts. Mein ELSTER hat keine Testumgebung, und die maschinelle Übermittlung ginge nur über die geschlossene ERiC-Bibliothek. Deshalb überträgt die Person die Werte aus der Ausfüllhilfe selbst.
+
 ## Ausgabe
 
 Lohnsteuer, Solidaritätszuschlag und Kirchensteuer je Monat, bei mehreren Monaten die Summe, und die Eingaben, mit denen der PAP gerechnet hat. Die Beträge gehören in diese Felder der Lohnsteuer-Anmeldung in Mein ELSTER:
