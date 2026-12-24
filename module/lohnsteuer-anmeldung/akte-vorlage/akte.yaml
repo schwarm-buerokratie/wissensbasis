@@ -1,0 +1,8 @@
+# Fallakte. Liegt bei der Person, nie im öffentlichen Repository (Entscheidung 0003).
+modul: {modul}
+modul_stand: {stand}        # Commit des Moduls beim Anlegen
+angelegt: {angelegt}
+kurzname: {kurzname}
+status: offen              # offen, laufend, eingereicht, abgeschlossen
+anmeldezeitraum: null      # monatlich, vierteljaehrlich oder jaehrlich (Regeln anmeldung_*)
+naechste_frist: null       # z. B. 2027-02-10 Lohnsteuer-Anmeldung Januar

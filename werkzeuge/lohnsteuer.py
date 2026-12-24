@@ -1,0 +1,284 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
+"""Compute the monthly wage tax (Lohnsteuer) locally with the official BMF flow chart.
+
+Usage:
+  uv run werkzeuge/lohnsteuer.py abrechnung.yaml        compute and print the result
+  uv run werkzeuge/lohnsteuer.py --pruefen module/<id>  run all rechenfaelle/*.yaml
+  uv run werkzeuge/lohnsteuer.py --bmf abrechnung.yaml  compare with the BMF test interface
+
+The input format is described in module/lohnsteuer-anmeldung/rechner.md.
+Nothing leaves the machine except with --bmf, which sends the PAP inputs to
+bmf-steuerrechner.de. The BMF allows that interface for testing only, so use
+it with invented test cases, never with real salary data.
+"""
+
+from __future__ import annotations
+
+import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from decimal import ROUND_DOWN, Decimal
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).parent / "pap"))
+from lohnsteuer2026 import Lohnsteuer2026  # noqa: E402
+
+BMF_INTERFACE = "https://www.bmf-steuerrechner.de/interface/2026Version1.xhtml"
+BMF_CODE = "LSt2026ext"
+
+# Church tax rate in percent of the assessment base (BK). 8 % in Bavaria and
+# Baden-Württemberg, 9 % everywhere else (Kirchensteuergesetze der Länder).
+CHURCH_RATE_8 = {"bayern", "baden-wuerttemberg"}
+
+# Which flow chart applies to which payroll year, and what to tell the user.
+PAP_FOR_YEAR = {
+    2026: (Lohnsteuer2026, None),
+    2027: (
+        Lohnsteuer2026,
+        "Januar 2027 und später: vorläufig nach PAP 2026 gerechnet "
+        "(BMF-Schreiben vom 04.12.2026). Nach Bekanntgabe der PAP 2027 ist "
+        "der Lohnsteuerabzug in der Regel zu korrigieren (§ 41c EStG).",
+    ),
+}
+
+STEUERKLASSEN = {1, 2, 3, 4, 5, 6}
+KIRCHE = {"keine": 0, "ev": 1, "rk": 2}
+
+
+class InputError(ValueError):
+    pass
+
+
+@dataclass
+class Result:
+    month: str
+    pap_inputs: dict
+    wage_tax: Decimal
+    solidarity: Decimal
+    church_base: Decimal
+    church_tax: Decimal
+    notes: list[str] = field(default_factory=list)
+
+
+def cents(euro) -> int:
+    return int((Decimal(str(euro)) * 100).quantize(Decimal(1), rounding=ROUND_DOWN))
+
+
+def euro(cent) -> Decimal:
+    return (Decimal(int(cent)) / 100).quantize(Decimal("0.01"))
+
+
+def pap_inputs(data: dict, year: int) -> dict:
+    """Map the human-readable input (rechner.md) to PAP 2026 input variables."""
+    required = ["bruttolohn_monat", "steuerklasse", "krankenversicherung"]
+    missing = [k for k in required if k not in data]
+    if missing:
+        raise InputError(f"Angaben fehlen: {', '.join(missing)}")
+    stkl = int(data["steuerklasse"])
+    if stkl not in STEUERKLASSEN:
+        raise InputError(f"steuerklasse {stkl} gibt es nicht")
+    kirche = str(data.get("kirchensteuer", "keine"))
+    if kirche not in KIRCHE:
+        raise InputError(f"kirchensteuer muss keine, ev oder rk sein, nicht {kirche}")
+
+    taxable = Decimal(str(data["bruttolohn_monat"])) + Decimal(
+        str(data.get("steuerpflichtiger_kv_zuschuss_monat", 0))
+    )
+    p = {
+        "LZZ": 2,  # monthly payroll
+        "RE4": cents(taxable),
+        "STKL": stkl,
+        "R": KIRCHE[kirche],
+        "ZKF": str(data.get("kinderfreibetraege", 0)),
+        "KRV": 0 if data.get("rentenversicherungspflichtig", "nein") == "ja" else 1,
+        "ALV": 0 if data.get("arbeitslosenversichert", "nein") == "ja" else 1,
+        "LZZFREIB": cents(data.get("freibetrag_monat", 0)),
+        "LZZHINZU": cents(data.get("hinzurechnung_monat", 0)),
+    }
+
+    kv = data["krankenversicherung"]
+    if kv == "privat":
+        if "pkv_basisbeitrag_monat" not in data:
+            raise InputError(
+                "pkv_basisbeitrag_monat fehlt (Basisbeitrag KV und PV laut ELStAM)"
+            )
+        p["PKV"] = 1
+        p["PKPV"] = cents(data["pkv_basisbeitrag_monat"])
+        p["PKPVAGZ"] = cents(data.get("steuerfreier_kv_zuschuss_monat", 0))
+    elif kv == "gesetzlich":
+        p["PKV"] = 0
+        p["KVZ"] = str(data.get("kv_zusatzbeitrag_prozent", 0))
+        p["PVZ"] = 1 if data.get("pv_kinderlos_zuschlag", "nein") == "ja" else 0
+        p["PVA"] = int(data.get("pv_kinderabschlaege", 0))
+        p["PVS"] = 1 if data.get("bundesland") == "sachsen" else 0
+    else:
+        raise InputError("krankenversicherung muss privat oder gesetzlich sein")
+
+    born = data.get("geburtsjahr")
+    if born is not None:
+        # ALTER1: 64th birthday completed before the start of the payroll year.
+        # Born in year g, the 64th birthday falls in g + 64, so this holds from
+        # year g + 65 on. AJAHR is the year after the 64th birthday.
+        born = int(born)
+        if year >= born + 65:
+            p["ALTER1"] = 1
+            p["AJAHR"] = born + 65
+    return p
+
+
+def compute_month(data: dict, month: str) -> Result:
+    try:
+        year = int(month[:4])
+    except ValueError as exc:
+        raise InputError(f"Monat '{month}' nicht im Format JJJJ-MM") from exc
+    if year not in PAP_FOR_YEAR:
+        raise InputError(f"Für {year} ist kein Programmablaufplan hinterlegt")
+    pap_class, note = PAP_FOR_YEAR[year]
+    p = pap_inputs(data, year)
+    calc = pap_class(**p)
+    calc.MAIN()
+    wage_tax = euro(calc.getLstlzz())
+    solidarity = euro(calc.getSolzlzz())
+    church_base = euro(calc.getBk())
+    church_tax = Decimal("0.00")
+    if p["R"]:
+        rate = 8 if data.get("bundesland") in CHURCH_RATE_8 else 9
+        church_tax = (church_base * rate / 100).quantize(
+            Decimal("0.01"), rounding=ROUND_DOWN
+        )
+    notes = [note] if note else []
+    if p["R"] and "bundesland" not in data:
+        notes.append("bundesland fehlt, Kirchensteuer mit 9 % gerechnet")
+    return Result(month, p, wage_tax, solidarity, church_base, church_tax, notes)
+
+
+def months_of(data: dict) -> list[str]:
+    months = data.get("monate") or ([data["monat"]] if "monat" in data else [])
+    if not months:
+        raise InputError("monat oder monate fehlt")
+    return [str(m) for m in months]
+
+
+def compute(data: dict) -> list[Result]:
+    return [compute_month(data, m) for m in months_of(data)]
+
+
+def report(results: list[Result]) -> str:
+    lines = ["| Monat | Lohnsteuer | Soli | Kirchensteuer |", "|---|---:|---:|---:|"]
+    total = [Decimal("0.00")] * 3
+    for r in results:
+        vals = (r.wage_tax, r.solidarity, r.church_tax)
+        total = [t + v for t, v in zip(total, vals)]
+        lines.append(f"| {r.month} | {vals[0]} € | {vals[1]} € | {vals[2]} € |")
+    if len(results) > 1:
+        lines.append(
+            f"| **Summe** | **{total[0]} €** | **{total[1]} €** | **{total[2]} €** |"
+        )
+    lines.append("")
+    lines.append(
+        f"Zu zahlen an das Finanzamt: **{sum(total)} €** "
+        "(Lohnsteuer, Solidaritätszuschlag und Kirchensteuer zusammen)."
+    )
+    notes = dict.fromkeys(n for r in results for n in r.notes)
+    for n in notes:
+        lines.append(f"\nHinweis: {n}")
+    lines.append(
+        "\nEingaben für den Programmablaufplan (erster Monat): "
+        + ", ".join(f"{k}={v}" for k, v in results[0].pap_inputs.items())
+    )
+    return "\n".join(lines)
+
+
+def check_cases(module_dir: Path) -> tuple[int, int, list[str]]:
+    """Compare every rechenfaelle/*.yaml with its expected values (euro)."""
+    passed = failed = 0
+    errors: list[str] = []
+    for case_file in sorted((module_dir / "rechenfaelle").glob("*.yaml")):
+        case = yaml.safe_load(case_file.read_text())
+        name = case_file.stem
+        try:
+            result = compute_month(case["abrechnung"], str(case["abrechnung"]["monat"]))
+        except (InputError, KeyError) as exc:
+            failed += 1
+            errors.append(f"rechenfall {name}: {exc}")
+            continue
+        got = {
+            "lohnsteuer": result.wage_tax,
+            "soli": result.solidarity,
+            "kirchensteuer_bemessung": result.church_base,
+            "kirchensteuer": result.church_tax,
+        }
+        for key, expected in case.get("erwartet", {}).items():
+            if key not in got:
+                errors.append(f"rechenfall {name}: unbekannter Wert '{key}'")
+                failed += 1
+            elif got[key] == Decimal(str(expected)).quantize(Decimal("0.01")):
+                passed += 1
+            else:
+                failed += 1
+                errors.append(
+                    f"rechenfall {name}: {key} erwartet {expected}, ergibt {got[key]}"
+                )
+    return passed, failed, errors
+
+
+def bmf_compare(data: dict) -> int:
+    data = data.get("abrechnung", data)  # accept rechenfaelle files too
+    month = months_of(data)[0]
+    result = compute_month(data, month)
+    query = {"code": BMF_CODE, **{k: str(v) for k, v in result.pap_inputs.items()}}
+    url = f"{BMF_INTERFACE}?{urllib.parse.urlencode(query)}"
+    with urllib.request.urlopen(url, timeout=30) as resp:
+        root = ET.fromstring(resp.read())
+    bad = [e.get("name") for e in root.iter("eingabe") if e.get("status") != "ok"]
+    if bad:
+        print(f"BMF lehnt Eingaben ab: {bad}")
+        return 1
+    out = {a.get("name"): int(a.get("value") or 0) for a in root.iter("ausgabe")}
+    pairs = {
+        "lohnsteuer": (euro(out["LSTLZZ"]), result.wage_tax),
+        "soli": (euro(out["SOLZLZZ"]), result.solidarity),
+        "kirchensteuer_bemessung": (euro(out["BK"]), result.church_base),
+    }
+    ok = True
+    for key, (bmf, ours) in pairs.items():
+        same = bmf == ours
+        ok &= same
+        print(
+            f"{key:26} BMF {bmf:>10}  lokal {ours:>10}  {'ok' if same else 'ABWEICHUNG'}"
+        )
+    return 0 if ok else 1
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) == 2 and argv[0] == "--pruefen":
+        passed, failed, errors = check_cases(Path(argv[1]))
+        print(
+            f"{'OK' if not errors else 'FEHLER'}  Rechenfälle: {passed} bestanden, {failed} fehlgeschlagen"
+        )
+        for e in errors:
+            print(f"  - {e}")
+        return 0 if not errors else 1
+    if len(argv) == 2 and argv[0] == "--bmf":
+        return bmf_compare(yaml.safe_load(Path(argv[1]).read_text()))
+    if len(argv) == 1:
+        try:
+            data = yaml.safe_load(Path(argv[0]).read_text())
+            print(report(compute(data.get("abrechnung", data))))
+        except InputError as exc:
+            print(f"Fehler: {exc}")
+            return 1
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

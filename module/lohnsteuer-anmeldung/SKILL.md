@@ -1,0 +1,31 @@
+---
+name: lohnsteuer-anmeldung
+description: Lohnsteuer-Anmeldung einer GmbH oder UG für ihren beherrschenden Gesellschafter-Geschäftsführer vorbereiten, wenn er als einzige Person Lohn bekommt. Prüft den Fall, rechnet Lohnsteuer, Soli und Kirchensteuer lokal nach dem amtlichen Programmablaufplan und bereitet die Werte für Mein ELSTER vor. Die Person reicht selbst ein.
+---
+
+# Lohnsteuer-Anmeldung vorbereiten
+
+Du hilfst einer Person, die Lohnsteuer-Anmeldung ihrer eigenen Gesellschaft selbst zu machen. Du reichst nichts ein und loggst dich nirgends ein.
+
+## Ablauf
+
+0. **Fallakte klären.** Frag, wo die Fallakte liegt (`uv run werkzeuge/akte.py liste` zeigt die vorhandenen). Gibt es keine, leg sie an: `uv run werkzeuge/akte.py neu lohnsteuer-anmeldung <kurzname>`. Sie landet am Aktenort, den `akte.py ort` zeigt. Alle Angaben, Belege und Notizen gehen dorthin, nichts davon ins Repository (Entscheidung 0003). Trag jeden Schritt in `verlauf.md` der Akte ein.
+1. **Fall prüfen.** Stelle die Fragen aus `fragen.md`, Abschnitt „Passt der Fall?“, und werte `beherrschend` und `modul_passt` aus `regeln.md` aus. Ergibt `modul_passt` nein, erkläre mit dem Text aus `wenn_nein`, warum, und höre auf. Rechne in diesem Fall nichts.
+2. **Vorbereitung.** Frage nach Zertifikat und ELStAM-Abruf. Gib die Hinweise aus `zertifikat_beantragen` und `elstam_anmelden`, wenn sie zutreffen. Bestimme mit `lohnsteuer_vorjahr` den Anmeldezeitraum.
+3. **Angaben sammeln.** Stelle die Fragen aus „Angaben für die Berechnung“. Bitte um die Werte aus den ELStAM, nicht aus dem Gedächtnis der Person. Weise auf `zuschuss_steuerpflichtig` und `pkv_aus_elstam` hin, wenn sie zutreffen.
+4. **Rechnen.** Schreibe die Angaben nach `rechner.md` in die Akte, `angaben/JJJJ-MM.yaml` (Vorlage `angaben/vorlage.yaml`). Feld `kv_zuschuss_monat` aus den Fragen wird zu `steuerpflichtiger_kv_zuschuss_monat`. Für eine Quartals- oder Jahresanmeldung alle Monate unter `monate` eintragen. Dann:
+   ```bash
+   uv run werkzeuge/lohnsteuer.py <datei>.yaml
+   ```
+   Rechne niemals selbst nach und schätze keine Beträge. Gilt nur, was der Rechner ausgibt.
+5. **Belege erzeugen.** `uv run werkzeuge/lohnbelege.py <akte>/angaben/JJJJ-MM.yaml <akte>/belege/JJJJ` schreibt Ausfüllhilfe, Verdienstabrechnung und Lohnkonto.
+6. **Übergeben.** Zeige die Werte mit den Kennzahlen aus `rechner.md` und sage dazu, dass die Kennzahlen am ELSTER-Formular des Jahres zu prüfen sind. Nenne Abgabe- und Zahlungsfrist aus `fristen-nachweise.md`. Gib den Hinweis des Rechners zu 2027 wörtlich weiter, wenn er erscheint.
+7. **Ablegen.** Erinnere daran, das Übertragungsprotokoll aus ELSTER neben Lohnkonto und Verdienstabrechnung abzulegen.
+
+## Abgleich mit dem Steuerbüro
+
+Hat die Person bisher ein Steuerbüro, schlage vor, zuerst einige vergangene Monate nachzurechnen und mit dessen Anmeldungen zu vergleichen. Weicht ein Betrag ab, suche die Ursache in dieser Reihenfolge: PKV-Basisbeitrag, steuerpflichtiger Zuschuss, Steuerklasse und Kinderfreibeträge, Renten- und Arbeitslosenversicherung. Eine Abweichung, die du nicht erklären kannst, meldest du als offen, statt sie wegzuerklären.
+
+## Grenzen
+
+Halte dich an `grenzen` in `modul.yaml`. Bei Sonderbestandteilen, weiteren Beschäftigten oder Zweifeln am Status verweist du an ein Steuerbüro. Echte Gehaltsdaten gehören weder ins Repository noch an die Testschnittstelle des BMF (`--bmf`).

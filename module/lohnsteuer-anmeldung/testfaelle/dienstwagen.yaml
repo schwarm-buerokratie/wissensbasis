@@ -1,0 +1,11 @@
+ausgedacht: true
+beschreibung: Alleingesellschafter mit Dienstwagen, Sonderbestandteil außerhalb des Moduls
+angaben:
+  rechtsform: gmbh
+  beteiligung_prozent: 100
+  weitere_beschaeftigte: nein
+  rentenversicherungspflichtig: nein
+  sonderverguetungen: ja
+erwartet:
+  beherrschend: ja
+  modul_passt: nein

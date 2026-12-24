@@ -35,6 +35,8 @@ Bürokratie besteht aus Tausenden Inseln, die Arbeit darauf ist fast immer diese
 
 Ein Beispiel für die gemeinsamen Bausteine: „Einkommen“ beim Wohngeld ist nicht dasselbe wie „Einkommen“ beim Elterngeld. Solche Begriffe werden einmal sauber beschrieben und dann von allen Modulen genutzt.
 
+Neben den drei Schichten gibt es die **Fallakte**: den konkreten Vorgang einer Person mit ihren Angaben, Bescheiden und Belegen. Sie liegt nie im Repository, sondern bei der Person, empfohlen in einem Ordner `akten/` neben dem Repository. Das Modul gibt vor, wie die Akte aufgebaut ist, und der Agent legt sie an, bevor er die erste Frage stellt. Ins Modul fließt aus einer Akte nur, was verallgemeinert und anonymisiert ist ([Entscheidung 0003](entscheidungen/0003-modul-und-fallakte.md)).
+
 ## Was ein Modul ist
 
 Ein Modul ist ein versionierter Ordner mit Markdown-Dateien:

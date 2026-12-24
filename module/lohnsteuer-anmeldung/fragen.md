@@ -1,0 +1,153 @@
+# Fragen
+
+Der Agent stellt die Fragen in dieser Reihenfolge. Fragen mit `nur_wenn` entfallen, wenn die Bedingung nicht zutrifft. Was schon im Profil „Unternehmen“ oder in den Steuermerkmalen (ELStAM) steht, übernimmt der Agent und lässt es nur bestätigen.
+
+## Passt der Fall?
+
+Die ersten Fragen entscheiden, ob Fall A vorliegt: Nur der beherrschende Gesellschafter-Geschäftsführer bekommt Lohn, Sozialversicherung fällt über die Gesellschaft nicht an.
+
+```yaml schwarm:frage
+id: rechtsform
+typ: auswahl
+optionen: [gmbh, ug, andere]
+frage: Welche Rechtsform hat die Gesellschaft?
+erklaerung: UG (haftungsbeschränkt) ist eine Form der GmbH und wird hier gleich behandelt.
+```
+
+```yaml schwarm:frage
+id: beteiligung_prozent
+typ: zahl
+einheit: Prozent
+frage: Wie viel Prozent der Anteile hältst du selbst?
+erklaerung: Steht in der Gesellschafterliste beim Handelsregister. Anteile, die jemand nur treuhänderisch für dich hält, zählen nicht automatisch mit.
+```
+
+```yaml schwarm:frage
+id: sperrminoritaet
+typ: auswahl
+optionen: [ja, nein, unbekannt]
+frage: Gibt dir der Gesellschaftsvertrag eine Sperrminorität, mit der du alle Beschlüsse der Gesellschafterversammlung verhindern kannst?
+erklaerung: Gemeint ist eine Sperrminorität für alle Angelegenheiten der Gesellschaft, nicht nur für einzelne Beschlüsse wie Satzungsänderungen. Eine Stimmbindung außerhalb des Gesellschaftsvertrags reicht nicht.
+nur_wenn: beteiligung_prozent < 50
+```
+
+```yaml schwarm:frage
+id: weitere_beschaeftigte
+typ: auswahl
+optionen: [ja, nein]
+frage: Bekommt außer dir noch jemand Lohn von der Gesellschaft, auch ein Minijob oder eine Werkstudentin?
+```
+
+```yaml schwarm:frage
+id: rentenversicherungspflichtig
+typ: auswahl
+optionen: [ja, nein]
+frage: Zahlt die Gesellschaft für dich Beiträge zur Rentenversicherung?
+erklaerung: Bei einem beherrschenden Gesellschafter-Geschäftsführer normalerweise nein. Steht auf deinen bisherigen Lohnabrechnungen.
+```
+
+```yaml schwarm:frage
+id: sonderverguetungen
+typ: auswahl
+optionen: [ja, nein]
+frage: Bekommst du neben dem festen Monatsgehalt Dienstwagen, Sachbezüge, Tantiemen, Einmalzahlungen oder eine Pensionszusage?
+erklaerung: Diese Bestandteile rechnet das Modul noch nicht. Eine Direktversicherung oder Pensionszusage steht im Geschäftsführervertrag. Ein steuerfreier Sachbezug bis 50 € im Monat, etwa eine Guthabenkarte, zählt hier nicht. Er bleibt außerhalb des steuerpflichtigen Arbeitslohns und ändert die Lohnsteuer nicht.
+```
+
+## Anmeldung beim Finanzamt
+
+```yaml schwarm:frage
+id: lohnsteuer_vorjahr
+typ: zahl
+einheit: Euro
+frage: Wie viel Lohnsteuer hat die Gesellschaft im vorigen Kalenderjahr insgesamt angemeldet?
+erklaerung: Summe aller Lohnsteuer-Anmeldungen des Vorjahres, ohne Solidaritätszuschlag und Kirchensteuer. Danach richtet sich, ob monatlich, vierteljährlich oder jährlich angemeldet wird. Das Finanzamt teilt den Zeitraum meist auch selbst mit.
+```
+
+```yaml schwarm:frage
+id: elster_zertifikat
+typ: auswahl
+optionen: [ja, nein]
+frage: Hat die Gesellschaft ein eigenes ELSTER-Organisationszertifikat?
+erklaerung: Ein Zertifikat auf deinen Namen als Privatperson reicht für die Lohnsteuer-Anmeldung der Gesellschaft nicht. Die Registrierung dauert etwa zwei Wochen, weil der Aktivierungscode per Post kommt.
+```
+
+```yaml schwarm:frage
+id: elstam_angemeldet
+typ: auswahl
+optionen: [ja, nein, unbekannt]
+frage: Ist die Gesellschaft bereits für den Abruf deiner Steuermerkmale (ELStAM) angemeldet?
+erklaerung: Hat bisher ein Steuerbüro abgerechnet, ist meist das Steuerbüro angemeldet. Wechselst du, meldest du dich in Mein ELSTER selbst an. Erst danach siehst du Steuerklasse und PKV-Beiträge.
+```
+
+## Angaben für die Berechnung
+
+Diese Angaben gehen in den Rechner (siehe [rechner.md](rechner.md)). Steuerklasse, Kinderfreibeträge, Kirche und PKV-Beiträge kommen aus den ELStAM. Weichen eigene Angaben davon ab, gelten die ELStAM.
+
+```yaml schwarm:frage
+id: bruttolohn_monat
+typ: zahl
+einheit: Euro
+frage: Wie hoch ist dein Bruttogehalt im Monat laut Geschäftsführervertrag?
+```
+
+```yaml schwarm:frage
+id: steuerklasse
+typ: auswahl
+optionen: [1, 2, 3, 4, 5, 6]
+frage: Welche Steuerklasse hast du laut ELStAM?
+```
+
+```yaml schwarm:frage
+id: kinderfreibetraege
+typ: zahl
+frage: Wie viele Kinderfreibeträge stehen in deinen ELStAM?
+erklaerung: Kann 0,5 sein, wenn ein Kind bei beiden Eltern je zur Hälfte zählt. Wirkt nur auf Soli und Kirchensteuer, nicht auf die Lohnsteuer.
+```
+
+```yaml schwarm:frage
+id: kirchensteuer
+typ: auswahl
+optionen: [keine, ev, rk]
+frage: Welches Kirchensteuermerkmal steht in deinen ELStAM?
+```
+
+```yaml schwarm:frage
+id: bundesland
+typ: auswahl
+optionen: [baden-wuerttemberg, bayern, berlin, brandenburg, bremen, hamburg, hessen, mecklenburg-vorpommern, niedersachsen, nordrhein-westfalen, rheinland-pfalz, saarland, sachsen, sachsen-anhalt, schleswig-holstein, thueringen]
+frage: In welchem Bundesland liegt die Betriebsstätte der Gesellschaft?
+erklaerung: Bestimmt den Kirchensteuersatz, 8 % in Bayern und Baden-Württemberg, sonst 9 %.
+nur_wenn: kirchensteuer in [ev, rk]
+```
+
+```yaml schwarm:frage
+id: krankenversicherung
+typ: auswahl
+optionen: [privat, gesetzlich]
+frage: Bist du privat oder freiwillig gesetzlich krankenversichert?
+```
+
+```yaml schwarm:frage
+id: pkv_basisbeitrag_monat
+typ: zahl
+einheit: Euro
+frage: Welchen Monatsbeitrag zur Basis-Kranken- und Pflegeversicherung zeigen deine ELStAM?
+erklaerung: Seit 2026 meldet die Versicherung diesen Betrag an das Finanzamt, die Gesellschaft sieht ihn beim ELStAM-Abruf. Maßgeblich ist der Wert für die Vorsorgepauschale (Buchstabe b), nicht der Gesamtbeitrag laut Versicherungsschein. Die Versicherung schickt dazu im Dezember eine „Information zu Ihren Beiträgen für die ELStAM“ mit einer Tabelle je Monat. Zusammengezählt werden die Spalten „steuerlich absetzbarer Beitrag“ für Kranken- und für Pflegeversicherung. Die Spalten „arbeitgeberzuschussfähig“ gelten nur für einen steuerfreien Zuschuss. Krankentagegeld und Wahlleistungen zählen nicht mit.
+nur_wenn: krankenversicherung == privat
+```
+
+```yaml schwarm:frage
+id: kv_zuschuss_monat
+typ: zahl
+einheit: Euro
+frage: Zahlt die Gesellschaft dir einen Zuschuss zur Kranken- oder Pflegeversicherung, und wenn ja, wie viel im Monat?
+erklaerung: 0 eintragen, wenn es keinen gibt.
+```
+
+```yaml schwarm:frage
+id: geburtsjahr
+typ: zahl
+frage: In welchem Jahr bist du geboren?
+erklaerung: Ab dem Jahr nach dem 64. Geburtstag gibt es den Altersentlastungsbetrag.
+```

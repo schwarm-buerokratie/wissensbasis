@@ -1,0 +1,18 @@
+ausgedacht: true
+beschreibung: Steuerpflichtiger Zuschuss zur PKV, evangelisch, Sachsen
+abrechnung:
+  monat: 2027-01
+  bruttolohn_monat: 5000.00
+  steuerpflichtiger_kv_zuschuss_monat: 250.00
+  steuerklasse: 1
+  kirchensteuer: ev
+  bundesland: sachsen
+  krankenversicherung: privat
+  pkv_basisbeitrag_monat: 520
+# Lohnsteuer, Soli und Bemessungsgrundlage: BMF-Testschnittstelle PAP 2026, abgefragt am 24.12.2026.
+# Kirchensteuer: Bemessungsgrundlage mal Landessatz, auf Cent abgerundet.
+erwartet:
+  lohnsteuer: 1044.08
+  soli: 0.00
+  kirchensteuer_bemessung: 1044.08
+  kirchensteuer: 93.96

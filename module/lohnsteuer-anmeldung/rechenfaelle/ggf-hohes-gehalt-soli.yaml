@@ -1,0 +1,17 @@
+ausgedacht: true
+beschreibung: Hohes Gehalt, Solidaritätszuschlag fällt an
+abrechnung:
+  monat: 2026-11
+  bruttolohn_monat: 12000.00
+  steuerklasse: 1
+  kirchensteuer: ev
+  bundesland: berlin
+  krankenversicherung: privat
+  pkv_basisbeitrag_monat: 650
+# Lohnsteuer, Soli und Bemessungsgrundlage: BMF-Testschnittstelle PAP 2026, abgefragt am 24.12.2026.
+# Kirchensteuer: Bemessungsgrundlage mal Landessatz, auf Cent abgerundet.
+erwartet:
+  lohnsteuer: 3794.66
+  soli: 208.70
+  kirchensteuer_bemessung: 3794.66
+  kirchensteuer: 341.51

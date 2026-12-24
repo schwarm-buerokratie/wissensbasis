@@ -1,0 +1,30 @@
+id: lohnsteuer-anmeldung
+titel: Lohnsteuer-Anmeldung für den eigenen Geschäftsführer einer GmbH oder UG
+art: meldung            # wiederkehrende Anmeldung beim Finanzamt, dazu Lohnkonto und Jahresbescheinigung
+zielgruppe:
+  - beherrschende Gesellschafter-Geschäftsführer, die als einzige Person Lohn aus ihrer Gesellschaft beziehen
+geltungsbereich:
+  bund: true
+  laender: []           # Lohnsteuer ist Bundesrecht; nur der Kirchensteuersatz hängt am Land
+reifegrad: 1            # Entwurf: Inhalte aufbereitet, menschliche Prüfung steht aus
+stand: 2026-12-24
+konzept: konzepte/lohnabrechnung-kleine-gesellschaft.md
+rechner: werkzeuge/lohnsteuer.py   # rechnet nach dem amtlichen Programmablaufplan, prüft rechenfaelle/
+patin: jakobwowy        # Modulpatin oder Modulpate, GitHub-Name, genau eine Person (MODULWEG.md)
+fachbegleitung: []      # optional, Personen aus Beratung, Verband oder Verwaltung
+diskussion: https://github.com/schwarm-buerokratie/wissensbasis/discussions/2
+werkzeuge: kostenlos    # Mein ELSTER und der Rechner im Repository, keine kostenpflichtige Software
+grenzen:
+  - Nur Fall A aus dem Konzept. Sobald weitere Personen Lohn bekommen (Minijob oder sozialversicherungspflichtig), braucht die Gesellschaft Meldungen an die Sozialversicherung. Das deckt dieses Modul nicht ab.
+  - Den sozialversicherungsrechtlichen Status beurteilt das Modul nicht abschließend. Es prüft nur die üblichen Kriterien (Beteiligung, Sperrminorität) und verweist sonst auf das Statusfeststellungsverfahren.
+  - Dienstwagen, Sachbezüge (außer steuerfreien bis 50 € im Monat), Tantiemen, Einmalzahlungen, betriebliche Altersversorgung, Pensionszusagen und Faktorverfahren sind ausgeschlossen. Hier an ein Steuerbüro verweisen.
+  - Freiwillig gesetzlich versicherte Geschäftsführer rechnet der Rechner, die Vorsorgepauschale dafür ist aber noch nicht an einem Rechenfall geprüft.
+  - Ob das Gehalt angemessen ist (verdeckte Gewinnausschüttung), ist eine Frage der Körperschaftsteuer und nicht Teil dieses Moduls.
+  - Der Agent reicht nichts ein. Die Person überträgt die Werte selbst in Mein ELSTER.
+beobachten:
+  - url: https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/programmablaufplan.html
+    warum: PAP 2027 steht aus; danach Januar 2027 und folgende Monate neu rechnen und korrigieren
+  - url: https://www.bmf-steuerrechner.de/interface/pseudocodes.xhtml
+    warum: maschinenlesbare Fassung des PAP, aus der werkzeuge/pap/ erzeugt wird
+  - url: https://www.gesetze-im-internet.de/estg/__41a.html
+    warum: Anmeldezeiträume und Grenzen (Einkommensteuerreformgesetz 2027 im Verfahren)

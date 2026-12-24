@@ -1,0 +1,24 @@
+ausgedacht: true
+beschreibung: UG mit einem Gesellschafter-Geschäftsführer (100 %), privat versichert, Zuschuss zur PKV, bisher Steuerbüro, quartalsweise Anmeldung
+angaben:
+  rechtsform: ug
+  beteiligung_prozent: 100
+  weitere_beschaeftigte: nein
+  rentenversicherungspflichtig: nein
+  sonderverguetungen: nein
+  lohnsteuer_vorjahr: 4200
+  elster_zertifikat: ja
+  elstam_angemeldet: nein
+  krankenversicherung: privat
+  kv_zuschuss_monat: 250
+erwartet:
+  beherrschend: ja
+  modul_passt: ja
+  anmeldung_monatlich: nein
+  anmeldung_vierteljaehrlich: ja
+  anmeldung_jaehrlich: nein
+  zertifikat_beantragen: nein
+  elstam_anmelden: ja
+  zuschuss_steuerpflichtig: ja
+  pkv_aus_elstam: ja
+  korrektur_2027: ja

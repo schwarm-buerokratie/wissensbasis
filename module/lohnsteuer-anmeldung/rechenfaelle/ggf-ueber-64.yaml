@@ -1,0 +1,16 @@
+ausgedacht: true
+beschreibung: Geschäftsführer, Jahrgang 1960, Altersentlastungsbetrag greift
+abrechnung:
+  monat: 2027-02
+  bruttolohn_monat: 3000.00
+  steuerklasse: 1
+  geburtsjahr: 1960
+  krankenversicherung: privat
+  pkv_basisbeitrag_monat: 400
+# Lohnsteuer, Soli und Bemessungsgrundlage: BMF-Testschnittstelle PAP 2026, abgefragt am 24.12.2026.
+# Kirchensteuer: Bemessungsgrundlage mal Landessatz, auf Cent abgerundet.
+erwartet:
+  lohnsteuer: 335.16
+  soli: 0.00
+  kirchensteuer_bemessung: 0.00
+  kirchensteuer: 0.00

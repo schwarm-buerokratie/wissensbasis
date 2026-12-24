@@ -1,0 +1,16 @@
+ausgedacht: true
+beschreibung: Gesellschafter-Geschäftsführer mit 100 %, privat versichert, ohne Kirche, kein Zuschuss
+abrechnung:
+  monat: 2026-12
+  bruttolohn_monat: 4000.00
+  steuerklasse: 1
+  kirchensteuer: keine
+  krankenversicherung: privat
+  pkv_basisbeitrag_monat: 500
+# Lohnsteuer, Soli und Bemessungsgrundlage: BMF-Testschnittstelle PAP 2026, abgefragt am 24.12.2026.
+# Kirchensteuer: Bemessungsgrundlage mal Landessatz, auf Cent abgerundet.
+erwartet:
+  lohnsteuer: 620.16
+  soli: 0.00
+  kirchensteuer_bemessung: 0.00
+  kirchensteuer: 0.00
