@@ -1,6 +1,6 @@
-# Vorschlag: Lohnabrechnung einer kleinen Gesellschaft selbst machen
+# Konzept: Lohnabrechnung einer kleinen Gesellschaft selbst machen
 
-- **Phase:** 1 Vorschlag (siehe [CONTRIBUTING.md](../CONTRIBUTING.md))
+- **Schritt:** 2 Konzept (siehe [MODULWEG.md](../MODULWEG.md))
 - **Stand:** 24.12.2026, Rechtslage zum Jahreswechsel 2026/2027
 - **Art:** Bündel aus wiederkehrenden Meldungen
 - **Status der Inhalte:** recherchiert, nicht fachlich geprüft. Keine Steuer- oder Rechtsberatung.
@@ -101,4 +101,4 @@ Gemeinsame Bausteine, die dabei entstehen: Profil „Unternehmen“ (Betriebsnum
 - Reicht der Weg ohne Lohnprogramm bei einer Betriebsprüfung (elektronische Entgeltunterlagen)?
 - Endgültige Lohnsteuer-Programmablaufpläne 2027 und eine mögliche Anhebung der Minijob-Pauschsteuer.
 - Rentenversicherungspflicht eines selbständigen Gesellschafter-Geschäftsführers als arbeitnehmerähnlicher Selbständiger ([§ 2 SGB VI](https://www.gesetze-im-internet.de/sgb_6/__2.html)).
-- Wer wird Fachpatin oder Fachpate? Naheliegend: ein Lohnbüro oder eine Steuerberaterin, die den Weg gegenprüft.
+- Wer wird Fachbegleiterin oder Fachbegleiter? Naheliegend: ein Lohnbüro oder eine Steuerberaterin, die den Weg gegenprüft.

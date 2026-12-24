@@ -72,7 +72,7 @@ Lieber wenige gepflegte Module als viele verwaiste. Wer ein Modul übernimmt, st
 
 ### Erst verstehen, dann bauen
 
-Ein neues Modul beginnt mit einem kurzen Vorschlag: Welcher Vorgang, für wen, welche Grenzen. Erst danach wird gebaut. So bleibt nachvollziehbar, warum etwas so ist, wie es ist.
+Ein neues Modul beginnt mit einem kurzen Konzept: Welcher Vorgang, für wen, welche Grenzen. Erst danach wird gebaut. So bleibt nachvollziehbar, warum etwas so ist, wie es ist.
 
 ### Transparent entscheiden
 

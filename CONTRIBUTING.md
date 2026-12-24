@@ -12,6 +12,7 @@ Das Projekt steht am Anfang. Es gibt noch keine Module und keinen Code. Besonder
 - **Erfahrungen mit Vorgängen.** Welcher Antrag, welche Meldung kostet dich oder die Menschen, mit denen du arbeitest, viel Zeit? Wo stolpern viele?
 - **Fachwissen.** Du arbeitest in einer Beratungsstelle, einer Behörde oder kennst ein Rechtsgebiet gut? Dann bist du für die Qualität der Module sehr wichtig.
 - **Hinweise auf Bestehendes.** Projekte, Daten oder Werkzeuge, auf denen wir aufbauen sollten.
+- **Modulwünsche.** Für welchen Vorgang hättest du gern ein Modul? Trag ihn in den [Discussions](../../discussions) unter „Modulwünsche“ ein oder vote einen vorhandenen Wunsch hoch. Selbst bauen musst du dafür nicht.
 
 Der einfachste Weg ist ein [Issue](../../issues/new/choose). Formlos in Stichpunkten reicht völlig. Bitte ohne Personendaten.
 
@@ -29,25 +30,16 @@ Sobald das Format steht, kommen Module dazu, mit einer Vorlage und einem beschri
 
 ```text
  Rückmeldung ─► Issue ─► Testfall oder Stolperstein ─► Formularvariante
-        ─► neues Modul (mit Vorschlag) ─► Patenschaft ─► Mitarbeit im Kernteam
+        ─► neues Modul (mit Konzept) ─► Patenschaft ─► Mitarbeit im Kernteam
 ```
 
 Jede Stufe ist mit dem eigenen Agenten machbar. Die ersten brauchen kein Fachwissen.
 
-### Neue Module: erst der Vorschlag, dann der Bau
+### Wie ein neues Modul entsteht
 
-| Phase | Inhalt | Wer |
-|---|---|---|
-| 1 Vorschlag | Vorgang, Zielgruppe, warum wichtig, erste Quellen | alle, nach Vorlage |
-| 2 Konzept | Zuschnitt (welche Fälle, welche Grenzen), Formularvarianten, mögliche Patenschaft, offen kommentierbar | Vorschlagende mit der Community |
-| 3 Annahme | annehmen, zurückstellen oder ablehnen, mit Begründung, eine verantwortliche Person wird benannt | Kernteam |
-| 4 Bau | Umsetzung, automatische Prüfungen, Freigabe | Verantwortliche und Beitragende |
+Neue Module beginnen als **Modulwunsch** in den [Discussions](../../discussions): Jemand schlägt einen Vorgang vor, andere voten hoch und diskutieren mit. Wer das Modul bauen will, arbeitet ein Konzept aus und bewirbt sich damit als Patin oder Pate. Nimmt das Kernteam es an, beginnt der Bau. Jedes Modul hat genau eine **Modulpatin oder einen Modulpaten**: einen Menschen, der es entlang eines echten Vorgangs aufbaut, Meilensteine plant und Änderungen freigibt. Contributor, Testerinnen und, wo möglich, Fachbegleiterinnen aus Beratungsstellen arbeiten mit. Steht ein Modul 60 Tage still, wird es wieder frei.
 
-Formularvarianten, Stolpersteine und Testfälle zu bestehenden Modulen brauchen keinen Vorschlag.
-
-### Patenschaft
-
-Jedes geprüfte Modul hat eine **verantwortliche Person**, am besten jemand, der den Vorgang selbst durchläuft. Sie gibt Änderungen frei und reagiert, wenn sich Gesetz oder Formular ändern. Dazu kommt möglichst eine **Fachpatin oder ein Fachpate** aus einer Beratungsstelle oder einem Verband. Sie arbeiten nicht im Repository, geben aber fachliches Feedback. „Geprüft“ wird ein Modul erst mit diesem Blick darauf.
+Den ganzen Weg mit Rollen, Pflichten und Fristen beschreibt [MODULWEG.md](MODULWEG.md). Formularvarianten, Stolpersteine und Testfälle zu bestehenden Modulen brauchen kein Konzept.
 
 ### Was vor jeder Übernahme geprüft wird
 

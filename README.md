@@ -46,6 +46,7 @@ Wissen über Vorgänge veraltet, sobald niemand es pflegt. Deshalb sind diese We
 | [KONZEPT.md](KONZEPT.md) | Wie es funktioniert: Module, Reifegrade, Schnittstellen, Abgrenzung |
 | [ROADMAP.md](ROADMAP.md) | Was wann entsteht |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Wie du mitmachen kannst, heute und später, und wie wir mit KI arbeiten |
+| [MODULWEG.md](MODULWEG.md) | Wie ein Modul entsteht: Modulwünsche, Phasen, Rollen, Patenschaft und Fristen |
 
 ## Mitmachen
 

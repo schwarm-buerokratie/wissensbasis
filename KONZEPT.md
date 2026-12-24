@@ -72,10 +72,10 @@ Damit Agenten vom ersten Tag an zu jedem Vorgang etwas sagen können und trotzde
 |---|---|---|
 | 0 Verzeichnis | Beschreibung, Rechtsgrundlage, zuständige Stelle, amtliches Formular | automatisch aus Verwaltungsdaten |
 | 1 Entwurf | Fragen, Felder, Stolpersteine | Aufbereitung, von einem Menschen geprüft |
-| 2 Geprüft | Regeln mit Testfällen, Formularausgabe, Patenschaft | Community mit Fachleuten |
-| 3 Erprobt | Rückmeldungen aus echten Vorgängen eingearbeitet | Nutzende und Beratungsstellen |
+| 2 Geprüft | Regeln mit Testfällen, Formularausgabe, Modulpatin, mindestens ein echter Vorgang damit vorbereitet | Community |
+| 3 Erprobt | mindestens ein Vorgang vollständig durchlaufen, bis zum Bescheid oder zur Bestätigung, Rückmeldungen eingearbeitet | Nutzende und Beratungsstellen |
 
-Agenten sagen den Menschen, auf welchem Reifegrad ein Modul steht.
+Unabhängig vom Reifegrad trägt ein Modul das Kennzeichen „fachlich begleitet“, wenn Fachleute aus Beratung, Verband oder Verwaltung es mit bewerten. Am Anfang ist das erwünscht, aber keine Voraussetzung. Agenten sagen den Menschen, auf welchem Reifegrad ein Modul steht und ob es fachlich begleitet ist.
 
 ## Schnittstellen
 
@@ -88,7 +88,7 @@ Agenten sagen den Menschen, auf welchem Reifegrad ein Modul steht.
 Offene Projekte in diesem Bereich scheitern selten am Bauen, häufiger an der Pflege. Gesetze und Formulare ändern sich ständig. Darum ist Pflege von Anfang an Teil der Architektur:
 
 - **Wächter** prüfen Gesetze und Formulare auf Änderungen und schlagen Anpassungen vor.
-- **Patenschaften:** Jedes geprüfte Modul hat eine verantwortliche Person, möglichst mit einer Fachpatin oder einem Fachpaten aus einer Beratungsstelle an der Seite.
+- **Patenschaften:** Jedes Modul hat genau eine Modulpatin oder einen Modulpaten, möglichst mit Fachbegleitung aus einer Beratungsstelle an der Seite. Die Patenschaft hat Pflichten, darunter einen Zeitplan und regelmäßige Lebenszeichen. Steht ein Modul im Bau 60 Tage still, wird es wieder frei ([MODULWEG.md](MODULWEG.md)).
 - **Rückkanal:** Nach einem Vorgang kann der Agent mit Zustimmung der Person einen Erfahrungsbericht ohne Personendaten schicken: was gut lief, wo es hakte. Die Person sieht den Bericht vor dem Senden. Ein Agent bündelt gleiche Meldungen, sie landen als Aufgabe beim Modul.
 - **Vorprüfung:** Tests und ein Prüf-Agent prüfen Beiträge vor, freigeben dürfen nur Menschen.
 - **Verwaiste Module werden sichtbar:** Reagiert niemand auf eine Änderung, bekommt das Modul den Hinweis „ohne Pflege“ und fällt später im Reifegrad zurück.
