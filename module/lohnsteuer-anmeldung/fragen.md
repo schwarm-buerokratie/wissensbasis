@@ -133,7 +133,7 @@ id: pkv_basisbeitrag_monat
 typ: zahl
 einheit: Euro
 frage: Welchen Monatsbeitrag zur Basis-Kranken- und Pflegeversicherung zeigen deine ELStAM?
-erklaerung: Seit 2026 meldet die Versicherung diesen Betrag an das Finanzamt, die Gesellschaft sieht ihn beim ELStAM-Abruf. Maßgeblich ist der Wert für die Vorsorgepauschale (Buchstabe b), nicht der Gesamtbeitrag laut Versicherungsschein. Wahlleistungen wie Einbettzimmer zählen nicht mit.
+erklaerung: Seit 2026 meldet die Versicherung diesen Betrag an das Finanzamt, die Gesellschaft sieht ihn beim ELStAM-Abruf. Maßgeblich ist der Wert für die Vorsorgepauschale (Buchstabe b), nicht der Gesamtbeitrag laut Versicherungsschein. Die Versicherung schickt dazu im Dezember eine „Information zu Ihren Beiträgen für die ELStAM“ mit einer Tabelle je Monat. Zusammengezählt werden die Spalten „steuerlich absetzbarer Beitrag“ für Kranken- und für Pflegeversicherung. Die Spalten „arbeitgeberzuschussfähig“ gelten nur für einen steuerfreien Zuschuss. Krankentagegeld und Wahlleistungen zählen nicht mit.
 nur_wenn: krankenversicherung == privat
 ```
 

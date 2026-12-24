@@ -12,7 +12,7 @@ Seit 2026 liest die Gesellschaft die PKV-Beiträge aus den ELStAM, statt eine Be
 
 ## Falscher Wert aus dem Versicherungsschein
 
-Für die Vorsorgepauschale zählt nur der Basisbeitrag, nicht der Gesamtbeitrag mit Wahlleistungen, Krankentagegeld oder Beitragsentlastungstarif. Die ELStAM zeigen zwei Werte. Für den beherrschenden Geschäftsführer zählt der für die Vorsorgepauschale.
+Für die Vorsorgepauschale zählt nur der Basisbeitrag, nicht der Gesamtbeitrag mit Wahlleistungen, Krankentagegeld oder Beitragsentlastungstarif. Die ELStAM und die Mitteilung der Versicherung zeigen zwei Werte: den arbeitgeberzuschussfähigen Beitrag und den steuerlich absetzbaren. Für den beherrschenden Geschäftsführer zählt nur der steuerlich absetzbare, Kranken- und Pflegeversicherung zusammen. Der zuschussfähige liegt oft deutlich höher und würde die Lohnsteuer zu niedrig ausfallen lassen.
 
 ## Renten- und Arbeitslosenversicherung im Programm angehakt
 
