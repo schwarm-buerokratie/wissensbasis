@@ -4,6 +4,12 @@ Wesentliche Änderungen an Vision, Konzept und Werten werden hier festgehalten.
 
 Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [Unveröffentlicht]
+
+### Hinzugefügt
+
+- Manifest: Grundsatz „Ohne Bezahlsoftware“. Module setzen zuerst auf kostenlose amtliche Wege und offene Werkzeuge, Ausnahmen werden begründet.
+
 ## [0.1.0] 2026-11-30
 
 ### Hinzugefügt
