@@ -1,0 +1,65 @@
+Quelle: bmf-dls-2017, BMF-Schreiben zur Digitalen LohnSchnittstelle vom 26.05.2017, anzuwenden ab 01.01.2018
+Abgerufen: 2026-12-26 von https://www.bzst.de/SharedDocs/BMF/DE/Downloads/bmf_Schreiben_20170529_DLS.pdf?__blob=publicationFile&v=4
+SHA-256 des Abrufs: 73a053cbff413d081528064741b89b8ac1ee7d066390fff833b9b6b51357c16a
+Satznummern stehen als [1], [2] vor dem Satz.
+
+POSTANSCHRIFT      Bundesministerium der Finanzen, 11016 Berlin
+
+                   Nur per E-Mail                                                       HAUSANSCHRIFT
+
+
+                                                                                                  TEL
+                   Oberste Finanzbehörden                                                         FAX
+                   der Länder                                                                  E-MAIL
+
+                                                                                               DATUM    26. Mai 2017
+                   nachrichtlich:
+
+                   Bundeszentralamt für Steuern
+
+
+
+
+     BETREFF       Verbindliche Anwendung eines einheitlichen Standarddatensatzes als Schnittstelle zum
+                   elektronischen Lohnkonto; Digitale LohnSchnittstelle (DLS)
+
+          GZ       IV C 5 - S 2386/07/0005 :001
+         DOK       2017/0137221
+                       (bei Antwort bitte GZ und DOK angeben)
+
+
+
+
+                Mit dem Gesetz zur Modernisierung des Besteuerungsverfahrens vom 18. Juli 2016 (BGBl. I
+                S. 1679) hat der Gesetzgeber die Einführung eines einheitlichen Standarddatensatzes als
+                Schnittstelle zum elektronischen Lohnkonto (Digitale LohnSchnittstelle -DLS-) verbindlich
+                festgeschrieben. Die DLS ist für ab dem 1. Januar 2018 aufzuzeichnende Daten anzuwenden.
+                Die bisher im BMF-Schreiben vom 29. Juni 2011, BStBl I Seite 675, ausgesprochene bloße
+                Empfehlung zur Anwendung der DLS ist damit überholt.
+
+                Nach § 41 Absatz 1 Satz 7 EStG in Verbindung mit § 4 Absatz 2a LStDV haben Arbeitgeber
+                die aufzuzeichnenden lohnsteuerrelevanten Daten der Finanzbehörde nach einer amtlich
+                vorgeschriebenen einheitlichen digitalen Schnittstelle elektronisch bereitzustellen. Dies gilt
+                unabhängig von dem vom Arbeitgeber eingesetzten Lohnabrechnungsprogramm. Zur Ver-
+                meidung unbilliger Härten können in begründeten Fällen die lohnsteuerlichen Daten auch in
+                einer anderen auswertbaren Form bereitgestellt werden.
+
+                Die amtlich vorgeschriebene DLS ist ein Standarddatensatz mit einer einheitlichen Struk-
+                turierung und Bezeichnung von elektronischen Dateien und Datenfelder. Die jeweils aktuelle
+                Version der DLS mit weitergehenden Informationen steht auf der Internetseite des
+                Bundeszentralamtes für Steuern unter www.bzst.bund.de zum Download bereit.
+
+
+
+
+                                                                                                                       www.bundesfinanzministerium.de
+                Postanschr ift Ber lin: Bundesministeriu m der Finanzen, 11016 Berlin
+Seite 2   Das Datenzugriffsrecht nach § 147 Absatz 6 Satz 2 AO auf prüfungsrelevante steuerliche
+          Daten bleibt von der Anwendung der DLS unberührt.
+
+          Dieses Schreiben wird im Bundessteuerblatt Teil I veröffentlicht. Es steht ab sofort für eine
+          Übergangszeit auf den Internetseiten des Bundesfinanzministeriums unter
+          www.bundesfinanzministerium.de zur Ansicht und zum Download bereit.
+
+          Im Auftrag
+

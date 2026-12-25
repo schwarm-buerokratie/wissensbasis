@@ -1,0 +1,13 @@
+Quelle: stberg-2, § 2 StBerG (Hilfeleistung in Steuersachen), Vorbehalt nur für fremde Steuersachen
+Abgerufen: 2026-12-26 von https://www.gesetze-im-internet.de/stberg/__2.html
+Stand: Neuf Neugefasst durch Bek. v. 4.11.1975 I 2735;; Stand zuletzt geändert durch Art. 1 G v. 29.6.2026 I Nr. 197
+SHA-256 des Abrufs: 59a875851e65092068866e81ce43d05583cd52b592058cc75de691cfbab22279
+Satznummern stehen als [1], [2] vor dem Satz.
+
+§ 2 Geschäftsmäßige Hilfeleistung
+
+(1) Die Hilfeleistung in Steuersachen darf geschäftsmäßig nur von Personen und Vereinigungen ausgeübt werden, die hierzu befugt sind. Dies gilt ohne Unterschied für hauptberufliche, nebenberufliche, entgeltliche oder unentgeltliche Tätigkeiten und dient dem Schutz der Rechtsuchenden, des Rechtsverkehrs und der Rechtsordnung vor unqualifizierter Hilfeleistung in Steuersachen.
+(2) Hilfeleistung in Steuersachen ist jede Tätigkeit in fremden Angelegenheiten im Anwendungsbereich dieses Gesetzes, sobald sie eine rechtliche Prüfung des Einzelfalls erfordert.
+(3) Nicht als Hilfeleistung in Steuersachen gelten
+ 1. die Erstattung wissenschaftlicher Gutachten und
+ 2. die Durchführung mechanischer Arbeitsgänge bei der Führung von Büchern und Aufzeichnungen, die für die Besteuerung von Bedeutung sind.Satz 1 Nummer 2 gilt nicht für das Kontieren von Belegen und das Erteilen von Buchungsanweisungen.
