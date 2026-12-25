@@ -8,6 +8,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Fallakten sichern und siegeln (Entscheidung 0005): immer ein kostenloser Standardweg und ein Komfortweg, `belege/` getrennt von löschbaren `notizen/`, Siegel mit Zeitstempel und `VersionId`, Anlauftest statt Dauer-Testbetrieb, Abschnitt `sicherung:` in `akte.yaml`. Vorlagen und Verfahrensdokumentation angepasst.
+- Konzept „Fallakten DSGVO- und GoBD-konform speichern“ mit Praxistest bei AWS.
 - Module nach Rechtsgebiet, Zuständigkeit nach Rechtsgrundlage, Bereichspatenschaft und Übergabe einer Patenschaft (Entscheidung 0004, MODULWEG.md).
 - Konzept „Welche Daten sieht der Agent?“: Schutzstufen zur Wahl, Pseudonymisierung mit ihren Grenzen, Prüfung am Lohnmodul. Grundsatz: sensibilisieren, nicht erzwingen.
 - Lohnkonto als Journal, das nur angehängt wird, mit Prüfsummenkette, Stammdaten mit Änderungszähler und Korrekturen als Differenz (`werkzeuge/lohnbelege.py`, `werkzeuge/lohnkonto.py`).

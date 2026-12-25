@@ -72,7 +72,7 @@ Dann in allen Dateien `neues-modul` durch die id ersetzen und die Platzhalter f�
 | `stolpersteine.md` | siehe Schritt 7 |
 | `SKILL.md` | Ablauf für den Agenten der Nutzenden, Schritt 0 ist immer die Fallakte |
 | `testfaelle/` | siehe Schritt 6 |
-| `akte-vorlage/` | Aufbau der Fallakte: `akte.yaml` mit Status und nächster Frist, `verlauf.md`, Unterordner für Angaben und Belege |
+| `akte-vorlage/` | Aufbau der Fallakte: `akte.yaml` mit Status, nächster Frist und Abschnitt `sicherung:`, `verlauf.md`, Unterordner für Angaben, Belege (aufbewahrungspflichtig) und Notizen (löschbar). Erzeugt der Vorgang aufbewahrungspflichtige Unterlagen, gehört eine Verfahrensdokumentation mit Abschnitt Sicherung dazu ([Entscheidung 0005](../../entscheidungen/0005-akte-sichern.md)) |
 
 Felder heißen auf Deutsch in `snake_case` und sagen, was sie enthalten (`beteiligung_prozent`, `lohnsteuer_vorjahr`). Ein `ja`/`nein` ist eine Frage vom Typ `auswahl` mit `optionen: [ja, nein]`.
 
