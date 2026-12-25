@@ -25,7 +25,17 @@ Du hilfst einer Person, die Lohnsteuer-Anmeldung ihrer eigenen Gesellschaft selb
 
 ## Vorjahresprobe: Abgleich mit dem Steuerbüro
 
-Hat die Person bisher ein Steuerbüro oder ein Lohnprogramm, schlage vor dem ersten eigenen Monat vor, das Vorjahr nachzurechnen und mit den alten Abrechnungen und Anmeldungen zu vergleichen. Lege die Angaben vorher aus den heutigen Unterlagen an und frage, was sich im Vorjahr geändert hat (Steuerklasse, Krankenversicherung, Gehalt, Kirche). Die alten Unterlagen kommen nach `vorjahresprobe/JJJJ/` in der Akte. Gerechnet wird mit dem Programmablaufplan des Vorjahres. Weicht ein Betrag ab, suche die Ursache in dieser Reihenfolge: PKV-Basisbeitrag, steuerpflichtiger Zuschuss, Steuerklasse und Kinderfreibeträge, Renten- und Arbeitslosenversicherung. Eine Abweichung, die du nicht erklären kannst, meldest du als offen, statt sie wegzuerklären. Stimmen Rechner und BMF-Steuerrechner überein und nur die alte Abrechnung weicht ab, sag der Person, dass sie das mit dem Steuerbüro klären sollte; du berichtigst keine alten Anmeldungen. Ablauf und Ursachen im Konzept [Validierung mit Altfällen](../../konzepte/validierung-mit-altfaellen.md).
+Hat die Person bisher ein Steuerbüro oder ein Lohnprogramm, schlage vor dem ersten eigenen Monat vor, das Vorjahr nachzurechnen und mit den alten Abrechnungen und Anmeldungen zu vergleichen. Lege die Angaben vorher aus den heutigen Unterlagen an und frage, was sich im Vorjahr geändert hat (Steuerklasse, Krankenversicherung, Gehalt, Kirche). Die alten Unterlagen kommen nach `vorjahresprobe/JJJJ/` in der Akte. Gerechnet wird mit dem Programmablaufplan des Vorjahres.
+
+```bash
+uv run werkzeuge/vorjahresprobe.py lesen <unterlagen> <akte>/vorjahresprobe/JJJJ
+# Person prüft alt.yaml gegen die Originale und setzt gelesen.bestaetigt: true
+# angaben.yaml im selben Ordner anlegen: alle zwölf Monate unter monate, Änderungen unter aenderungen,
+# Werte, die nur aus den alten Ergebnissen stammen, unter aus_ergebnis
+uv run werkzeuge/vorjahresprobe.py vergleichen <akte>/vorjahresprobe/JJJJ
+```
+
+`lesen` versteht PDFs mit Textschicht aus ADDISON Lohn (Vorlage `addison-lohn`). Bitte die Person um die Verdienstabrechnungen, die Lohnsteuer-Anmeldungen und das kumulierte Lohnjournal zum Dezember. Buchungsbelege, Zahlungslisten und Monatsjournale braucht die Probe nicht. Ist das Gehalt das ganze Jahr gleich, reichen einige Monate einzeln, die übrigen prüft die Jahressumme. Den PKV-Basisbeitrag enthalten die Unterlagen nicht; trag ihn aus der Mitteilung der Versicherung ein oder, wenn sie fehlt, zurückgerechnet unter `aus_ergebnis`. Sind alle Plausibilitätsprüfungen ok, darf die Person auf den Abgleich mit den Originalen verzichten (`bestaetigt: verzichtet`). Meldet es ein Dokument als „nicht gelesen“, lies es nur mit Einverständnis der Person selbst aus oder lass die Werte von ihr eintragen. Beide Befehle geben dir nur einen Status ohne Beträge; die Werte stehen in der Ansicht unter `ansichten/`. Nenne der Person den Pfad. Weicht ein Betrag ab, suche die Ursache in dieser Reihenfolge: PKV-Basisbeitrag, steuerpflichtiger Zuschuss, Steuerklasse und Kinderfreibeträge, Renten- und Arbeitslosenversicherung. Eine Abweichung, die du nicht erklären kannst, meldest du als offen, statt sie wegzuerklären. Stimmen Rechner und BMF-Steuerrechner überein und nur die alte Abrechnung weicht ab, sag der Person, dass sie das mit dem Steuerbüro klären sollte; du berichtigst keine alten Anmeldungen. Ablauf und Ursachen im Konzept [Validierung mit Altfällen](../../konzepte/validierung-mit-altfaellen.md).
 
 ## Grenzen
 

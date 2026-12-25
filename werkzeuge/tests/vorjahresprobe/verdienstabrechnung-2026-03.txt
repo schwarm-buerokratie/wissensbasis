@@ -1,0 +1,107 @@
+                                                                                              Lohn- und Gehaltsabrechnung 03.2026
+                                                                                              Bitte aufbewahren. Gilt als Verdienstbescheinigung!
+
+                                                                                                Pers.-Nr.         Anz.-U.      Geb.dat.        Eintritt         Austritt
+                                                                                                       1                     01.01.1990 01.01.2025
+                                                                                                St.Kl       ZKF Konfess. St.Tg       Freibetr.jhl         Freibetr.mtl
+  Muster Werkstatt UG (haftungsbeschränkt)
+  Musterweg 1 * 01234 Musterstadt                                                                        1                  --       30
+                                                                                                Betr.-Nr.                      Krankenkassenname                      KK %
+
+
+                                                                                                PGRS       BGRS    SV-Tg      SV-AG-Anteil mtl      SV-AG-Anteil kum
+                                                                                                999 0000            30
+  Persönlich/Vertraulich                                                                       Tätigk.Schl.              SteuerID
+  Herr                                                                     Mand.     00000
+  Max Muster                                                                                    000000000           00000000000
+                                                                           Pers.          1
+  Musterweg 1                                                                Abt.                        Vers.Nr.          wöch.Arb.Zeit    Tarif-Std.      Erst-Eintritt
+  01234 Musterstadt                                                            Kost.                00000000X000                                                 01.01.2020
+
+
+
+
+Lohnart Bezeichnung                                                       St*) SV*) GB*)               Anzahl               Satz    %-Zuschlag               Betrag
+     1100 Geschäftsführergehalt                                            L        L      J                                                                    3.000,00
+     5311 Sachbezug u. 50 €-Grenze USt                                     F        F      J                                                                       50,00
+
+
+
+
+                                                                                                                                                     Gesamt-Brutto
+                                                                                                                                                                3.050,00
+Summe des Monats:
+*)       Steuer-Brutto                         Lohnsteuer               Kirchensteuer                      SolZ                                  Steuerrechtl. Abzüge
+L                   3.000,00                                378,25
+
+                                                                                                                                                                  378,25
+*)    KV-Brutto              RV-Brutto              AV-Brutto         PV-Brutto         KV-Beit.       PV-Beit.       RV-Beit.      AV-Beit.       SV-rechtl. Abzüge
+
+
+
+                                                                                                                                                                      0,00
+                                                                                                                                                    Netto-Verdienst
+                                                                                                                                                                2.671,75
+Verdienstbescheinigung:
+                                                                                   Nr.             Netto-Bezüge/Netto-Abzüge
+      Gesamt-Brutto                        Steuer-Brutto
+                                                                                   8014 Sachbezug USt.-frei                                                       -50,00
+               9.150,00                                 9.000,00
+         Lohnsteuer                        Kirchensteuer
+                1.134,75
+              SolZ                     Steuerfreie Bezüge
+                                                              150,00
+           SV-Brutto                          RV-Beitrag
+
+
+         KV-Beitrag                           PV-Beitrag
+
+
+         AV-Beitrag                   KUG-Ausz.            VWL-ges.
+
+
+Url.Ansp.mtl.gen.Url. gen.Url.ges Resturl.                                                                                                       Summe Net. Be-/Abzüge
+                                                                               Bank:      Beispielbank              
+                                                                               SWIFT/BIC: XXXXDEXX000                                                             -50,00
+Pfändung-Rest Darlehen-Rest                          Pausch.-AV                IBAN:      DE00 0000 0000 0000 0000 00                              Auszahlungsbetrag
+                                                                                                                                                                2.621,75
+
+
+*) E = Einmalbezug, F = frei, J = Gesamt-Brutto, L = laufender Bezug, R = Rückrechnung, M = mehrjährige Versteuerung, S = sonstiger Bezug, V = Märzklausel
+
+
+Version:       5.8.109                                                                                                                                                Seite: 1
+Die Anforderungen des §108 Abs.3 S.1 Gewerbeordnung werden erfüllt.
+                                                                                         Lohn- und Gehaltsabrechnung 03.2026
+                                                                                         Bitte aufbewahren. Gilt als Verdienstbescheinigung!
+
+                                                                                           Pers.-Nr.        Anz.-U.     Geb.dat.      Eintritt      Austritt
+                                                                                                 1                    01.01.1990 01.01.2025
+                                                                                           St.Kl      ZKF Konfess. St.Tg      Freibetr.jhl       Freibetr.mtl
+     Muster Werkstatt UG (haftungsbeschränkt)
+     Musterweg 1 * 01234 Musterstadt                                                               1                  --      30
+                                                                                           Betr.-Nr.                    Krankenkassenname                KK %
+
+
+                                                                                           PGRS      BGRS    SV-Tg     SV-AG-Anteil mtl      SV-AG-Anteil kum
+                                                                                           999 0000           30
+     Persönlich/Vertraulich                                                               Tätigk.Schl.             SteuerID
+     Herr                                                                Mand.   00000
+     Max Muster                                                                            000000000          00000000000
+                                                                         Pers.       1
+     Musterweg 1                                                           Abt.                    Vers.Nr.          wöch.Arb.Zeit   Tarif-Std.    Erst-Eintritt
+     01234 Musterstadt                                                       Kost.             00000000X000                                          01.01.2020
+
+
+
+
+Jahresausgleich: Lohnsteuer
+Jahresausgleich: Solid.Zuschl.
+Jahresausgleich: Kirchensteuer
+
+
+
+
+   Version:       5.8.109                                                                                                                                Seite: 2
+   Die Anforderungen des §108 Abs.3 S.1 Gewerbeordnung werden erfüllt.
+

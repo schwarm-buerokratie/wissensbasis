@@ -1,0 +1,23 @@
+Muster Werkstatt UG (haftungsbeschrä                                                    Lohnjournal (kumuliert)                                                                        15.03.2026
+Musterweg 1                                                                                     01.2026 bis 03.2026
+01234 Musterstadt
+Mandant 00000
+                                                KRAP         Gesamtbrutto                                    SV-Beitrag            Pausch-LSK ²)³)             Abz./Zuz. ¹)
+  Pers.Nr.    ZKF A St         K             KK VVVV           inclusive            Steuer-          RV-        AN       Lohnsteuer     SolZ       Kirchen-     Abschlag             Zahlbetrag
+  Name            E Kl         O            BNR PGR           sonst. Bez.           brutto          Brutto      AG      Förderb. §100    EPP        steuer     Kindergeld     VWL   Überzahlung
+            1   0 0 1          --                0000              9.150,00        9.000,00                                 1.134,75                               -150,00                7.865,25
+  Muster, Max                                      999
+
+Summen:                                                             9.150,00       9.000,00                                       1.134,75                         -150,00                7.865,25
+
+
+
+
+ ¹) Negative Werte sind Abzüge, positive sind Zuzahlungen                                                           *) RR vor Zeitraum (von - bis) enthalten
+ ²) Pauschsteuerbrutto; Pausch-LSK = Pauschale Lohnsteuer / Solidaritätszuschlag / Kirchensteuer
+ ³) Pauschsteuerbrutto; Pauschsteuer geringfügig Beschäftigte
+Beispiel Steuerberatung GmbH
+Hauptweg 2                                                                                                                                                                         Währung EUR
+01234 Musterstadt
+                                                                                                                                                                                           Seite 1
+
