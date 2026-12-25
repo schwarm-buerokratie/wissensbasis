@@ -30,11 +30,11 @@ Unser Ziel ist weniger Aufwand, nicht mehr Nutzung des Projekts. Wo der Staat se
 
 ### Lieber unvollständig als falsch
 
-Wir decken die häufigen Fälle gut ab, nicht jeden Sonderfall. Passt ein Fall nicht, sagt der Agent das offen und verweist an eine Beratung. Ein falscher Antrag schadet mehr als ein fehlender Hinweis.
+Wir decken die häufigen Fälle gut ab, nicht jeden Sonderfall. Passt ein Fall nicht, sagt der Agent das offen und verweist an eine Beratung. Ein falscher Antrag schadet mehr als ein fehlender Hinweis. Und lieber eine benannte Lücke als Schweigen: Weiß ein Modul, dass es etwas nicht abdeckt, oder vermutet es eine Lücke, sagt es das.
 
 ### Jede Aussage hat eine Herkunft
 
-Zu jeder Regel gehören Paragraf, Fassung, Formular und Reifegrad. Wer wissen will, warum etwas so ist, kann es nachlesen. Vertrauen entsteht durch Nachprüfbarkeit.
+Zu jeder Regel gehören Paragraf, Fassung, Formular und Reifegrad. Jede Regel sagt, ob sie wörtlich belegt, von uns ausgelegt oder nur vermutet ist, und führt über ihre Begründung bis zum Wortlaut der Quelle. Wer wissen will, warum etwas so ist, kann es nachlesen. Vertrauen entsteht durch Nachprüfbarkeit.
 
 ### Prüfen ist Code, nicht Sprachmodell
 
