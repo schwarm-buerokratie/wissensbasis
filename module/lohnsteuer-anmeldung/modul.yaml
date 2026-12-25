@@ -7,7 +7,7 @@ geltungsbereich:
   bund: true
   laender: []           # Lohnsteuer ist Bundesrecht; nur der Kirchensteuersatz hängt am Land
 reifegrad: 1            # Entwurf: Inhalte aufbereitet, menschliche Prüfung steht aus
-stand: 2026-12-24
+stand: 2026-12-25
 konzept: konzepte/lohnabrechnung-kleine-gesellschaft.md
 rechner: werkzeuge/lohnsteuer.py   # rechnet nach dem amtlichen Programmablaufplan, prüft rechenfaelle/
 patin: jakobwowy        # Modulpatin oder Modulpate, GitHub-Name, genau eine Person (MODULWEG.md)
@@ -20,7 +20,7 @@ grenzen:
   - Dienstwagen, Sachbezüge (außer steuerfreien bis 50 € im Monat), Tantiemen, Einmalzahlungen, betriebliche Altersversorgung, Pensionszusagen und Faktorverfahren sind ausgeschlossen. Hier an ein Steuerbüro verweisen.
   - Freiwillig gesetzlich versicherte Geschäftsführer rechnet der Rechner, die Vorsorgepauschale dafür ist aber noch nicht an einem Rechenfall geprüft.
   - Ob das Gehalt angemessen ist (verdeckte Gewinnausschüttung), ist eine Frage der Körperschaftsteuer und nicht Teil dieses Moduls.
-  - Die Werkzeuge erzeugen noch keinen Export im Format der Digitalen LohnSchnittstelle, und das Lohnkonto ist noch nicht gegen Änderungen geschützt (fristen-nachweise.md, Aufbewahrung). Bis dahin selbst sichern oder beim Finanzamt eine andere Form beantragen.
+  - Der Export im Format der Digitalen LohnSchnittstelle (werkzeuge/lohn_dls.py) folgt der Datensatzbeschreibung 2027.1, ist aber noch von keiner Prüferin und keinem Prüfer eingelesen worden; die Finanzverwaltung bietet keinen Test an. Die Prüfsummen im Lohnjournal machen Änderungen sichtbar, ersetzen aber keine Sicherung an einem zweiten Ort.
   - Der Agent reicht nichts ein. Die Person überträgt die Werte selbst in Mein ELSTER.
 beobachten:
   - url: https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/programmablaufplan.html

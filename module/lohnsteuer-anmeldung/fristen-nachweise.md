@@ -104,13 +104,13 @@ folge: Fehlen Unterlagen oder sind sie nachträglich änderbar, kann das Finanza
 ```yaml schwarm:nachweis
 id: dls_export
 was: Lohnkonto im Format der Digitalen LohnSchnittstelle (DLS)
-erklaerung: Pflicht für jedes elektronisch geführte Lohnkonto, unabhängig vom Programm, also auch für eine Tabelle oder ein eigenes Skript (§ 4 Abs. 2a LStDV, BMF-Schreiben vom 26.05.2017). Ein Datenbestand je Jahr aus index.xml und CSV-Dateien nach der Datensatzbeschreibung des BZSt. Ohne DLS entfällt die Vermutung, dass die Buchführung richtig ist (§ 158 Abs. 2 Nr. 2 AO). Auf Antrag kann das Betriebsstättenfinanzamt zur Vermeidung unbilliger Härten eine andere auswertbare Form zulassen.
+erklaerung: Pflicht für jedes elektronisch geführte Lohnkonto, unabhängig vom Programm, also auch für eine Tabelle oder ein eigenes Skript (§ 4 Abs. 2a LStDV, BMF-Schreiben vom 26.05.2017). Ein Datenbestand je Jahr aus index.xml und CSV-Dateien nach der Datensatzbeschreibung des BZSt. Ohne DLS entfällt die Vermutung, dass die Buchführung richtig ist (§ 158 Abs. 2 Nr. 2 AO). Auf Antrag kann das Betriebsstättenfinanzamt zur Vermeidung unbilliger Härten eine andere auswertbare Form zulassen. Im Modul erzeugt ihn `werkzeuge/lohn_dls.py` (rechner.md).
 quellen: [lstdv-4, bmf-dls-2017, bzst-dls]
 ```
 
 ```yaml schwarm:nachweis
 id: verfahrensdokumentation
 was: Kurze Verfahrensdokumentation zur Lohnabrechnung
-erklaerung: Beschreibt, wer wann womit abrechnet, wo die Dateien liegen, wie sie gegen Änderung geschützt und gesichert werden und welche Programmversion in welchem Jahr gerechnet hat. Bei einer Person und einem festen Gehalt reichen wenige Seiten (GoBD Rz. 151 bis 155).
+erklaerung: Beschreibt, wer wann womit abrechnet, wo die Dateien liegen, wie sie gegen Änderung geschützt und gesichert werden und welche Programmversion in welchem Jahr gerechnet hat. Bei einer Person und einem festen Gehalt reichen wenige Seiten (GoBD Rz. 151 bis 155). Die Vorlage `akte-vorlage/verfahrensdokumentation.md` legt `akte.py neu` mit an.
 quellen: [gobd]
 ```
