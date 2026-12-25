@@ -8,6 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Konzept „Validierung mit Altfällen“: drei Prüfquellen (fachlich, amtlich, historisch), Nachrechnen und Durchspielen, Abwandlungen, Vorjahresprobe vor dem ersten echten Lauf, Rückfluss als Abdeckung ohne Beträge. Skill `modul-bauen`, Modulvorlage und Lohnmodul verweisen darauf.
 - Fallakten sichern und siegeln (Entscheidung 0005): immer ein kostenloser Standardweg und ein Komfortweg, `belege/` getrennt von löschbaren `notizen/`, Siegel mit Zeitstempel und `VersionId`, Anlauftest statt Dauer-Testbetrieb, Abschnitt `sicherung:` in `akte.yaml`. Vorlagen und Verfahrensdokumentation angepasst.
 - Konzept „Fallakten DSGVO- und GoBD-konform speichern“ mit Praxistest bei AWS.
 - Module nach Rechtsgebiet, Zuständigkeit nach Rechtsgrundlage, Bereichspatenschaft und Übergabe einer Patenschaft (Entscheidung 0004, MODULWEG.md).

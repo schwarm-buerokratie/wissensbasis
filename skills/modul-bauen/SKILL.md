@@ -70,7 +70,7 @@ Dann in allen Dateien `neues-modul` durch die id ersetzen und die Platzhalter f�
 | `fristen-nachweise.md` | Fristen mit Folge bei Versäumnis, Nachweise mit Aufbewahrungsfrist |
 | `quellen.md` | siehe Schritt 2 |
 | `stolpersteine.md` | siehe Schritt 7 |
-| `SKILL.md` | Ablauf für den Agenten der Nutzenden, Schritt 0 ist immer die Fallakte |
+| `SKILL.md` | Ablauf für den Agenten der Nutzenden, Schritt 0 ist immer die Fallakte. Wer den Vorgang bisher anders erledigt hat, bekommt vor dem ersten echten Lauf die Vorjahresprobe angeboten |
 | `testfaelle/` | siehe Schritt 6 |
 | `akte-vorlage/` | Aufbau der Fallakte: `akte.yaml` mit Status, nächster Frist und Abschnitt `sicherung:`, `verlauf.md`, Unterordner für Angaben, Belege (aufbewahrungspflichtig) und Notizen (löschbar). Erzeugt der Vorgang aufbewahrungspflichtige Unterlagen, gehört eine Verfahrensdokumentation mit Abschnitt Sicherung dazu ([Entscheidung 0005](../../entscheidungen/0005-akte-sichern.md)) |
 
@@ -83,7 +83,7 @@ Regeln ergeben nur ja oder nein. Sobald ein Vorgang Beträge braucht (Steuer, Le
 1. **Amtliche Rechenvorschrift suchen,** am besten maschinenlesbar. Für die Lohnsteuer veröffentlicht das BMF den Programmablaufplan als XML. Daraus wurde der Code mit einem offenen Generator erzeugt (`werkzeuge/pap/`), statt ihn von Hand oder vom Sprachmodell nachzuschreiben. Gibt es eine gepflegte offene Umsetzung (GETTSIM für Sozialleistungen), wird sie angebunden.
 2. **Rechner in `werkzeuge/`,** eingetragen unter `rechner` in `modul.yaml`. Er liest eine YAML-Datei aus der Akte und gibt die Werte so aus, wie sie ins Formular gehören.
 3. **Rechenfälle in `rechenfaelle/`,** ausgedacht, mit erwarteten Beträgen auf den Cent. Gegenprüfen an einer amtlichen Stelle, wenn es eine gibt (Lohnsteuer: Schnittstelle des BMF-Steuerrechners). Dorthin gehen nur ausgedachte Werte.
-4. **Praxisabgleich.** Rechne einen echten Fall nach, am besten frühere Bescheide oder Abrechnungen der Patin, etwa die eines Steuerbüros. Das passiert in der Akte. Ins Modul kommt nur das Ergebnis ohne Zahlen: „Zwölf Monate einer Kanzlei-Abrechnung auf den Cent nachgerechnet.“ Jede Abweichung wird erklärt oder als offen gemeldet, nie weggerechnet.
+4. **Praxisabgleich.** Rechne einen echten Fall nach, am besten frühere Bescheide oder Abrechnungen der Patin, etwa die eines Steuerbüros. Das passiert in der Akte. Ins Modul kommt nur das Ergebnis ohne Zahlen: „Zwölf Monate einer Kanzlei-Abrechnung auf den Cent nachgerechnet.“ Jede Abweichung wird erklärt oder als offen gemeldet, nie weggerechnet. Das ist die erste **Vorjahresprobe** des Moduls: Akte und Angaben aus den heutigen Unterlagen anlegen, ohne auf die alten Ergebnisse zu schauen, dann vergleichen. Ablauf, Ursachen einer Abweichung und was als Abdeckung ins Modul zurückfließt: [Validierung mit Altfällen](../../konzepte/validierung-mit-altfaellen.md).
 
 Der Agent der Nutzenden rechnet nie selbst und schätzt keine Beträge. Das steht so in der `SKILL.md` des Moduls.
 

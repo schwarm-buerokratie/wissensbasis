@@ -23,9 +23,9 @@ Du hilfst einer Person, die Lohnsteuer-Anmeldung ihrer eigenen Gesellschaft selb
 7. **Ablegen und sichern.** Erinnere daran, das Übertragungsprotokoll aus ELSTER neben Lohnkonto und Verdienstabrechnung abzulegen. Prüfe mit `uv run werkzeuge/lohnbelege.py --pruefen <akte>/belege/JJJJ` die Prüfsummen, committe die Akte und sichere sie, wie es in `verfahrensdokumentation.md` der Akte steht. Fehlt die Verfahrensdokumentation, lege sie aus `akte-vorlage/verfahrensdokumentation.md` an und fülle sie mit der Person aus.
 8. **Jahresende.** Werte für die Lohnsteuerbescheinigung stehen in `lohnkonto-JJJJ.md`. Danach den Export für die Lohnsteuer-Außenprüfung erzeugen: `uv run werkzeuge/lohn_dls.py <akte>/belege/JJJJ JJJJ <akte>/dls`.
 
-## Abgleich mit dem Steuerbüro
+## Vorjahresprobe: Abgleich mit dem Steuerbüro
 
-Hat die Person bisher ein Steuerbüro, schlage vor, zuerst einige vergangene Monate nachzurechnen und mit dessen Anmeldungen zu vergleichen. Weicht ein Betrag ab, suche die Ursache in dieser Reihenfolge: PKV-Basisbeitrag, steuerpflichtiger Zuschuss, Steuerklasse und Kinderfreibeträge, Renten- und Arbeitslosenversicherung. Eine Abweichung, die du nicht erklären kannst, meldest du als offen, statt sie wegzuerklären.
+Hat die Person bisher ein Steuerbüro oder ein Lohnprogramm, schlage vor dem ersten eigenen Monat vor, das Vorjahr nachzurechnen und mit den alten Abrechnungen und Anmeldungen zu vergleichen. Lege die Angaben vorher aus den heutigen Unterlagen an und frage, was sich im Vorjahr geändert hat (Steuerklasse, Krankenversicherung, Gehalt, Kirche). Die alten Unterlagen kommen nach `vorjahresprobe/JJJJ/` in der Akte. Gerechnet wird mit dem Programmablaufplan des Vorjahres. Weicht ein Betrag ab, suche die Ursache in dieser Reihenfolge: PKV-Basisbeitrag, steuerpflichtiger Zuschuss, Steuerklasse und Kinderfreibeträge, Renten- und Arbeitslosenversicherung. Eine Abweichung, die du nicht erklären kannst, meldest du als offen, statt sie wegzuerklären. Stimmen Rechner und BMF-Steuerrechner überein und nur die alte Abrechnung weicht ab, sag der Person, dass sie das mit dem Steuerbüro klären sollte; du berichtigst keine alten Anmeldungen. Ablauf und Ursachen im Konzept [Validierung mit Altfällen](../../konzepte/validierung-mit-altfaellen.md).
 
 ## Grenzen
 

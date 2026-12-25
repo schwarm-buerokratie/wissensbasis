@@ -30,4 +30,4 @@ Dazu gehören die [Fristen und Nachweise](fristen-nachweise.md) und die [Stolper
 
 ## Empfohlener Einstieg
 
-Vor dem Wechsel ein paar Monate parallel rechnen: Die Werte des Rechners neben die Anmeldungen des Steuerbüros legen. Stimmen sie überein, die nächste Anmeldung selbst abgeben und das Lohnmandat danach kündigen.
+Vor dem Wechsel das Vorjahr nachrechnen (Vorjahresprobe): Die Werte des Rechners neben die Abrechnungen und Anmeldungen des Steuerbüros legen. So siehst du, ob das Modul deinen Fall richtig rechnet und ob es Besonderheiten gibt, die es noch nicht kennt. Stimmt alles oder ist jede Abweichung erklärt, die nächste Anmeldung selbst abgeben und das Lohnmandat danach kündigen.
