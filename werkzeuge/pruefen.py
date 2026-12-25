@@ -4,7 +4,7 @@
 # ///
 """Validate a module and run its test cases.
 
-Usage: uv run werkzeuge/pruefen.py [--protokoll [--anlass TEXT]] module/<id> [...]
+Usage: uv run werkzeuge/pruefen.py [--hinweise] [--protokoll [--anlass TEXT]] module/<id> [...]
 
 With --protokoll a test record is written to module/<id>/pruefprotokolle/
 (section 87c para. 3 AO, see konzepte/open-source-werkzeuge-und-haftung.md).
@@ -14,6 +14,10 @@ Reads all ```yaml schwarm:<type>``` blocks from the module's Markdown files,
 checks references (fields, rules, sources) and evaluates every rule against
 every test case in testfaelle/. Exit code 0 only if everything passes.
 Format: entscheidungen/0001-modulformat-erster-entwurf.md
+
+Provenance (entscheidungen/0006): status of rules, reasonings, fixed source
+versions with snapshot and human review notes. Missing fields are reported as
+hints ("Hinweise") and do not fail the check yet; wrong ones are errors.
 """
 
 from __future__ import annotations
@@ -33,7 +37,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # Patterns that look like real personal data (entscheidungen/0003). Placeholders
 # made of zeros are allowed, see looks_personal().
 PERSONAL_PATTERNS = {
-    "Steuer-ID": re.compile(r"(?<![\d/])\d{11}(?![\d/])"),
+    # not inside hashes or other letter-digit strings
+    "Steuer-ID": re.compile(r"(?<![\w/])\d{11}(?![\w/])"),
     "IBAN": re.compile(r"\b[A-Z]{2}\d{2}(?: ?\d{4}){4,7}(?: ?\d{1,3})?\b"),
     "Steuernummer": re.compile(r"\b\d{2,3}/\d{3}/\d{4,5}\b"),
     "Versicherungsnummer": re.compile(
@@ -45,7 +50,7 @@ CONDITION = re.compile(r"^(\w+)\s*(<=|>=|==|!=|<|>|\bin\b)\s*(.+)$")
 REQUIRED_META = ["id", "titel", "art", "reifegrad", "stand"]
 REQUIRED_KEYS = {
     "frage": ["id", "typ", "frage"],
-    "regel": ["id", "wenn", "quellen"],
+    "regel": ["id", "wenn"],  # plus quellen, belege or begruendung, see _check_rule
     "frist": ["id", "was", "quellen"],
     "nachweis": ["id", "was"],
     "quelle": ["id", "titel", "url", "fassung"],
@@ -54,7 +59,21 @@ REQUIRED_KEYS = {
     "abdeckung": ["id", "jahr", "art", "quelle_ergebnis", "merkmale", "ergebnis", "zugestimmt"],
     # Known or suspected gap (entscheidungen/0006, section 4)
     "luecke": ["id", "art", "wann", "was", "folge"],
+    # Reasoning behind a rule that is not literally in the source (entscheidungen/0006, section 1)
+    "begruendung": ["id", "these", "schritte"],
 }
+RULE_STATUS = {"belegt", "ausgelegt", "vermutet"}
+# Kinds of sources, ranked as in entscheidungen/0006 section 2, plus technical ones
+SOURCE_KINDS = {
+    "gesetz", "verordnung", "aenderungsgesetz", "rechtsprechung", "verwaltungsanweisung",
+    "amtliche-vorgabe", "formular", "merkblatt", "behoerdenseite", "fachliteratur", "werkzeug",
+}
+# Kinds where a fixed version is named by the last amending act (veroeffentlichung)
+STATUTE_KINDS = {"gesetz", "verordnung"}
+# Wording stored as snapshot (public domain, section 5 UrhG) or only the hash of
+# the fetched page; the rest is only cited (werkzeug/quelle_sichern.py)
+SNAPSHOT_KINDS = {"gesetz", "verordnung", "aenderungsgesetz", "rechtsprechung", "verwaltungsanweisung"}
+HASH_ONLY_KINDS = {"behoerdenseite", "merkblatt", "formular", "amtliche-vorgabe"}
 GAP_KINDS = {"bekannt", "vermutet"}
 # Coverage from real cases (entscheidungen/0007)
 COVERAGE_KINDS = {"vorjahresprobe", "praxisabgleich"}
@@ -66,6 +85,7 @@ class Module:
     def __init__(self, path: Path):
         self.path = path
         self.errors: list[str] = []
+        self.hints: list[str] = []  # missing provenance, does not fail (entscheidungen/0006)
         self.blocks: dict[str, dict[str, dict]] = {t: {} for t in REQUIRED_KEYS}
         self._load()
 
@@ -117,6 +137,10 @@ class Module:
         return name in self.fields or name in self.rules
 
     def check_references(self) -> None:
+        self._check_sources()
+        for rid, rule in self.rules.items():
+            self._check_rule(rid, rule)
+        self._check_reasonings()
         sources = self.blocks["quelle"]
         for kind in ("regel", "frist", "variante"):
             for bid, block in self.blocks[kind].items():
@@ -144,6 +168,146 @@ class Module:
         for fid, field in self.fields.items():
             if field["typ"] == "auswahl" and not field.get("optionen"):
                 self.errors.append(f"frage {fid}: auswahl ohne optionen")
+
+    def _check_sources(self) -> None:
+        for qid, src in self.blocks["quelle"].items():
+            where = f"quelle {qid}"
+            kind = src.get("art")
+            if not kind:
+                self.hints.append(f"{where}: ohne art")
+            elif kind not in SOURCE_KINDS:
+                self.errors.append(f"{where}: art '{kind}' nicht in {sorted(SOURCE_KINDS)}")
+            if kind in STATUTE_KINDS and not src.get("veroeffentlichung"):
+                self.hints.append(f"{where}: ohne veroeffentlichung (letztes Änderungsgesetz)")
+            if not src.get("abgerufen"):
+                self.hints.append(f"{where}: ohne abgerufen")
+            snap = src.get("schnappschuss")
+            if kind in HASH_ONLY_KINDS and not snap:
+                if not src.get("abruf_sha256"):
+                    self.hints.append(f"{where}: ohne abruf_sha256")
+                continue
+            if not snap:
+                if kind in SNAPSHOT_KINDS:
+                    self.hints.append(f"{where}: ohne schnappschuss")
+                continue
+            if not isinstance(snap, dict) or not {"pfad", "sha256"} <= set(snap):
+                self.errors.append(f"{where}: schnappschuss braucht pfad und sha256")
+                continue
+            file = self.path / snap["pfad"]
+            if not file.is_file():
+                self.errors.append(f"{where}: Schnappschuss {snap['pfad']} fehlt")
+            elif sha256(file) != snap["sha256"]:
+                self.errors.append(
+                    f"{where}: Schnappschuss {snap['pfad']} passt nicht zu sha256, "
+                    "neu ablegen mit werkzeuge/quelle_sichern.py"
+                )
+
+    def _check_evidence(self, where: str, beleg) -> str | None:
+        """Check one piece of evidence; return the kind of its source."""
+        if not isinstance(beleg, dict) or "quelle" not in beleg:
+            self.errors.append(f"{where}: Beleg braucht quelle")
+            return None
+        src = self.blocks["quelle"].get(beleg["quelle"])
+        if src is None:
+            self.errors.append(f"{where}: Quelle '{beleg['quelle']}' nicht in quellen.md")
+            return None
+        if not beleg.get("fundstelle"):
+            self.errors.append(f"{where}: Beleg aus {beleg['quelle']} ohne fundstelle")
+        if not beleg.get("zitat"):
+            self.hints.append(f"{where}: Beleg aus {beleg['quelle']} ohne zitat")
+        elif not quote_in_snapshot(self.path, src, str(beleg["zitat"])):
+            self.errors.append(
+                f"{where}: Zitat steht nicht im Schnappschuss von {beleg['quelle']}: "
+                f"'{str(beleg['zitat'])[:60]}...'"
+            )
+        return src.get("art")
+
+    def _check_review(self, where: str, block: dict) -> None:
+        for note in block.get("geprueft") or []:
+            if not isinstance(note, dict) or not {"von", "am", "gegen"} <= set(note):
+                self.errors.append(f"{where}: geprueft braucht von, am und gegen")
+                continue
+            src = self.blocks["quelle"].get(note["gegen"])
+            if src is None:
+                self.errors.append(f"{where}: geprueft gegen unbekannte Quelle '{note['gegen']}'")
+                continue
+            current = (src.get("schnappschuss") or {}).get("sha256", "")
+            seen = str(note.get("schnappschuss", ""))
+            if current and not (seen and current.startswith(seen)):
+                self.hints.append(
+                    f"{where}: Prüfvermerk von {note['von']} bezieht sich auf eine ältere "
+                    f"Fassung von {note['gegen']}, neu prüfen"
+                )
+
+    def _check_rule(self, rid: str, rule: dict) -> None:
+        where = f"regel {rid}"
+        if not any(k in rule for k in ("quellen", "belege", "begruendung")):
+            self.errors.append(f"{where}: braucht quellen, belege oder begruendung")
+        status = rule.get("status")
+        kinds = [self._check_evidence(where, b) for b in rule.get("belege") or []]
+        reasoning = rule.get("begruendung")
+        if reasoning and reasoning not in self.blocks["begruendung"]:
+            self.errors.append(f"{where}: Begründung '{reasoning}' nicht gefunden")
+            reasoning = None
+        if status is None:
+            self.hints.append(f"{where}: ohne status, gilt als ausgelegt")
+        elif status not in RULE_STATUS:
+            self.errors.append(f"{where}: status '{status}' nicht in {sorted(RULE_STATUS)}")
+        elif status == "belegt":
+            if not kinds:
+                self.errors.append(f"{where}: belegt braucht belege mit Fundstelle")
+            elif all(k == "fachliteratur" for k in kinds):
+                self.errors.append(f"{where}: nur Fachliteratur, höchstens ausgelegt")
+        elif not reasoning and "begruendung" not in rule:
+            self.errors.append(f"{where}: {status} braucht eine begruendung")
+        elif status == "vermutet" and reasoning and not self.blocks["begruendung"][reasoning].get("offen"):
+            self.errors.append(f"{where}: vermutet braucht eine Begründung mit offen")
+        self._check_review(where, rule)
+
+    def _check_reasonings(self) -> None:
+        reasonings = self.blocks["begruendung"]
+        for bid, block in reasonings.items():
+            where = f"begruendung {bid}"
+            steps = block["schritte"]
+            if not isinstance(steps, list) or not steps:
+                self.errors.append(f"{where}: schritte muss eine Liste sein")
+                continue
+            evidence = 0
+            for n, step in enumerate(steps, 1):
+                at = f"{where}, Schritt {n}"
+                if not isinstance(step, dict) or "aussage" not in step:
+                    self.errors.append(f"{at}: braucht aussage")
+                    continue
+                kinds = [k for k in ("beleg", "verweis", "schluss") if k in step]
+                if len(kinds) != 1:
+                    self.errors.append(f"{at}: braucht genau eines von beleg, verweis, schluss")
+                elif "beleg" in step:
+                    evidence += 1
+                    self._check_evidence(at, step["beleg"])
+                elif "verweis" in step and step["verweis"] not in reasonings:
+                    self.errors.append(f"{at}: Verweis auf unbekannte Begründung '{step['verweis']}'")
+            if not evidence and not block.get("offen"):
+                self.hints.append(f"{where}: kein Schritt mit Beleg und nichts unter offen")
+            self._check_review(where, block)
+        for bid in reasonings:
+            self._check_cycle(bid, ())
+
+    def _check_cycle(self, bid: str, seen: tuple) -> None:
+        if bid in seen:
+            self.errors.append(f"Begründungen im Kreis: {' -> '.join(seen + (bid,))}")
+            return
+        for step in self.blocks["begruendung"].get(bid, {}).get("schritte") or []:
+            if isinstance(step, dict) and step.get("verweis") in self.blocks["begruendung"]:
+                self._check_cycle(step["verweis"], seen + (bid,))
+
+    def provenance_summary(self) -> str:
+        """Counts for the status line: rules by status and reviewed rules."""
+        by = {s: 0 for s in ("belegt", "ausgelegt", "vermutet", "ohne status")}
+        for rule in self.rules.values():
+            by[rule.get("status") if rule.get("status") in RULE_STATUS else "ohne status"] += 1
+        reviewed = sum(1 for r in self.rules.values() if r.get("geprueft"))
+        parts = [f"{n} {s}" for s, n in by.items() if n]
+        return f"Regeln: {', '.join(parts)}, {reviewed} von Menschen geprüft"
 
     def _check_coverage(self) -> None:
         """Coverage blocks carry no amounts, only features the module allows."""
@@ -243,6 +407,23 @@ class Module:
                         f"testfall {name}: Lücken erwartet {sorted(case['luecken'])}, ergibt {got_gaps}"
                     )
         return passed, failed
+
+
+def _squash(text: str) -> str:
+    text = re.sub(r"\[\d+\]", "", text)  # sentence numbers in snapshots
+    return re.sub(r"\s+", "", text.replace("\u00ad", ""))
+
+
+def quote_in_snapshot(module_dir: Path, src: dict, quote: str) -> bool:
+    """True if the quote occurs in the stored wording, or if there is none to compare."""
+    snap = src.get("schnappschuss")
+    file = module_dir / snap["pfad"] if isinstance(snap, dict) and "pfad" in snap else None
+    if file is None or not file.is_file():
+        return True
+    text = file.read_text()
+    needle = _squash(quote)
+    # PDFs split words at line ends with a hyphen
+    return needle in _squash(text) or needle in _squash(re.sub(r"-\n\s*", "", text))
 
 
 def run_calculator(module: Module) -> tuple[int, int]:
@@ -400,6 +581,8 @@ def write_record(module: Module, results: dict, reason: str) -> Path:
             lines.append(f"- `{folder}/{case.name}`")
     lines += ["", "## Fehler", ""]
     lines += [f"- {e}" for e in module.errors] or ["keine"]
+    lines += ["", "## Herkunft (Entscheidung 0006)", "", module.provenance_summary() + ".", ""]
+    lines += [f"- {h}" for h in module.hints] or ["Keine fehlenden Angaben."]
     lines += [
         "",
         "## Programmauflistung",
@@ -424,7 +607,7 @@ def main(argv: list[str]) -> int:
     paths: list[str] = []
     args = iter(argv)
     for arg in args:
-        if arg == "--protokoll":
+        if arg in ("--protokoll", "--hinweise"):
             continue
         if arg == "--anlass":
             reason = next(args, "")
@@ -452,6 +635,13 @@ def main(argv: list[str]) -> int:
         )
         for err in module.errors:
             print(f"  - {err}")
+        hints = f", {len(module.hints)} Hinweise zur Herkunft" if module.hints else ""
+        print(f"  {module.provenance_summary()}{hints}")
+        if module.hints and "--hinweise" in argv:
+            for hint in module.hints:
+                print(f"  ! {hint}")
+        elif module.hints:
+            print("  (einzeln mit --hinweise)")
         if record:
             target = write_record(
                 module,
