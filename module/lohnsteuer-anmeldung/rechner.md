@@ -19,7 +19,7 @@ Er läuft lokal. Gehaltsdaten verlassen den Rechner nicht.
 > - Kirchensteuer: Kappung und Mindestbeträge einzelner Länder fehlen.
 > - Monate ab Januar 2027 rechnet er vorläufig nach dem PAP 2026. Sobald der PAP 2027 vorliegt, sind sie neu zu rechnen und zu korrigieren.
 >
-> **Unbekannte Felder stoppen ihn.** Steht in der Eingabedatei ein Feld, das er nicht kennt, rechnet er nicht. Bei einem Tippfehler schlägt er den gemeinten Namen vor. Bei Dienstwagen, Tantiemen, Einmalzahlungen, Abfindungen, Altersversorgung und Faktorverfahren sagt er, dass er den Fall nicht abdeckt. Eigene Anmerkungen gehören unter `notizen:`, das liest er nicht.
+> **Unbekannte Felder melden eine Warnung.** Steht in der Eingabedatei ein Feld, das er nicht kennt, rechnet er trotzdem, schreibt aber über und unter das Ergebnis „Ergebnis unter Vorbehalt“ mit allen Warnungen und endet mit Exit-Code 2 statt 0. Bei einem Tippfehler schlägt er den gemeinten Namen vor. Bei Dienstwagen, Tantiemen, Einmalzahlungen, Abfindungen, Altersversorgung und Faktorverfahren sagt er, dass er den Fall nicht abdeckt. Das Belegskript bucht mit Warnungen erst nach ausdrücklicher Bestätigung (`--trotz-warnung`). Eigene Anmerkungen gehören unter `notizen:`, das liest er nicht.
 >
 > Die Grenzen des ganzen Moduls stehen in [`modul.yaml`](modul.yaml) unter `grenzen:`.
 
@@ -88,6 +88,8 @@ Das Skript nimmt die Beträge aus dem Rechner, bucht den Monat ins Lohnkonto und
 | `<zeitraum>_ausfuellhilfe.md` | jedes Feld der Lohnsteuer-Anmeldung mit Kennzahl und Wert, dazu Fälligkeit und Prüfpunkte vor dem Absenden |
 | `JJJJ-MM_verdienstabrechnung.md` | Abrechnung in Textform für die beschäftigte Person |
 | `JJJJ-MM_korrektur-N.md` | Korrekturabrechnung, nur bei `--korrektur` |
+
+Meldet der Rechner unbekannte Felder, legt das Skript nichts an und nennt die Felder. Spielen sie für die Lohnsteuer keine Rolle, bestätigt man mit `--trotz-warnung`. Dann tragen Abrechnung, Ausfüllhilfe und die Bemerkung im Lohnjournal den Vermerk „mit Warnungen erstellt“ samt Liste der Felder.
 
 Neben den Feldern für den Rechner liest es:
 

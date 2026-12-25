@@ -8,7 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
-- Lohnsteuer-Rechner und Belegskript brechen bei unbekannten Feldern in der Eingabedatei ab: Vorschlag bei Tippfehlern, Hinweis auf die Grenzen bei Dienstwagen, Tantiemen, Einmalzahlungen und ähnlichen Fällen, freier Text unter `notizen:`.
+- Warnung bei unbekannten Feldern in der Eingabedatei des Lohnsteuer-Rechners: Vorschlag bei Tippfehlern, Hinweis auf die Grenzen bei Dienstwagen, Tantiemen, Einmalzahlungen und ähnlichen Fällen, freier Text unter `notizen:`. Der Rechner zeigt das Ergebnis „unter Vorbehalt“ mit Exit-Code 2, das Belegskript bucht erst nach `--trotz-warnung` und vermerkt das in den Belegen, Rechenfälle müssen ohne Warnung durchlaufen.
 - Abschnitt „Programmumfang und Grenzen“ in der Beschreibung des Lohnsteuer-Rechners (§ 87c Abs. 2 AO), Prüfprotokoll mit Programmauflistung je Freigabe über `pruefen.py --protokoll` (§ 87c Abs. 3 AO).
 - Deutsche Regelung zu Gewährleistung und Haftung im README als zusätzliche Bedingung nach Ziffer 7 a AGPL-3.0, Zustimmung der Mitwirkenden in `CONTRIBUTING.md`. Entwurf, noch nicht anwaltlich geprüft.
 - Konzept „Validierung mit Altfällen“: drei Prüfquellen (fachlich, amtlich, historisch), Nachrechnen und Durchspielen, Abwandlungen, Vorjahresprobe vor dem ersten echten Lauf, Rückfluss als Abdeckung ohne Beträge. Skill `modul-bauen`, Modulvorlage und Lohnmodul verweisen darauf.

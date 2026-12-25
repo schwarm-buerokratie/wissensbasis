@@ -13,6 +13,9 @@ The input format is described in module/lohnsteuer-anmeldung/rechner.md.
 Nothing leaves the machine except with --bmf, which sends the PAP inputs to
 bmf-steuerrechner.de. The BMF allows that interface for testing only, so use
 it with invented test cases, never with real salary data.
+
+Exit codes: 0 result without warnings, 2 result with warnings (unknown fields
+in the input, see "Programmumfang und Grenzen"), 1 error or wrong usage.
 """
 
 from __future__ import annotations
@@ -58,8 +61,10 @@ class InputError(ValueError):
 
 
 # Every field the payroll tools read from an input file (rechner.md). Anything
-# else stops the calculation: a typo in an optional field or a case the
-# calculator does not cover would otherwise give a plausible but wrong result.
+# else gives a warning above the result: a typo in an optional field or a case
+# the calculator does not cover can make a plausible result wrong. It stays a
+# warning because many unknown fields are harmless; lohnbelege.py only books
+# with warnings after an explicit --trotz-warnung.
 KNOWN_FIELDS = {
     # wage tax calculation (lohnsteuer.py)
     "monat", "monate", "bruttolohn_monat", "steuerklasse", "kinderfreibetraege",
@@ -112,19 +117,29 @@ def unknown_field(name: str, known: set[str], where: str = "") -> str:
     return f"Unbekanntes Feld '{label}'. Eigene Anmerkungen gehören unter 'notizen'."
 
 
-def check_fields(data: dict) -> None:
-    """Stop on any field the payroll tools do not know (Programmumfang und Grenzen)."""
-    problems = [unknown_field(k, KNOWN_FIELDS) for k in data if k not in KNOWN_FIELDS]
+def field_warnings(data: dict) -> list[str]:
+    """Warnings for fields the payroll tools do not know (Programmumfang und Grenzen)."""
+    warnings = [unknown_field(k, KNOWN_FIELDS) for k in data if k not in KNOWN_FIELDS]
     for group, known in KNOWN_NESTED.items():
         sub = data.get(group)
         if sub is None:
             continue
         if not isinstance(sub, dict):
-            problems.append(f"Feld '{group}' muss eine Gruppe von Feldern sein")
-            continue
-        problems += [unknown_field(k, known, f"{group}.") for k in sub if k not in known]
-    if problems:
-        raise InputError("\n".join(problems))
+            raise InputError(f"Feld '{group}' muss eine Gruppe von Feldern sein")
+        warnings += [unknown_field(k, known, f"{group}.") for k in sub if k not in known]
+    return warnings
+
+
+def warning_block(warnings: list[str]) -> list[str]:
+    if not warnings:
+        return []
+    return [
+        "**Ergebnis unter Vorbehalt.** Die Eingabedatei enthält Felder, die der Rechner nicht liest. "
+        "Ist eines davon für die Lohnsteuer wichtig, stimmt das Ergebnis nicht:",
+        "",
+        *[f"- {w}" for w in warnings],
+        "",
+    ]
 
 
 @dataclass
@@ -136,6 +151,7 @@ class Result:
     church_base: Decimal
     church_tax: Decimal
     notes: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
 
 
 def cents(euro) -> int:
@@ -212,7 +228,7 @@ def compute_month(data: dict, month: str) -> Result:
     if year not in PAP_FOR_YEAR:
         raise InputError(f"Für {year} ist kein Programmablaufplan hinterlegt")
     pap_class, note = PAP_FOR_YEAR[year]
-    check_fields(data)
+    warnings = field_warnings(data)
     p = pap_inputs(data, year)
     calc = pap_class(**p)
     calc.MAIN()
@@ -228,7 +244,9 @@ def compute_month(data: dict, month: str) -> Result:
     notes = [note] if note else []
     if p["R"] and "bundesland" not in data:
         notes.append("bundesland fehlt, Kirchensteuer mit 9 % gerechnet")
-    return Result(month, p, wage_tax, solidarity, church_base, church_tax, notes)
+    return Result(
+        month, p, wage_tax, solidarity, church_base, church_tax, notes, warnings
+    )
 
 
 def months_of(data: dict) -> list[str]:
@@ -243,7 +261,9 @@ def compute(data: dict) -> list[Result]:
 
 
 def report(results: list[Result]) -> str:
-    lines = ["| Monat | Lohnsteuer | Soli | Kirchensteuer |", "|---|---:|---:|---:|"]
+    warnings = list(dict.fromkeys(w for r in results for w in r.warnings))
+    lines = warning_block(warnings)
+    lines += ["| Monat | Lohnsteuer | Soli | Kirchensteuer |", "|---|---:|---:|---:|"]
     total = [Decimal("0.00")] * 3
     for r in results:
         vals = (r.wage_tax, r.solidarity, r.church_tax)
@@ -265,7 +285,10 @@ def report(results: list[Result]) -> str:
         "\nEingaben für den Programmablaufplan (erster Monat): "
         + ", ".join(f"{k}={v}" for k, v in results[0].pap_inputs.items())
     )
-    return "\n".join(lines)
+    if warnings:
+        lines.append("")
+        lines += warning_block(warnings)
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def check_cases(module_dir: Path) -> tuple[int, int, list[str]]:
@@ -280,6 +303,10 @@ def check_cases(module_dir: Path) -> tuple[int, int, list[str]]:
         except (InputError, KeyError) as exc:
             failed += 1
             errors.append(f"rechenfall {name}: {exc}")
+            continue
+        if result.warnings:
+            failed += 1
+            errors += [f"rechenfall {name}: {w}" for w in result.warnings]
             continue
         got = {
             "lohnsteuer": result.wage_tax,
@@ -305,6 +332,8 @@ def bmf_compare(data: dict) -> int:
     data = data.get("abrechnung", data)  # accept rechenfaelle files too
     month = months_of(data)[0]
     result = compute_month(data, month)
+    for w in result.warnings:
+        print(f"Warnung: {w}")
     query = {"code": BMF_CODE, **{k: str(v) for k, v in result.pap_inputs.items()}}
     url = f"{BMF_INTERFACE}?{urllib.parse.urlencode(query)}"
     with urllib.request.urlopen(url, timeout=30) as resp:
@@ -343,13 +372,14 @@ def main(argv: list[str]) -> int:
     if len(argv) == 1:
         try:
             data = yaml.safe_load(Path(argv[0]).read_text())
-            print(report(compute(data.get("abrechnung", data))))
+            results = compute(data.get("abrechnung", data))
         except InputError as exc:
             print(f"Fehler: {exc}")
             return 1
-        return 0
+        print(report(results), end="")
+        return 2 if any(r.warnings for r in results) else 0
     print(__doc__)
-    return 2
+    return 1
 
 
 if __name__ == "__main__":
