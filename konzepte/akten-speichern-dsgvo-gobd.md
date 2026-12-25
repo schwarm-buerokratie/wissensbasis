@@ -1,0 +1,227 @@
+# Konzept: Fallakten DSGVO- und GoBD-konform speichern
+
+- **Stand:** 25.12.2026, Rechtslage zum Jahreswechsel 2026/2027, Preise abgerufen am 25.12.2026
+- **Anlass:** Die Fallakte zur Lohnabrechnung der eigenen UG liegt als lokales Git-Repository ohne Sicherung. In ihrer Verfahrensdokumentation ist Abschnitt 4 „Sicherung“ offen. Die Frage stellt sich bei jeder Akte, die länger als ein paar Monate leben muss.
+- **Bezug:** [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Fallakte außerhalb des Repositorys), Konzept „Welche Daten sieht der Agent?“ (PR #7, Grundsatz „sensibilisieren, nicht erzwingen“), Aufbewahrung im Modul `lohnsteuer-anmeldung` (PR #6), [Manifest](../MANIFEST.md) („Ohne Bezahlsoftware“)
+- **Status der Inhalte:** recherchiert, nicht fachlich geprüft. Keine Rechtsberatung. Grundlage für eine Besprechung und eine spätere Entscheidung.
+
+## Kurz gesagt
+
+- **Privatpersonen** brauchen keine GoBD und fallen meist unter die Haushaltsausnahme der DSGVO. Für sie zählt, dass nichts verloren geht und niemand Fremdes mitliest: zwei verschlüsselte Kopien, eine davon außer Haus.
+- **Kleinunternehmen** müssen zusätzlich zeigen, dass nichts unbemerkt geändert wurde, und die Unterlagen in Deutschland oder der EU halten. Eine Ablage im Dateisystem reicht dafür allein nicht (GoBD Rz. 110), eine Kombination aus Versionierung, Prüfsummen, gesicherten Kopien und Verfahrensdokumentation schon eher.
+- **Empfehlung:** Die Akte bleibt ein lokales Git-Repository mit Prüfsummen. Daraus entsteht nach jedem Monatslauf ein verschlüsseltes Bündel, das an zwei Orte geht: auf einen eigenen Datenträger und in einen EU-Objektspeicher mit Object Lock, der das Bündel bis zum Ende der Aufbewahrungsfrist gegen Löschen sperrt. Kosten für eine kleine Akte: wenige Euro in zehn Jahren. Alle Werkzeuge sind offen und kostenlos, bezahlt wird nur der Speicherplatz.
+
+## 1. DSGVO und GoBD: zwei Regelwerke, zwei Ziele
+
+| | DSGVO | GoBD (mit §§ 146, 147 AO) |
+|---|---|---|
+| Schützt | die Menschen, deren Daten in der Akte stehen | das Steueraufkommen, also die Prüfbarkeit durch das Finanzamt |
+| Gilt für | jeden, der personenbezogene Daten verarbeitet, außer für rein persönliche oder familiäre Zwecke ([Art. 2 Abs. 2 lit. c](https://eur-lex.europa.eu/eli/reg/2016/679/oj), Erwägungsgrund 18) | jeden, der nach Steuerrecht Bücher führen oder Aufzeichnungen machen muss, auch Einnahmen-Überschuss-Rechner (GoBD Rz. 115) |
+| Will von der Speicherung | so wenig wie nötig, so kurz wie nötig, vertraulich, verfügbar, wiederherstellbar ([Art. 5 Abs. 1 lit. c, e, f](https://eur-lex.europa.eu/eli/reg/2016/679/oj), [Art. 32 Abs. 1](https://eur-lex.europa.eu/eli/reg/2016/679/oj)) | vollständig, lange, unverändert oder mit sichtbarer Änderung, im Ursprungsformat, maschinell auswertbar, in Deutschland oder der EU ([§ 146 Abs. 2, 2a, 4](https://www.gesetze-im-internet.de/ao_1977/__146.html), [§ 147 Abs. 2, 3, 6 AO](https://www.gesetze-im-internet.de/ao_1977/__147.html), GoBD Rz. 58 bis 60, 103 bis 111, 119 bis 135) |
+| Dienstleister | Vertrag zur Auftragsverarbeitung ([Art. 28](https://eur-lex.europa.eu/eli/reg/2016/679/oj)), Drittland nur mit Garantien ([Art. 44 ff.](https://eur-lex.europa.eu/eli/reg/2016/679/oj)) | Verantwortung bleibt allein beim Steuerpflichtigen, auch in der Cloud (GoBD Rz. 20, 21); Drittstaat nur mit Bewilligung ([§ 146 Abs. 2b AO](https://www.gesetze-im-internet.de/ao_1977/__146.html)) |
+| Folge bei Verstoß | Bußgeld, Schadenersatz, Ärger mit Betroffenen | Verwerfen der Buchführung, Schätzung ([§§ 158, 162 AO](https://www.gesetze-im-internet.de/ao_1977/__162.html)) |
+
+**Wo sie in dieselbe Richtung ziehen.** Beide wollen, dass Daten nicht verloren gehen, nicht verfälscht werden und nur Berechtigte sie sehen. Verschlüsselung, Zugriffsschutz, getestete Sicherungen und eine Beschreibung des Verfahrens erfüllen beide zugleich (Art. 32 DSGVO, GoBD Rz. 100, 103, 151 bis 155).
+
+**Wo sie gegeneinander ziehen und wie man das auflöst:**
+
+| Spannung | Auflösung |
+|---|---|
+| Aufbewahren gegen Löschen | Die DSGVO tritt zurück, solange ein Gesetz das Aufbewahren verlangt ([Art. 17 Abs. 3 lit. b](https://eur-lex.europa.eu/eli/reg/2016/679/oj), Rechtsgrundlage Art. 6 Abs. 1 lit. c). Nach Ablauf der Frist muss dann aber wirklich gelöscht werden, auch in Sicherungen. Die Frist verlängert sich, solange eine Steuerfestsetzung offen ist ([§ 147 Abs. 3 Satz 5 AO](https://www.gesetze-im-internet.de/ao_1977/__147.html)). § 35 BDSG hilft bei digitalen Akten nicht, er gilt nur für nicht automatisierte Verarbeitung und für vertragliche Fristen. |
+| Unveränderbarkeit gegen Berichtigung | § 146 Abs. 4 AO verbietet nur Änderungen, nach denen der ursprüngliche Inhalt nicht mehr feststellbar ist. Art. 16 DSGVO erlaubt die Berichtigung „auch mittels einer ergänzenden Erklärung“. Beides passt zusammen, wenn eine Korrektur als neuer Eintrag angehängt wird, so wie es das Lohnjournal schon tut. |
+| Alles aufheben gegen Datenminimierung | Aufbewahrungspflichtig sind nur die Unterlagen nach § 147 Abs. 1 AO. Notizen, Agenten-Protokolle und Entwürfe gehören nicht in das gesperrte Archiv. Was nicht aufbewahrt werden muss, ist vom Prüfzugriff auszunehmen (GoBD Rz. 172). Die Akte sollte deshalb trennen zwischen `belege/` (aufbewahrungspflichtig) und Arbeitsdateien. |
+| Unveränderbare Kopie gegen Löschpflicht | Ein Speicher, der niemand löschen kann, darf nur bis zum Fristende sperren. Object Lock mit einem Ablaufdatum je Jahrgang passt dazu genau; eine Sperre „für immer“ nicht. Für Medien, die sich nicht löschen lassen (gebrannte Disc), bleibt nur Vernichten oder das Löschen des Schlüssels. |
+
+### Privatpersonen
+
+- **DSGVO:** In eigenen Angelegenheiten gilt die Haushaltsausnahme. Pflichten entstehen nicht, Vorsicht bleibt sinnvoll, weil die Daten im Fall eines Verlusts trotzdem schaden.
+- **GoBD:** gilt nicht. Aufbewahrungspflichten gibt es nur in Sonderfällen: Rechnungen über Handwerker- oder Bauleistungen am Grundstück 2 Jahre ([§ 14b Abs. 1 Satz 5 UStG](https://www.gesetze-im-internet.de/ustg_1980/__14b.html)), Unterlagen bei Überschusseinkünften über 500.000 € (ab 2027 über 750.000 €) 6 Jahre ([§ 147a AO](https://www.gesetze-im-internet.de/ao_1977/__147a.html)). Daneben lohnt es sich, Bescheide und Belege so lange aufzuheben, wie ein Bescheid noch geändert werden kann.
+- **Folgerung:** Wählen kann die Person frei, auch einen Speicher in der Schweiz oder mit Ende-zu-Ende-Verschlüsselung ohne Vertrag.
+
+### Kleine Unternehmen
+
+- **DSGVO:** gilt voll, auch bei einer Ein-Personen-GmbH für die eigenen Lohndaten. Wer Speicher bei einem Dienstleister nutzt, braucht einen Vertrag zur Auftragsverarbeitung. Ob das auch bei Daten gilt, die vor dem Hochladen verschlüsselt werden, ist nicht abschließend geklärt: Die Datenschutzkonferenz sah 2014 den Personenbezug durch Verschlüsselung „regelmäßig nicht“ entfallen ([Orientierungshilfe Cloud Computing](https://www.datenschutzkonferenz-online.de/media/oh/20141009_oh_cloud_computing.pdf)), der EuGH hat 2025 für pseudonymisierte Daten auf die Sicht des Empfängers abgestellt ([C-413/23 P, Rn. 86](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:62023CJ0413)). Praktisch einfach: einen Anbieter mit Vertrag wählen, dann stellt sich die Frage nicht.
+- **GoBD:** gilt voll, die Größe des Unternehmens wird aber bei der Bewertung berücksichtigt (Rz. 15, 100, 151). Eine Befreiung für Kleinunternehmen gibt es nicht.
+- **Aufbewahrungsfristen** ([§ 147 Abs. 3 AO](https://www.gesetze-im-internet.de/ao_1977/__147.html), Beginn mit Ende des Kalenderjahres nach Abs. 4): Bücher, Aufzeichnungen und Verfahrensdokumentation 10 Jahre, Buchungsbelege 8 Jahre (seit 01.01.2025, [Art. 97 § 19a EGAO](https://www.gesetze-im-internet.de/aoeg_1977/art_97__19a.html)), Briefe und sonstige Unterlagen 6 Jahre. Lohnkonto bis Ende des sechsten Folgejahres ([§ 41 Abs. 1 Satz 9 EStG](https://www.gesetze-im-internet.de/estg/__41.html)).
+- **Speicherort:** Deutschland; andere EU-Staaten ohne Antrag, wenn der Datenzugriff voll möglich bleibt (§ 146 Abs. 2a AO); Drittstaaten, auch Schweiz und USA, nur mit Bewilligung des Finanzamts (Abs. 2b).
+- **Neu ab 01.01.2027:** § 147 Abs. 2 AO wird neu gefasst (Gesetz vom 21.12.2026, BGBl. 2026 I Nr. 412, gelesen bei [buzer.de](https://www.buzer.de/gesetz/17897/a347930.htm), im BGBl. noch gegenzuprüfen). Künftig dürfen auch Jahresabschlüsse digital aufbewahrt werden; die Daten müssen während der ganzen Frist verfügbar, unverzüglich lesbar und maschinell auswertbar sein. Für eine Fallakte ändert das wenig, bestätigt aber: Die Sicherung muss zehn Jahre lang lesbar bleiben, nicht nur vorhanden sein.
+
+### Was „unveränderbar“ praktisch heißt
+
+GoBD Rz. 110 sagt wörtlich: „Die Ablage von Daten und elektronischen Dokumenten in einem Dateisystem erfüllt die Anforderungen der Unveränderbarkeit regelmäßig nicht, soweit nicht zusätzliche Maßnahmen ergriffen werden, die eine Unveränderbarkeit gewährleisten.“ Als Mittel nennt die Randziffer Hardware (unveränderbare Datenträger), Software (Sicherungen, Sperren, Protokollierung, Versionierung) und Organisation (Zugriffsrechte). Rz. 111 ergänzt, dass auch die Änderungshistorie nicht nachträglich veränderbar sein darf.
+
+Die Bundessteuerberaterkammer nennt in ihren FAQ zur digitalen Aufbewahrung (Stand 19.03.2026, Frage 1.2.20 und 1.2.21, nach dem AWV-Leitfaden) als ausreichendes Beispiel „eine Kombination aus regelmäßigen Sicherungen, Zugriffsschutzmechanismen, Kopien auf nur einmal beschreibbaren Datenträgern, Entzug von Schreibrechten sowie insbesondere eine Verfahrensdokumentation“ ([BStBK-FAQ](https://www.bstbk.de/downloads/bstbk/steuerrecht-und-rechnungslegung/fachinfos/BStBK_FAQ_allgemein_digitale_Aufbewahrung_end.pdf)). Das ist der Maßstab, an dem sich dieses Konzept ausrichtet.
+
+Zu Git oder Prüfsummenketten gibt es keine Aussage von Finanzverwaltung, Kammern oder Fachliteratur, weder dafür noch dagegen. Die Finanzverwaltung erteilt ohnehin keine Testate (Rz. 180). Unsere Einschätzung: Git und die Prüfsummenkette im Lohnjournal machen Änderungen sichtbar, verhindern sie aber nicht. Wer das Repository besitzt, kann die Historie neu schreiben. Tragfähig wird das erst, wenn der Stand außerhalb der eigenen Kontrolle festgehalten wird: eine Kopie, die man selbst nicht ändern kann, oder ein Zeitstempel von Dritten.
+
+## 2. Variante eigene Datenträger
+
+### Bausteine
+
+| Baustein | Was es leistet | Grenzen |
+|---|---|---|
+| **3-2-1-Regel**: 3 Kopien, 2 Medienarten, 1 außer Haus | schützt gegen Defekt, Diebstahl, Brand, Ransomware | Die Regel stammt aus der Fotografie (Peter Krogh, 2005); das BSI nennt sie für Organisationen ([Hilfsmittel zu BSI-Standard 200-4](https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Hilfsmittel/Standard200_4_BCM/Standard_200-4_Vorschlaege_zu_BC_Strategien.pdf?__blob=publicationFile&v=5)). Die erweiterte Form 3-2-1-1-0 verlangt zusätzlich eine Kopie offline oder unveränderbar und eine geprüfte Wiederherstellung. |
+| **Verschlüsselung** | Vertraulichkeit bei Verlust des Datenträgers (Art. 32, Art. 34 Abs. 3 lit. a DSGVO) | Passwort weg heißt Daten weg. Für das Finanzamt muss die Akte entschlüsselt bereitstehen (GoBD Rz. 134). |
+| **Prüfsummen, Git** | macht jede Änderung sichtbar, `git fsck` und `lohnbelege.py --pruefen` finden sie | verhindert nichts, solange der Prüfwert nicht extern liegt |
+| **Einmal beschreibbare Medien** (M-DISC, BD-R) | Inhalt nicht mehr änderbar, stärkster „Hardware“-Schutz für Laien | Disc kann vernichtet und neu gebrannt werden. Brenner nötig, Markt schrumpft (Sony hat 2025 die BD-R-Produktion eingestellt, Verbatim liefert weiter). Löschen nach Fristende nur durch Vernichten. |
+| **NAS mit WORM** (z. B. Synology WriteOnce, QNAP WORM) | Sperre, die auch der Administrator nicht aufheben kann | teuer, Einrichtung anspruchsvoll, steht meist im selben Haus |
+| **Schreibschutz im Dateisystem** (`chflags uchg`, `chattr +i`, Schalter am USB-Stick) | gegen Versehen | nicht gegen Absicht, mit Adminrechten aufhebbar |
+
+### Werkzeuge zur Verschlüsselung
+
+| Werkzeug | offen | Plattformen | Lesbarkeit in 10 Jahren |
+|---|---|---|---|
+| FileVault, APFS verschlüsselt | nein | macOS | hängt an Apple |
+| BitLocker To Go | nein | Windows, Einrichten erst ab Pro | hängt an Microsoft |
+| [LUKS](https://manpages.debian.org/unstable/cryptsetup-bin/cryptsetup-luksHeaderBackup.8.en.html) | ja | Linux | gut, Header sichern |
+| [VeraCrypt](https://veracrypt.jp/en/Home.html) | ja | Windows, macOS, Linux | gut; auditiert 2016 (Quarkslab) und 2020 (Fraunhofer SIT für das BSI) |
+| [Cryptomator](https://docs.cryptomator.org/security/architecture/) | ja | Desktop und mobil | gut, verschlüsselt Datei für Datei |
+| [restic](https://restic.readthedocs.io/), [Borg](https://borgbackup.readthedocs.io/), [Kopia](https://kopia.io/) | ja | alle (Borg vor allem Unix) | gut, wenn das Programm mit archiviert wird; prüfen mit `check --read-data` |
+| [age](https://age-encryption.org/) (verschlüsselt einzelne Dateien) | ja | alle | gut, einfaches Format |
+
+Für eine Akte, die auf mehreren Systemen lesbar bleiben soll, sind die offenen, plattformübergreifenden Werkzeuge die bessere Wahl. FileVault auf dem Arbeitsrechner bleibt trotzdem sinnvoll, als Schutz des Originals.
+
+### Haltbarkeit über 10 Jahre
+
+| Medium | Angabe | Einordnung |
+|---|---|---|
+| Festplatte (HDD) | 1,36 % Ausfälle pro Jahr im Betrieb ([Backblaze Drive Stats 2025](https://www.backblaze.com/blog/backblaze-drive-stats-for-2025/)) | für stromlose Lagerung gibt es keine belastbare Zahl |
+| SSD | Datenerhalt stromlos mindestens 1 Jahr bei 30 °C am Ende der Lebensdauer (JEDEC JESD218) | neue SSDs halten meist länger, als einzige Kopie im Schrank trotzdem ungeeignet |
+| USB-Stick, SD-Karte | keine belastbaren Angaben | nie als einzige Kopie |
+| M-DISC | „mehrere hundert Jahre“ laut Hersteller nach beschleunigter Alterung ([Verbatim](https://verbatim.com/subcat/optical-media/m-disc/m-disc-bd-r/?con=699)) | Herstellerversprechen, Rezeptur 2022 geändert |
+| Band (LTO) | 30 Jahre und mehr | Laufwerk ab etwa 8.000 €, für 10 GB unverhältnismäßig |
+
+Daraus folgt: Kein Medium hält sicher zehn Jahre ohne Pflege. Einmal im Jahr die Prüfsummen lesen, alle vier bis fünf Jahre auf neue Datenträger umkopieren.
+
+### Kosten und Aufwand
+
+| Aufbau | Kosten 10 Jahre (grob, Preise 2026 stark gestiegen) | Aufwand |
+|---|---|---|
+| zwei externe Festplatten, verschlüsselt, eine außer Haus, Tausch nach 5 Jahren | 300 bis 500 €, mit vorhandenen Datenträgern fast nichts | Einrichtung 2 bis 4 Stunden, monatlich 15 Minuten Platte tauschen oder anstecken |
+| dazu jährlich eine M-DISC | plus 180 bis 300 € (Brenner und Rohlinge) | 30 Minuten im Jahr |
+| NAS mit WORM | 800 bis 1.500 € inklusive Strom | hoch, eher für Betriebe mit IT-Kenntnis |
+
+### Bewertung
+
+- **DSGVO:** gut. Keine Dritten, kein Vertrag, Verschlüsselung schützt bei Verlust.
+- **GoBD:** erreichbar, aber an Disziplin gebunden. Der Schutz gegen unbemerkte Änderung entsteht aus Git, Prüfsummen, einer Kopie außer Haus und der Verfahrensdokumentation. Echte Unveränderbarkeit gibt es nur mit einmal beschreibbaren Medien oder einem WORM-NAS. Die Kopie außer Haus muss in Deutschland oder der EU liegen (Bankschließfach, Familie, Büro).
+- **Schwachstellen in der Praxis:** Sicherung nie getestet, Passwort nur im verschlüsselten Bestand notiert, alle Kopien im selben Raum, Platte dauerhaft angesteckt und von Ransomware mitverschlüsselt, Synchronisation oder RAID für eine Sicherung gehalten, niemand außer der Person selbst kann die Akte öffnen.
+
+## 3. Variante kostengünstige Online-Dienste
+
+Preise vom 25.12.2026, 10-Jahres-Wert als heutiger Preis mal 120 Monate. Alle Dienste sind kostenpflichtige, geschlossene Dienste, sofern nicht anders vermerkt. Mit **(ungeprüft)** markierte Angaben stammen nur aus Suchergebnissen.
+
+### a) Objektspeicher mit Object Lock in der EU
+
+Object Lock ist ein Standard der S3-Schnittstelle: Eine Datei wird beim Hochladen mit einem Datum versehen, bis zu dem sie niemand löschen oder überschreiben kann. Im **Compliance-Modus** gilt das auch für den Kontoinhaber und den Anbieter-Support; das Datum lässt sich verlängern, nicht verkürzen. Im **Governance-Modus** kann ein besonders berechtigter Zugang die Sperre aufheben.
+
+| Dienst | Preis | 10 GB über 10 Jahre | Standort, Sitz | AVV | Object Lock | Insolvenzrisiko |
+|---|---|---|---|---|---|---|
+| [IONOS Object Storage](https://cloud.ionos.de/storage/object-storage) | 0,007 €/GB/Monat netto, kein Grundpreis | 8,40 € | Deutschland (auch ES, USA wählbar), Sitz DE | ja, [Teil der AGB](https://www.ionos.de/hilfe/index.php?id=3212) (Geltung für IONOS Cloud prüfen) | [Compliance und Governance](https://docs.ionos.com/cloud/backup-and-storage/ionos-object-storage/settings/object-lock), bei Anlage des Buckets | gering, börsennotiert |
+| [OVHcloud](https://www.ovhcloud.com/de/public-cloud/prices/) 1-AZ | ca. 0,0084 €/GiB brutto | 10,13 € | mehrere EU-Regionen, Sitz FR | [Anhang zu den AGB](https://www.ovhcloud.com/de/terms-and-conditions/privacy-policy/) | [Compliance und Governance](https://docs.ovhcloud.com/en/guides/storage-and-backup/object-storage/s3-managing-object-lock) | gering |
+| [Scaleway](https://www.scaleway.com/en/pricing/storage/) | ca. 0,016 €/GB (ungeprüft), Erhöhung ab 2027 angekündigt | ca. 19 € | Paris, Amsterdam, Warschau, Sitz FR | DPA vorhanden | ja (ungeprüft) | gering, Iliad-Gruppe |
+| [Exoscale](https://www.exoscale.com/pricing/) | 0,0000275 €/GiB/Stunde | 24 € | Zonen u. a. Frankfurt, München, Wien; Schweizer Anbieter | nicht geprüft | ja (ungeprüft) | mittel |
+| [STACKIT](https://stackit.de/) | ca. 0,027 €/GB (ungeprüft) | ca. 32 € | DE, AT, Schwarz-Gruppe | nicht geprüft | [ja, je Sperre höchstens 365 Tage](https://docs.stackit.cloud/products/storage/object-storage/basics/object-lock/), verlängerbar | gering |
+| [Hetzner Object Storage](https://www.hetzner.com/storage/object-storage/) | Grundpreis 6,49 €/Monat netto inkl. 1 TB | 779 € netto | Falkenstein, Nürnberg, Helsinki | ja, im Kundenkonto | [Compliance und Governance](https://docs.hetzner.com/de/storage/object-storage/howto-protect-objects/protect-object-lock-retention) | gering |
+| [Backblaze B2](https://www.backblaze.com/cloud-storage/pricing) EU Central | erste 10 GB frei, danach 6,95 USD/TB | 0 € | Amsterdam, **Sitz USA** | [DPA](https://www.backblaze.com/company/policy/dpa-for-eea-eu-residents) | [Compliance und Governance](https://www.backblaze.com/docs/cloud-storage-object-lock) | mittel; US-Anbieter, Zugriff nach CLOUD Act denkbar |
+
+Auffällig: Abgerechnet nach Verbrauch kostet eine kleine Akte Cent-Beträge. Teuer werden nur Angebote mit Grundpreis oder Mindestmenge (Hetzner, Wasabi mit 1 TB Mindestabnahme). Object Lock schützt nicht gegen Vertragsende: Bei Zahlungsausfall, Kündigung oder Insolvenz können die Daten trotzdem weg sein. Deshalb braucht jede Cloud-Variante eine eigene Zweitkopie.
+
+Werkzeuge dafür sind offen und kostenlos: [rclone](https://rclone.org/s3/) setzt die Sperre direkt beim Hochladen (`--s3-object-lock-mode`, `--s3-object-lock-retain-until-date`), [Kopia](https://kopia.io/docs/advanced/ransomware-protection/) kann Object Lock selbst verwalten und Fristen verlängern, restic arbeitet auf gesperrten Buckets, kann dort aber nicht aufräumen.
+
+### b) Cloudspeicher mit Ende-zu-Ende-Verschlüsselung
+
+| Dienst | Preis | 10 Jahre | Standort, Sitz | AVV | Unveränderbarkeit | Hinweis |
+|---|---|---|---|---|---|---|
+| [Proton Drive](https://proton.me/drive/pricing) | 5 GB frei, 200 GB 47,88 €/Jahr | 0 bzw. 479 € | **Schweiz** | [DPA für Organisationen](https://proton.me/legal/dpa) | Versionen, kein WORM | für Privatpersonen gut; für Bücher eines Unternehmens Drittstaat, also Bewilligung nötig |
+| [Filen](https://filen.io/pricing) | 200 GiB 1,99 €/Monat | 239 € | Deutschland, kleine UG | keiner gefunden | nicht geprüft | Clients offen; für Unternehmen ohne AVV schwierig |
+| [pCloud](https://www.pcloud.com/cloud-storage-pricing-plans.html) | 500 GB 49,99 €/Jahr, Verschlüsselung extra | 500 bis 1.000 € | Luxemburg wählbar, Sitz Schweiz | nur für Business | kein WORM | Schweizer Vertragspartner bei EU-Speicherort, Einordnung unter § 146 Abs. 2a offen |
+| [Tresorit](https://tresorit.com/pricing/personal) | 50 GB 4,79 €/Monat | 575 € | Irland (Azure), DE ab Business | ab Professional | 5 bis 25 Versionen | geschlossen, Export nur über eigene Programme |
+| [Internxt](https://internxt.com/pricing) | 1 GB frei, 1 TB einmalig 380 € (Aktion) | 0 bzw. 380 € | Spanien | laut Bedingungen | Papierkorb, Versionen | Clients offen |
+| [Hetzner Storage Share](https://www.hetzner.com/storage/storage-share/) (Nextcloud) mit Cryptomator | 4,29 €/Monat netto | 515 € netto | Deutschland | ja | Papierkorb, Versionen, kein WORM | Nextcloud offen |
+
+Diese Dienste sind bequem für Privatpersonen, für die Unveränderbarkeit aber schwächer als Object Lock und teurer, weil sie in großen Paketen verkauft werden.
+
+### c) Git-Hoster
+
+| Angebot | Kosten 10 Jahre | Einordnung |
+|---|---|---|
+| [Codeberg](https://codeberg.org/Codeberg/org/src/branch/main/TermsOfUse.md) | 0 | **Ungeeignet.** Die Nutzungsbedingungen erlauben private Repositorys nur für freie Software und „really small & personal stuff“, ausdrücklich nicht als persönlichen Cloudspeicher. Kein AVV gefunden. |
+| Forgejo auf eigenem kleinen Server, z. B. [Hetzner CX23](https://www.hetzner.com/cloud/cost-optimized/) | ca. 720 € netto | offen und unter eigener Kontrolle, aber kein Schutz gegen Löschen, dazu Pflege des Servers |
+| GitHub, GitLab.com | 0 | Anbieter und Speicher in den USA: für Unterlagen eines Unternehmens Drittstaat nach § 146 Abs. 2b AO. Für Privatpersonen möglich, mit Verschlüsselung (z. B. `git-remote-gcrypt`). |
+
+Ein Git-Hoster bringt für eine Akte keinen Vorteil gegenüber einem Objektspeicher. Die Historie bleibt überschreibbar (Force-Push), und die Rechtslage ist schlechter.
+
+### d) Revisionssichere Archivdienste
+
+| Dienst | Preis | 10 Jahre | Testat | Einordnung |
+|---|---|---|---|---|
+| [einfachArchiv](https://www.einfacharchiv.com/preise) | 150 Dokumente frei, 5.000 Dokumente 9 €/Monat netto | 0 bzw. 900 bis 1.080 € | IDW PS 880 laut Hersteller, Bericht nicht eingesehen | allgemeines Dokumentenarchiv |
+| [Lexware Office](https://www.lexware.de/preise/), Belegerfassung | 7,90 €/Monat netto | 948 € | [Testat abrufbar](https://www.lexware.de/gobd-zertifikat/) | auf Belege und Buchhaltung zugeschnitten |
+| [ecoDMS](https://www.ecodms.de/en/ecodms-archive/licensing-model-ecodms/official-price-list-of-the-ecodms-license-fee) (lokal installiert) | 148,75 € einmalig je Verbindung | ab 149 € plus Updates | nicht belegt | geschlossene Software auf eigener Hardware |
+
+Ein Testat bescheinigt die Software, nicht die Ordnungsmäßigkeit im Einzelfall; die Verfahrensdokumentation bleibt Pflicht. Diese Dienste lohnen sich, wenn viele Belege von außen kommen und verschlagwortet werden sollen. Für eine Fallakte, die das Projekt selbst strukturiert, sind sie teuer und schaffen eine Abhängigkeit, aus der der Ausstieg schwer ist.
+
+### „Ohne Bezahlsoftware“ und Online-Speicher
+
+Das Manifest verlangt, dass niemand ein Programm kaufen oder abonnieren muss. Alle hier empfohlenen Programme (Git, age, rclone, restic, Kopia, VeraCrypt, Cryptomator) sind offen und kostenlos. Ein Objektspeicher ist kein Programm, sondern Infrastruktur, vergleichbar mit einem Bankschließfach für die Kopie außer Haus. Er ist über einen offenen Standard (S3) erreichbar und jederzeit gegen einen anderen Anbieter tauschbar. Trotzdem bleibt er eine Ausnahme mit Kosten und wird im Modul so gekennzeichnet. Der kostenlose Weg ist immer die Variante mit eigenen Datenträgern.
+
+## 4. Gegenüberstellung
+
+| | Eigene Datenträger | EU-Objektspeicher mit Object Lock plus eigene Kopie | E2E-Cloudspeicher | Git-Hoster | Revisionssicheres Archiv |
+|---|---|---|---|---|---|
+| DSGVO | gut, keine Dritten | gut mit AVV und Verschlüsselung vor dem Hochladen | gut für Privat; AVV und Standort je Anbieter prüfen | USA problematisch, Codeberg ungeeignet | gut mit AVV |
+| GoBD | erreichbar mit Disziplin, Unveränderbarkeit schwach ohne WORM-Medium | gut: Sperre durch Dritte, Datum je Jahrgang, Löschung nach Fristende | schwach, nur Versionen; Schweiz Drittstaat | schwach, Historie überschreibbar | gut, mit Testat |
+| Sicherheit gegen Verlust | gut bei 3-2-1, schwach bei Bequemlichkeit | sehr gut, zwei unabhängige Orte | gut | mittel | gut, aber ein Anbieter |
+| Kosten 10 Jahre (10 GB) | 0 bis 500 € | unter 35 € plus eigener Datenträger | 0 bis 1.000 € | 0 bis 720 € | 900 bis 1.100 € |
+| Aufwand für Laien | mittel: Platten tauschen, Passwort verwahren | einmal mittel (Konto, Schlüssel), danach automatisch | gering | mittel | gering |
+| Ausfallrisiko | Brand, Diebstahl, vergessene Sicherung | Vertragsende beim Anbieter, durch eigene Kopie abgefangen | Anbieter | Anbieter, Nutzungsbedingungen | Anbieter, Ausstieg schwer |
+| Offen, kostenlos | ja | Werkzeuge ja, Speicher bezahlt | teils | teils | nein |
+
+### Empfehlung je Zielgruppe
+
+**Privatperson.** Akte lokal auf dem verschlüsselten Rechner, dazu eine verschlüsselte Kopie auf einer externen Festplatte und eine zweite außer Haus: eine weitere Festplatte bei Familie oder Freunden, oder ein Cloudspeicher nach Wahl, auch Proton Drive in der freien Stufe. GoBD spielt keine Rolle, Object Lock ist nicht nötig. Wichtigster Punkt: das Passwort auf Papier an einem zweiten Ort.
+
+**Kleinunternehmen.** Akte als Git-Repository mit Prüfsummen, nach jedem Monatslauf ein verschlüsseltes Bündel an zwei Orte: (1) eigener Datenträger, (2) EU-Objektspeicher eines EU-Anbieters mit AVV und Object Lock im Compliance-Modus bis Fristende. Dazu der Prüfwert des Bündels extern festgehalten und eine kurze Verfahrensdokumentation. Wer keine Cloud will, nimmt statt (2) eine jährliche M-DISC und eine Festplatte außer Haus und beschreibt das in der Verfahrensdokumentation. Ein revisionssicheres Archiv lohnt sich erst bei vielen eingehenden Belegen.
+
+### Vorschlag für die eigene Lohnakte
+
+Ausgangslage: Die Akte ist ein lokales Git-Repository von unter 100 KB auf einem Rechner mit FileVault, ohne Remote. Ob Time Machine sie erfasst, ist nicht geprüft.
+
+1. **Original:** bleibt wie es ist, Git plus Prüfsummenkette im Lohnjournal.
+2. **Bündel je Monatslauf:** `git bundle` über das ganze Akten-Repository, mit age verschlüsselt, mit SHA-256-Prüfwert. Ein Bündel ist eine einzige Datei, enthält die vollständige Historie und lässt sich in zehn Jahren mit Git und age allein wieder öffnen.
+3. **Kopie außer Haus:** Upload mit rclone zu IONOS Object Storage (Rechenzentrum Deutschland, AVV in den AGB, Compliance-Modus). Sperrdatum je Bündel: Ende der längsten Frist des enthaltenen Jahrgangs, also 31.12. des zehnten Folgejahres. Bei einer offenen Außenprüfung wird das Datum verlängert. Kosten: unter einem Euro in zehn Jahren, solange die Akte klein bleibt. OVHcloud ist gleichwertig und dient als Ausweichziel.
+4. **Zweite Kopie im eigenen Besitz:** dasselbe Bündel auf einen verschlüsselten USB-Datenträger, einmal im Quartal angesteckt. Ein zweiter Rechner im selben Haushalt taugt als zusätzliche Kopie, zählt aber nicht als „außer Haus“.
+5. **Externer Prüfwert:** Den Prüfwert jedes Bündels zusätzlich mit einem freien Zeitstempeldienst festhalten (OpenTimestamps oder [freeTSA](https://freetsa.org/index_en.php) nach RFC 3161). Damit ist belegbar, dass ein Stand zu einem Zeitpunkt existierte, auch wenn jemand das lokale Repository umschreibt. Das ist eine Ergänzung, keine Voraussetzung.
+6. **Schlüssel:** age-Schlüssel und Zugangsdaten zum Speicher im Passwortmanager und als Papierausdruck an einem zweiten Ort.
+7. **Prüfen:** einmal im Jahr ein Bündel aus der Cloud holen, entschlüsseln, `git bundle verify`, `lohnbelege.py --pruefen`. Ergebnis in `verlauf.md`.
+8. **Verfahrensdokumentation Abschnitt 4** danach so füllen: Ziel, Häufigkeit, Sperrfrist, Verschlüsselung, Prüfung, Ort des Schlüssels.
+
+Was dieser Vorschlag nicht löst: Die Agenten-Notizen in der Akte (etwa zum Datenfluss) landen mit im Bündel und sind damit zehn Jahre gesperrt. Für eine Ein-Personen-UG unkritisch, als Muster für andere sollte die Akte aber aufbewahrungspflichtige Unterlagen und Arbeitsdateien trennen.
+
+## 5. Was davon ins Akten-Toolkit gehört
+
+Ideen für `werkzeuge/akte.py`, nicht umgesetzt. Alle Befehle arbeiten lokal, geben keine Personendaten aus (passend zur Schutzstufe „sparsam“ aus PR #7) und rufen nur offene Programme auf.
+
+| Befehl | Was er tut | Abhängigkeit |
+|---|---|---|
+| `akte.py siegeln <akte>` | SHA-256 über alle Dateien unter `belege/` und den Kopf der Prüfsummenkette, Eintrag in `siegel.log` (Datum, Commit, Prüfwert). Optional `--zeitstempel` für einen externen Zeitstempel. | nur Python; für Zeitstempel OpenTimestamps-Client oder `openssl ts` |
+| `akte.py pruefen <akte>` | rechnet die Siegel nach, ruft `git fsck` und die Prüfung der Prüfsummenkette auf, meldet Abweichungen mit Dateinamen | Git |
+| `akte.py fristen <akte>` | liest die Fristen aus dem Modul (`schwarm:frist` mit neuem Feld je Unterlagenart) und zeigt je Datei oder Jahrgang: Frist, Ende, „löschbar ab“, Hinweis auf Ablaufhemmung bei offener Festsetzung. Löscht nie selbst. | nur Python |
+| `akte.py sichern <akte> [ziel]` | erzeugt das verschlüsselte Bündel und kopiert es an die in `akte.yaml` eingetragenen Ziele: Ordner (externe Platte) oder S3 mit Object Lock, Sperrdatum aus `fristen`. Prüft danach den Upload. | Git, age, rclone |
+| `akte.py wiederherstellen <bündel>` | holt, entschlüsselt, prüft und entpackt ein Bündel in einen neuen Ordner; dient auch dem jährlichen Test | Git, age |
+| `akte.py export <akte> <jahr>` | stellt für eine Außenprüfung die aufbewahrungspflichtigen Unterlagen eines Jahres unverschlüsselt zusammen (Datenzugriff nach § 147 Abs. 6 AO), Arbeitsdateien bleiben draußen (GoBD Rz. 172) | nur Python |
+
+Dazu kleine Änderungen am Format aus Entscheidung 0003:
+
+- `akte.yaml` bekommt einen Abschnitt `sicherung:` (Ziele, Verschlüsselung, letzte Sicherung, letzte Prüfung) und `datenschutz:` aus PR #7.
+- Die Aktenvorlage trennt `belege/` (aufbewahrungspflichtig, wird gesiegelt und gesperrt) von `notizen/` (Arbeitsdateien, nicht gesperrt, löschbar).
+- Jedes Modul nennt je Unterlagenart eine Frist in maschinenlesbarer Form, damit `fristen` rechnen kann.
+
+## Offene Punkte
+
+- Neufassung von § 147 Abs. 2 AO im Bundesgesetzblatt gegenprüfen (bisher nur buzer.de).
+- Ob ein EU-Speicherort bei einem Vertragspartner mit Sitz in der Schweiz oder den USA (Exoscale, pCloud, Backblaze) unter § 146 Abs. 2a AO fällt, ist nicht geklärt.
+- Kündigungsfristen und Regeln zur Datenrückgabe bei Vertragsende sind bei keinem Anbieter geprüft.
+- Preise von Scaleway und STACKIT sowie AVV bei Exoscale, STACKIT und Filen sind ungeprüft.
+- Ob Git mit externem Prüfwert die Anforderungen der GoBD erfüllt, sagt keine Quelle. Eine Rückfrage bei Kammer oder Fachautor wäre ein guter Beitrag aus dem Schwarm.
