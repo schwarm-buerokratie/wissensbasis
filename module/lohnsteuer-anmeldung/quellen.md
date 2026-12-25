@@ -72,13 +72,13 @@ schnappschuss: {pfad: quellen/sgb5-257.txt, sha256: 11f6f0f9dd16144e47498d2fde93
 
 ```yaml schwarm:quelle
 id: lstdv-1
-titel: § 1 LStDV (Arbeitnehmer, Arbeitgeber), auch Geschäftsführer einer GmbH beziehen Arbeitslohn
+titel: § 1 LStDV (Arbeitnehmer, Arbeitgeber)
 url: https://www.gesetze-im-internet.de/lstdv/__1.html
 fassung: Stand Dezember 2026
 art: verordnung
 abgerufen: '2026-12-26'
 veroeffentlichung: 'zuletzt geändert durch Art. 3 V v. 19.12.2025 I Nr. 372; noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408)'
-schnappschuss: {pfad: quellen/lstdv-1.txt, sha256: 76ecd5a15073c7477e03bc0823676763103f3fa431a5b4591695a47e18492c19}
+schnappschuss: {pfad: quellen/lstdv-1.txt, sha256: c2358ac715ae8a7604c855b7a22c75ce9e06f7b3e7ec52067f5cc48b0eeb1f9e}
 ```
 
 ```yaml schwarm:quelle

@@ -140,3 +140,16 @@ def test_short_stand_names_last_and_pending_acts():
 def test_xml_text_numbers_sentences():
     fragment = '<P>(1) <SUP class="Rec">1</SUP>Erster Satz. <SUP class="Rec">2</SUP>Zweiter.</P>'
     assert quelle_sichern.xml_text(fragment) == "(1) [1] Erster Satz. [2] Zweiter.\n"
+
+
+def test_documents_carry_provenance(tmp_path):
+    import lohnbelege
+
+    example = TOOLS.parent / "module" / "lohnsteuer-anmeldung" / "beispiel-abrechnung.yaml"
+    out = tmp_path / "belege"
+    assert lohnbelege.main([str(example), str(out)]) == 0
+    for name in ("2027-01_ausfuellhilfe.md", "2027-01_verdienstabrechnung.md", "lohnkonto-2027.md"):
+        text = (out / name).read_text()
+        assert "## Herkunft" in text
+        assert "| `anmeldung_monatlich` | belegt | § 41a EStG: Abs. 2 Satz 1" in text
+        assert "Kein Mensch hat diese Regeln bisher" in text
