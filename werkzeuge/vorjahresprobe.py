@@ -888,6 +888,9 @@ def cmd_compare(probe: Path, view_path: Path | None, module_path: Path = DEFAULT
         print(f"Fehler: {exc}")
         return 1
     rows, year_rows, causes = res["rows"], res["year_rows"], res["causes"]
+    warnings = list(
+        dict.fromkeys(w for r in res["computed"].values() for w in r.warnings)
+    )
     same = sum(1 for r in rows if r.diff == 0)
     year_same = sum(1 for r in year_rows if r.diff == 0)
     months_checked = sorted(alt["monate"])
@@ -912,6 +915,7 @@ def cmd_compare(probe: Path, view_path: Path | None, module_path: Path = DEFAULT
             for m, c in sorted(causes.items())
         },
         "luecken": gap_months(res["gaps"]),
+        "warnungen": warnings,
         "aus_ergebnis": base.get("aus_ergebnis") or {},
         "geklaert": {},
         "rueckfluss_zugestimmt": False,
@@ -977,6 +981,8 @@ def cmd_compare(probe: Path, view_path: Path | None, module_path: Path = DEFAULT
             f"Lücke {gid} ({module.blocks['luecke'][gid]['art']}) betrifft "
             f"{len(ms)} Monat(e) ab {ms[0]}: Übereinstimmung dort zählt nicht als Abdeckung."
         )
+    for w in warnings:
+        print(f"Warnung (angaben.yaml): {w}")
     if base.get("aus_ergebnis"):
         print(
             f"Hinweis: aus dem alten Ergebnis abgeleitet, also nicht unabhängig geprüft: "
