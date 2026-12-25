@@ -83,7 +83,7 @@ Er hilft nur, wenn Verhalten und Außendarstellung dazu passen. Accountable zeig
 - § 87c AO verlangt richtige und vollständige Verarbeitung, hervorgehobene Hinweise auf die Grenzen des Programms, Tests vor jeder Freigabe und fünf Jahre Aufbewahrung von Testprotokollen.
 - § 72a Abs. 1 AO lässt den Hersteller für verkürzte Steuern haften, wenn er nicht nachweist, dass weder Vorsatz noch grobe Fahrlässigkeit vorlag. Diese Haftung lässt sich nach unserer Auslegung nicht per Disclaimer ausschließen.
 
-Heute übermittelt die Person über Mein ELSTER selbst, das Modul bereitet nur vor. Bevor wir ERiC-Code veröffentlichen, prüfen wir die Lizenz- und Herstellerbedingungen von ERiC für Open Source und diese Pflichten.
+Heute übermittelt die Person über Mein ELSTER selbst, das Modul bereitet nur vor. Ob § 87c auch für reine Rechner gilt, ist offen. Wie freie Projekte ERiC einbinden, steht im Konzept [Open-Source-Werkzeuge und Haftung](open-source-werkzeuge-und-haftung.md). Bevor wir ERiC-Code veröffentlichen, prüfen wir die Lizenz- und Herstellerbedingungen von ERiC für Open Source und diese Pflichten.
 
 ## Offen
 

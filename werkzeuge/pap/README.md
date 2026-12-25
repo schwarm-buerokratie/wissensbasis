@@ -5,9 +5,9 @@ Das Bundesfinanzministerium veröffentlicht jedes Jahr den Programmablaufplan (P
 | Datei | Inhalt |
 |---|---|
 | `Lohnsteuer2026.xml` | PAP 2026 vom 12.11.2025, XML-Fassung 1.0, von [bmf-steuerrechner.de](https://www.bmf-steuerrechner.de/interface/pseudocodes.xhtml) |
-| `lohnsteuer2026.py` | daraus erzeugt mit [LstGen](https://github.com/jenner/LstGen) 0.7.1 (MIT-Lizenz) |
+| `lohnsteuer2026.py` | daraus erzeugt mit [LstGen](https://github.com/jenner/LstGen) 0.7.1 (MIT-Lizenz, Text in [THIRD-PARTY.md](THIRD-PARTY.md)) |
 
-Die XML-Datei ist ein amtliches Werk und frei verwendbar.
+Quelle des Programmablaufplans: Bundesministerium der Finanzen. Das BMF stellt ihn nach § 39b Abs. 6 EStG auf und macht ihn bekannt. Wir halten ihn deshalb für ein amtliches Werk nach § 5 UrhG. Das Datenportal des BMF nennt für den PAP 2026 allerdings die Lizenz CC BY-ND 4.0. Wir verändern die XML-Datei nicht. Ob der daraus erzeugte Code unter diese Angabe fiele, ist ungeklärt, siehe [Konzept Open-Source-Werkzeuge und Haftung](../../konzepte/open-source-werkzeuge-und-haftung.md).
 
 ## Neuen PAP aufnehmen
 
