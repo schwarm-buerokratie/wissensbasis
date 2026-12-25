@@ -8,6 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Lücken des Lohnmoduls als Blöcke `schwarm:luecke` in `module/lohnsteuer-anmeldung/luecken.md` (sieben Einträge aus den `grenzen`, bekannt oder vermutet). `pruefen.py` prüft die Blöcke und erwartete Lücken in Testfällen, die Vorjahresprobe meldet Monate unter einer Lücke als „nicht abgedeckt“. Vorlage `luecken.md` im Skill `modul-bauen`.
 - Werkzeug `vorjahresprobe.py`: alte Lohnabrechnungen per Layout-Vorlage lesen (ADDISON Lohn, ohne Sprachmodell), Plausibilität prüfen, mit dem Rechner nachrechnen, Abweichungen vorsortieren, Ansicht und Abdeckungsvorschlag ohne Beträge. Konzept um „Wer was macht“ und die Erfahrungen der ersten Probe ergänzt; echte Daten gehen nicht an die BMF-Testschnittstelle. Erster Eintrag in `abdeckung.md` des Lohnmoduls (Blocktyp `schwarm:abdeckung`), Stolperstein „Basisbeitrag steht nicht auf den Unterlagen des Steuerbüros“.
 - Abschnitt „Programmumfang und Grenzen“ in der Beschreibung des Lohnsteuer-Rechners (§ 87c Abs. 2 AO), Prüfprotokoll mit Programmauflistung je Freigabe über `pruefen.py --protokoll` (§ 87c Abs. 3 AO).
 - Deutsche Regelung zu Gewährleistung und Haftung im README als zusätzliche Bedingung nach Ziffer 7 a AGPL-3.0, Zustimmung der Mitwirkenden in `CONTRIBUTING.md`. Entwurf, noch nicht anwaltlich geprüft.

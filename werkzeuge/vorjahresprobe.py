@@ -6,7 +6,7 @@
 
 Usage:
   uv run werkzeuge/vorjahresprobe.py lesen QUELLE PROBE [--vorlage addison-lohn]
-  uv run werkzeuge/vorjahresprobe.py vergleichen PROBE [--ansicht DATEI]
+  uv run werkzeuge/vorjahresprobe.py vergleichen PROBE [--ansicht DATEI] [--modul PFAD]
 
 lesen        reads old results (PDF with text layer, via pdftotext) from QUELLE,
              a file or folder, with a layout template, without a language model.
@@ -17,6 +17,9 @@ vergleichen  reads PROBE/alt.yaml and PROBE/angaben.yaml (input as for
              changes during the year under `aenderungen`), recomputes every
              month, compares, pre-sorts deviations and writes
              PROBE/ergebnis.yaml, PROBE/abdeckung-vorschlag.yaml and an HTML view.
+             Months that fall under a known gap of the module (blocks
+             schwarm:luecke, default module/lohnsteuer-anmeldung) are reported
+             as "nicht abgedeckt" instead of as an open deviation.
 
 PROBE is a folder in the case file, e.g. <akte>/vorjahresprobe/2026.
 Both commands print a status without amounts, so an agent can run them
@@ -40,6 +43,9 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 from lohnsteuer import InputError, compute_month  # noqa: E402
+from pruefen import Module  # noqa: E402
+
+DEFAULT_MODULE = Path(__file__).resolve().parent.parent / "module" / "lohnsteuer-anmeldung"
 
 D0 = Decimal("0.00")
 NUMBER = re.compile(r"-?\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)")
@@ -548,8 +554,17 @@ def inputs_for(base: dict, month: str) -> dict:
     return data
 
 
-def classify(rows: list[Row], input_mismatch: dict[str, list[str]]) -> dict[str, str]:
-    """Rule-based first guess for each deviating month. The human decides."""
+def classify(
+    rows: list[Row],
+    input_mismatch: dict[str, list[str]],
+    gaps: dict[str, list[str]] | None = None,
+) -> dict[str, str]:
+    """Rule-based first guess for each deviating month. The human decides.
+
+    A month under a known gap of the module is "nicht_abgedeckt": the module
+    does not claim to compute it, so a deviation there is no module error.
+    """
+    gaps = gaps or {}
     out: dict[str, str] = {}
     by_month: dict[str, list[Row]] = {}
     for r in rows:
@@ -563,7 +578,9 @@ def classify(rows: list[Row], input_mismatch: dict[str, list[str]]) -> dict[str,
     for m in deviating:
         if m in out:
             continue
-        if input_mismatch.get(m):
+        if gaps.get(m):
+            out[m] = "nicht_abgedeckt"
+        elif input_mismatch.get(m):
             out[m] = "erfassung"
         elif all(abs(r.diff) <= ROUNDING for r in by_month[m]):
             out[m] = "rundung"
@@ -588,10 +605,22 @@ CAUSE_TEXT = {
     "rundung": "Differenz im Centbereich (Rundung?)",
     "aenderung_im_jahr": "Abweichung ab diesem Monat gleichbleibend (Änderung im Jahr nicht erfasst?)",
     "offen": "Ursache offen",
+    "nicht_abgedeckt": "Fall liegt außerhalb des Moduls (bekannte Lücke)",
 }
 
 
-def compare(alt: dict, base: dict) -> dict:
+def gaps_by_month(module: Module | None, base: dict, months: list[str]) -> dict[str, list[str]]:
+    if module is None:
+        return {}
+    out = {}
+    for m in months:
+        hit = module.gaps_for(inputs_for(base, m))
+        if hit:
+            out[m] = hit
+    return out
+
+
+def compare(alt: dict, base: dict, module: Module | None = None) -> dict:
     year = alt["jahr"]
     months = [str(m) for m in base.get("monate") or []]
     if len(months) != 12 or any(not m.startswith(str(year)) for m in months):
@@ -674,8 +703,10 @@ def compare(alt: dict, base: dict) -> dict:
             )
         )
 
-    causes = classify(rows, input_mismatch)
+    gaps = gaps_by_month(module, base, months)
+    causes = classify(rows, input_mismatch, gaps)
     return {
+        "gaps": gaps,
         "rows": rows,
         "year_rows": year_rows,
         "causes": causes,
@@ -741,6 +772,17 @@ def view(alt: dict, base: dict, res: dict, title: str) -> str:
         )
         or "<li>keine Abweichung</li>"
     )
+
+    gaps_html = "".join(
+        f"<li><b>{e(gid)}</b> ({e(', '.join(ms))})</li>"
+        for gid, ms in gap_months(res.get("gaps", {})).items()
+    )
+    if gaps_html:
+        causes += (
+            "</ul><p>Diese Monate fallen unter bekannte Lücken des Moduls (luecken.md). "
+            "Stimmen dort die Beträge, ist der Fall trotzdem nicht abgedeckt.</p><ul>"
+            + gaps_html
+        )
 
     weak = "".join(
         f"<li>{e(str(k))}: {e(str(v))}</li>"
@@ -824,11 +866,24 @@ def confirmation(alt: dict) -> str:
     return "nein"
 
 
-def cmd_compare(probe: Path, view_path: Path | None) -> int:
+def gap_months(gaps: dict[str, list[str]]) -> dict[str, list[str]]:
+    """{month: [gap ids]} -> {gap id: [months]}"""
+    out: dict[str, list[str]] = {}
+    for m, ids in sorted(gaps.items()):
+        for gid in ids:
+            out.setdefault(gid, []).append(m)
+    return out
+
+
+def cmd_compare(probe: Path, view_path: Path | None, module_path: Path = DEFAULT_MODULE) -> int:
     alt = yaml.safe_load((probe / "alt.yaml").read_text())
     base = yaml.safe_load((probe / "angaben.yaml").read_text())
+    module = Module(module_path)
+    if module.errors:
+        print(f"Fehler im Modul {module_path}: {module.errors[0]}")
+        return 1
     try:
-        res = compare(alt, base)
+        res = compare(alt, base, module)
     except InputError as exc:
         print(f"Fehler: {exc}")
         return 1
@@ -856,6 +911,7 @@ def cmd_compare(probe: Path, view_path: Path | None) -> int:
             m: {"vermutung": c, "eingaben": res["input_mismatch"].get(m, [])}
             for m, c in sorted(causes.items())
         },
+        "luecken": gap_months(res["gaps"]),
         "aus_ergebnis": base.get("aus_ergebnis") or {},
         "geklaert": {},
         "rueckfluss_zugestimmt": False,
@@ -877,10 +933,11 @@ def cmd_compare(probe: Path, view_path: Path | None) -> int:
         "ergebnis": {
             "gleich": len(months_checked) - len(causes),
             "abweichung_erklaert": 0,
-            "offen": len(causes),
-            "nicht_abgedeckt": 0,
+            "offen": sum(1 for c in causes.values() if c != "nicht_abgedeckt"),
+            "nicht_abgedeckt": sum(1 for c in causes.values() if c == "nicht_abgedeckt"),
         },
         "eingaben_aus_ergebnis": sorted((base.get("aus_ergebnis") or {}).keys()),
+        "luecken": sorted(gap_months(res["gaps"])),
     }
     (probe / "abdeckung-vorschlag.yaml").write_text(
         "# Vorschlag für module/<id>/abdeckung.md, ohne Beträge und ohne Personendaten.\n"
@@ -908,6 +965,11 @@ def cmd_compare(probe: Path, view_path: Path | None) -> int:
     for r in year_rows:
         if r.diff:
             print(f"  - Jahressumme {r.month}, {r.key}: weicht ab ({r.source})")
+    for gid, ms in gap_months(res["gaps"]).items():
+        print(
+            f"Lücke {gid} ({module.blocks['luecke'][gid]['art']}) betrifft "
+            f"{len(ms)} Monat(e) ab {ms[0]}: Übereinstimmung dort zählt nicht als Abdeckung."
+        )
     if base.get("aus_ergebnis"):
         print(
             f"Hinweis: aus dem alten Ergebnis abgeleitet, also nicht unabhängig geprüft: "
@@ -924,7 +986,7 @@ def cmd_compare(probe: Path, view_path: Path | None) -> int:
 def main(argv: list[str]) -> int:
     args = list(argv)
     opt = {}
-    for flag in ("--vorlage", "--ansicht"):
+    for flag in ("--vorlage", "--ansicht", "--modul"):
         if flag in args:
             i = args.index(flag)
             opt[flag] = args[i + 1]
@@ -940,7 +1002,11 @@ def main(argv: list[str]) -> int:
             return cmd_read(Path(args[1]), Path(args[2]), template)
         if len(args) == 2 and args[0] == "vergleichen":
             v = opt.get("--ansicht")
-            return cmd_compare(Path(args[1]), Path(v) if v else None)
+            return cmd_compare(
+                Path(args[1]),
+                Path(v) if v else None,
+                Path(opt.get("--modul", DEFAULT_MODULE)),
+            )
     except LeseFehler as exc:
         print(f"Fehler beim Lesen: {exc}")
         return 1

@@ -39,4 +39,4 @@ uv run werkzeuge/vorjahresprobe.py vergleichen <akte>/vorjahresprobe/JJJJ
 
 ## Grenzen
 
-Halte dich an `grenzen` in `modul.yaml`. Bei Sonderbestandteilen, weiteren Beschäftigten oder Zweifeln am Status verweist du an ein Steuerbüro. Echte Gehaltsdaten gehören weder ins Repository noch an die Testschnittstelle des BMF (`--bmf`).
+Halte dich an `grenzen` in `modul.yaml`. Die bekannten und vermuteten Lücken stehen einzeln in [luecken.md](luecken.md), jede mit einer Bedingung `wann` über die Angaben aus `fragen.md`. Trifft eine zu, sag das der Person mit `was` und `folge`, auch wenn der Rechner ein Ergebnis liefert, und kennzeichne bei `art: vermutet` das Ergebnis als ungeprüft. Lücken mit `wann: immer` nennst du, sobald du den betroffenen Teil benutzt. Bei Sonderbestandteilen, weiteren Beschäftigten oder Zweifeln am Status verweist du an ein Steuerbüro. Echte Gehaltsdaten gehören weder ins Repository noch an die Testschnittstelle des BMF (`--bmf`).

@@ -151,3 +151,33 @@ def test_waiver_counts_only_with_clean_plausibility():
     assert vp.confirmation(ok) == "verzichtet"
     assert vp.confirmation(bad) == "nein"
     assert vp.confirmation({"gelesen": {"bestaetigt": True}}) == "ja"
+
+
+def test_month_under_known_gap_is_not_covered(tmp_path, capsys):
+    folder = probe(tmp_path, pkv_basisbeitrag_monat=400, sonderverguetungen="ja")
+    assert vp.cmd_compare(folder, None) == 1
+    out = capsys.readouterr().out
+    assert "Lücke sonderverguetungen (bekannt)" in out
+    ergebnis = yaml.safe_load((folder / "ergebnis.yaml").read_text())
+    assert ergebnis["abweichungen"]["2026-03"]["vermutung"] == "nicht_abgedeckt"
+    assert ergebnis["luecken"] == {"sonderverguetungen": MONTHS}
+    proposal = yaml.safe_load((folder / "abdeckung-vorschlag.yaml").read_text())
+    assert proposal["ergebnis"]["offen"] == 0
+    assert proposal["ergebnis"]["nicht_abgedeckt"] == 1
+    assert proposal["luecken"] == ["sonderverguetungen"]
+
+
+def test_gap_is_named_even_when_amounts_match(tmp_path, capsys):
+    folder = probe(tmp_path, sonderverguetungen="ja")
+    assert vp.cmd_compare(folder, None) == 0
+    assert "zählt nicht als Abdeckung" in capsys.readouterr().out
+    view = tmp_path / "akte" / "ansichten" / "vorjahresprobe-2026.html"
+    assert "sonderverguetungen" in view.read_text()
+
+
+def test_gap_from_a_change_applies_from_its_month():
+    module = vp.Module(vp.DEFAULT_MODULE)
+    base = {**ANGABEN, "aenderungen": {"2026-10": {"weitere_beschaeftigte": "ja"}}}
+    gaps = vp.gaps_by_month(module, base, MONTHS)
+    assert sorted(gaps) == ["2026-10", "2026-11", "2026-12"]
+    assert gaps["2026-10"] == ["weitere-beschaeftigte"]

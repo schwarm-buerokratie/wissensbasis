@@ -20,3 +20,4 @@ erwartet:
   elstam_anmelden: nein
   zuschuss_steuerpflichtig: nein
   pkv_aus_elstam: nein
+luecken: [freiwillig-gesetzlich-versichert]
