@@ -1,16 +1,34 @@
 # Vorlage für einen Abrechnungsmonat. Werte ersetzen, Datei als JJJJ-MM.yaml speichern.
+# Ohne Zahltag oder ohne Pflichtangaben im Block arbeitnehmer schreibt lohnbelege.py nur Entwürfe.
 monat: 2027-01
 zahltag: 2027-01-28
+anmeldezeitraum: monat         # monat, quartal oder jahr, laut Finanzamt
+elstam_abruf: 2027-01-07       # Datum des letzten ELStAM-Abrufs
 arbeitgeber:
   name: Beispiel UG (haftungsbeschränkt)
-  anschrift: Musterstraße 1, 01067 Dresden
+  strasse: Musterstraße 1
+  plz: "01067"
+  ort: Dresden
   steuernummer: 201/000/00000
+  finanzamt: Dresden-Süd
+  bufa_nr: "0000"              # Bundesfinanzamtsnummer, optional
 arbeitnehmer:
-  name: Alex Muster
-  anschrift: Musterstraße 1, 01067 Dresden
+  personalnummer: "1"
+  vorname: Alex
+  nachname: Muster
+  geburtsdatum: 1988-01-01
+  strasse: Musterstraße 1
+  plz: "01067"
+  ort: Dresden
   steuer_id: "00000000000"
+  eintritt: 2020-01-01
+  berufsbezeichnung: Geschäftsführer
 bruttolohn_monat: 5000.00
 steuerfreier_sachbezug_monat: 50.00
+sachbezug:                     # § 4 Abs. 2 Nr. 3 LStDV: einzeln bezeichnen
+  bezeichnung: Gutscheinkarte für den Einzelhandel
+  abgabeort: Dresden
+  entgelt: 0
 steuerklasse: 1
 kinderfreibetraege: 0
 kirchensteuer: ev
