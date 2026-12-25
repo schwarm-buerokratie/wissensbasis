@@ -9,6 +9,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 ### Hinzugefügt
 
 - Module nach Rechtsgebiet, Zuständigkeit nach Rechtsgrundlage, Bereichspatenschaft und Übergabe einer Patenschaft (Entscheidung 0004, MODULWEG.md).
+- Konzept „Welche Daten sieht der Agent?“: Schutzstufen zur Wahl, Pseudonymisierung mit ihren Grenzen, Prüfung am Lohnmodul. Grundsatz: sensibilisieren, nicht erzwingen.
 - Lohnkonto als Journal, das nur angehängt wird, mit Prüfsummenkette, Stammdaten mit Änderungszähler und Korrekturen als Differenz (`werkzeuge/lohnbelege.py`, `werkzeuge/lohnkonto.py`).
 - Export im Format der Digitalen LohnSchnittstelle 2027.1 (`werkzeuge/lohn_dls.py`), dazu Vorlage für die Verfahrensdokumentation.
 - Aufbewahrungspflichten, Pflichtinhalte des Lohnkontos, DLS und GoBD im Modul `lohnsteuer-anmeldung`.
