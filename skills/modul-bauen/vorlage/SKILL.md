@@ -16,7 +16,7 @@ Du hilfst einer Person, <Vorgang> selbst zu machen. Du reichst nichts ein und lo
 
 ## Vorjahresprobe
 
-Hat die Person den Vorgang bisher von einem Büro, einem Programm oder selbst erledigt, schlage vor dem ersten echten Lauf vor, das Vorjahr nachzurechnen und mit den alten Ergebnissen zu vergleichen. Alte Ergebnisse kommen nach `vorjahresprobe/JJJJ/` in der Akte. Weicht etwas ab, klärst du die Ursache mit der Person und meldest Unerklärtes als offen (Konzept „Validierung mit Altfällen“).
+Hat die Person den Vorgang bisher von einem Büro, einem Programm oder selbst erledigt, schlage vor dem ersten echten Lauf vor, das Vorjahr nachzurechnen und mit den alten Ergebnissen zu vergleichen. Alte Ergebnisse kommen nach `vorjahresprobe/JJJJ/` in der Akte. Weicht etwas ab, klärst du die Ursache mit der Person und meldest Unerklärtes als offen (Konzept „Validierung mit Altfällen“). Ob das Ergebnis ohne Beträge als Abdeckung ins Modul zurückfließt, entscheidet die Person. Nenne ihr vorher, dass sie beim Einreichen mit ihrem Namen sichtbar wird und die Patin stattdessen einreichen kann ([Entscheidung 0007](../../entscheidungen/0007-abdeckung-aus-echten-faellen.md)).
 
 ## Grenzen
 

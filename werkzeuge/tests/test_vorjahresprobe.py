@@ -181,3 +181,41 @@ def test_gap_from_a_change_applies_from_its_month():
     gaps = vp.gaps_by_month(module, base, MONTHS)
     assert sorted(gaps) == ["2026-10", "2026-11", "2026-12"]
     assert gaps["2026-10"] == ["weitere-beschaeftigte"]
+
+
+def module_with_coverage(tmp_path: Path, block: dict) -> list[str]:
+    import shutil
+
+    import pruefen
+
+    target = tmp_path / "modul"
+    shutil.copytree(vp.DEFAULT_MODULE, target)
+    with (target / "abdeckung.md").open("a") as f:
+        f.write("\n```yaml schwarm:abdeckung\n" + yaml.safe_dump(block, allow_unicode=True) + "```\n")
+    module = pruefen.Module(target)
+    module.check_references()
+    return module.errors
+
+
+def test_proposal_needs_consent_before_it_passes_the_check(tmp_path):
+    folder = probe(tmp_path)
+    assert vp.cmd_compare(folder, None) == 0
+    proposal = yaml.safe_load((folder / "abdeckung-vorschlag.yaml").read_text())
+    assert proposal["zugestimmt"] is False
+    proposal["id"] = "probe-2026-99"
+    errors = module_with_coverage(tmp_path / "a", proposal)
+    assert any("ohne Zustimmung" in e for e in errors)
+    proposal["zugestimmt"] = True
+    assert module_with_coverage(tmp_path / "b", proposal) == []
+
+
+def test_coverage_rejects_features_the_module_does_not_allow(tmp_path):
+    folder = probe(tmp_path)
+    vp.cmd_compare(folder, None)
+    proposal = yaml.safe_load((folder / "abdeckung-vorschlag.yaml").read_text())
+    proposal.update(id="probe-2026-98", zugestimmt=True)
+    proposal["merkmale"]["bundesland"] = "sachsen"
+    proposal["merkmale"]["kirchensteuer"] = "ev"
+    errors = module_with_coverage(tmp_path / "c", proposal)
+    assert any("'bundesland' nicht in abdeckung_merkmale" in e for e in errors)
+    assert any("Wert 'ev'" in e for e in errors)

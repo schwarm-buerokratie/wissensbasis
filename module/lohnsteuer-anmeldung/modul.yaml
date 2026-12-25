@@ -22,6 +22,18 @@ grenzen:               # einzeln mit Bedingung als schwarm:luecke in luecken.md
   - Ob das Gehalt angemessen ist (verdeckte Gewinnausschüttung), ist eine Frage der Körperschaftsteuer und nicht Teil dieses Moduls.
   - Der Export im Format der Digitalen LohnSchnittstelle (werkzeuge/lohn_dls.py) folgt der Datensatzbeschreibung 2027.1, ist aber noch von keiner Prüferin und keinem Prüfer eingelesen worden; die Finanzverwaltung bietet keinen Test an. Die Prüfsummen im Lohnjournal machen Änderungen sichtbar, ersetzen aber keine Sicherung an einem zweiten Ort.
   - Der Agent reicht nichts ein. Die Person überträgt die Werte selbst in Mein ELSTER.
+abdeckung_merkmale:     # erlaubte Merkmale in abdeckung.md, ohne Beträge (Entscheidung 0007)
+  steuerklasse: [1, 2, 3, 4, 5, 6]
+  krankenversicherung: [privat, gesetzlich]
+  steuerfreier_kv_zuschuss: [ja, nein]
+  kirchensteuer: [ja, nein]
+  kinderfreibetraege: [ja, nein]
+  rentenversicherungspflichtig: [ja, nein]
+  steuerfreier_sachbezug: [ja, nein]
+  aenderungen_im_jahr: [ja, nein]
+  anmeldezeitraum: [monatlich, vierteljaehrlich, jaehrlich]
+  zeitraeume_einzeln: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  jahressumme: [gleich, abweichend, nicht_geprueft]
 beobachten:
   - url: https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/programmablaufplan.html
     warum: PAP 2027 steht aus; danach Januar 2027 und folgende Monate neu rechnen und korrigieren
