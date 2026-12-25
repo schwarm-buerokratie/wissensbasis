@@ -3,7 +3,7 @@
 - **Stand:** 25.12.2026
 - **Anlass:** Viele Vorgänge, für die ein Modul entsteht, hat bisher ein Steuerbüro oder ein Programm erledigt. Deren Ergebnisse liegen bei den Leuten vor: Verdienstabrechnungen, Anmeldungen, Bescheide. Sie sind eine Prüfquelle, die weder ausgedachte Testfälle noch amtliche Testschnittstellen ersetzen können. Dazu kam die Frage, was bei so einer Prüfung Eingabe und Ausgabe ist, und dass auch Nutzende eines neuen Moduls vor dem ersten echten Lauf ihr Vorjahr nachrechnen wollen.
 - **Bezug:** [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte und Modul), [Entscheidung 0005](../entscheidungen/0005-akte-sichern.md) (Anlauftest), [Entscheidung 0006](../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md) (Herkunft und Nachprüfbarkeit, Blöcke `schwarm:luecke`), [Werkzeuge und Ansichten](werkzeuge-und-ansichten.md), Skill [`modul-bauen`](../skills/modul-bauen/SKILL.md) Schritt 5.4 „Praxisabgleich“.
-- **Status der Inhalte:** Entwurf zur Besprechung, nicht umgesetzt. Das Lohnmodul ist schon an einem Jahresverlauf 2026 nachgerechnet; dieses Konzept macht daraus ein festes Verfahren.
+- **Status der Inhalte:** Entwurf. Für das Lohnmodul umgesetzt als `werkzeuge/vorjahresprobe.py` (Vorlage für ADDISON Lohn), am 25.12.2026 an einem echten Jahr 2026 erprobt. Abdeckung im Modul und Lücken-Blöcke stehen noch aus.
 
 ## Kurz gesagt
 
@@ -17,7 +17,7 @@ Ein Modul wird aus drei Richtungen geprüft: fachlich gegen Gesetz und Regeln, a
 | **Amtlich:** Testschnittstelle der Behörde, etwa der BMF-Steuerrechner | `rechenfaelle/`, alle `ausgedacht: true` | ob der Rechner die amtliche Vorschrift richtig umsetzt | nur Fälle, an die beim Ausdenken jemand gedacht hat |
 | **Historisch:** Ergebnisse von Steuerbüro, Lohnprogramm oder Bescheid | Abdeckung und Lücken, Ergebnis ohne Zahlen | ob das Modul in echten Fällen zum selben Ergebnis kommt | ob das frühere Ergebnis richtig war |
 
-Die historische Quelle bringt echte Kombinationen von Merkmalen und ein Ergebnis, das ein Dritter unabhängig erzeugt hat. Dafür kann sie selbst falsch sein. Eine Abweichung heißt deshalb zuerst „klären“, nicht „Modul falsch“. Wo es eine amtliche Schnittstelle gibt, entscheidet sie.
+Die historische Quelle bringt echte Kombinationen von Merkmalen und ein Ergebnis, das ein Dritter unabhängig erzeugt hat. Dafür kann sie selbst falsch sein. Eine Abweichung heißt deshalb zuerst „klären“, nicht „Modul falsch“. Entscheiden kann ein Rechner, der die amtliche Vorschrift umsetzt und an ausgedachten Fällen gegen die amtliche Schnittstelle geprüft ist. Echte Daten gehen nicht an Testschnittstellen der Behörde (beim BMF-Steuerrechner ausdrücklich nur für Testfälle erlaubt). Bleibt ein Zweifel am Rechner, wird eine Abwandlung mit erfundenen Werten in der Nähe des echten Falls an die Schnittstelle geschickt.
 
 ## Zwei Arten zu prüfen
 
@@ -57,18 +57,40 @@ Die Vorjahresprobe ist der feste Einstieg in ein Modul für alle, die den Vorgan
 
 | Ursache | Erkennbar an | Was folgt |
 |---|---|---|
-| Fehler im Modul | Die amtliche Schnittstelle rechnet wie das alte Ergebnis | Issue, Abwandlung als neuer Rechenfall, Fehler beheben |
+| Fehler im Modul | Eine Abwandlung mit erfundenen Werten rechnet an der amtlichen Schnittstelle wie das alte Ergebnis, der Rechner nicht | Issue, Abwandlung als neuer Rechenfall, Fehler beheben |
 | Lücke: Fall, den das Modul nicht kennt | Merkmal, das in keiner Regel und keinem Rechenfall vorkommt | Block `schwarm:luecke` (Entscheidung 0006), Stolperstein; das Modul meldet den Fall künftig selbst |
 | Erfassungsfehler oder fehlende Frage | Eingabe aus dem Durchspielen weicht von der Eingabe hinter dem alten Ergebnis ab | Frage oder `erklaerung` in `fragen.md` verbessern |
 | Änderung im Jahr nicht erfasst | Abweichung beginnt mitten im Jahr und bleibt dann gleich | Schritt 2 nachholen; kann das Modul es nicht abbilden, ist es eine Lücke |
-| Fehler im alten Ergebnis | Modul und amtliche Schnittstelle stimmen überein, das alte Ergebnis nicht | Hinweis an die Person, Klärung mit dem Steuerbüro. Das Modul berichtigt keine alten Anmeldungen. |
+| Fehler im alten Ergebnis | Rechner und Abwandlung an der amtlichen Schnittstelle stimmen überein, das alte Ergebnis nicht | Hinweis an die Person, Klärung mit dem Steuerbüro. Das Modul berichtigt keine alten Anmeldungen. |
 | Rundung, Darstellung | Differenz im Centbereich, gleiche Summe im Jahr | dokumentieren, wenn es die Regel des Moduls betrifft |
 
 Damit eine Lücke auffällt, statt still falsch gerechnet zu werden, braucht jedes Modul seine bekannten Lücken als `schwarm:luecke` mit Bedingung `wann`. Die Probe prüft zuerst, ob ein Zeitraum unter eine bekannte Lücke fällt, und meldet ihn dann als „nicht abgedeckt“ statt als Abweichung.
 
+### Wer was macht
+
+| Schritt | Regelbasiert (Werkzeug) | Sprachmodell | Person |
+|---|---|---|---|
+| Unterlagen einsammeln | Dateien ablegen, Textschicht erkennen | | lädt hoch oder nennt den Ort |
+| Alte Werte lesen | strukturierte Quelle, sonst Layout-Vorlage | nur für Dokumente ohne Vorlage: Felder ins feste Schema übertragen, mit Seitenangabe | |
+| Plausibilität | Rechenproben zwischen den Dokumenten (Abzüge, Netto, Anmeldung gegen Abrechnung, Monate gegen Jahressumme) | | |
+| Bestätigen | Ansicht mit gelesenen Werten | | prüft gegen die Originale, setzt `bestaetigt` |
+| Einrichten (Durchspielen) | Regeln auswerten, Angaben gegen `fragen.md` prüfen | Unterlagen lesen, Fragen stellen, Angaben schreiben | beantwortet Fragen, nennt Änderungen im Jahr |
+| Nachrechnen, Vergleichen | Rechner, Differenzen, `ergebnis.yaml`, Ansicht | | |
+| Vorsortieren | Erfassung (Merkmale weichen ab), Rundung (Centbereich), Änderung im Jahr (gleichbleibender Sprung), sonst offen | | |
+| Klären | | Hypothesen, Rückfragen, Erklärung | entscheidet die Ursache |
+| Rückfluss | Abdeckungsvorschlag ohne Beträge | Stolperstein oder Lücke verallgemeinert formulieren | stimmt zu, reicht selbst ein |
+
+**Lesen in dieser Reihenfolge:**
+
+1. **Strukturierte Quelle.** Export im Format der Digitalen LohnSchnittstelle oder CSV vom Steuerbüro, Übertragungsprotokolle und Belegabruf in Mein ELSTER. Liest Code, ganz ohne Sprachmodell.
+2. **Layout-Vorlage.** Abrechnungen eines Lohnprogramms sehen jeden Monat gleich aus. Bei PDFs mit Textschicht zieht `pdftotext` den Text, die Vorlage findet die Felder über Beschriftung und Spalte. Eine Vorlage enthält nur Beschriftungen, keine Werte, und darf deshalb ins Repository. Das Sprachmodell darf beim Schreiben einer neuen Vorlage helfen, danach läuft sie ohne Modell.
+3. **Sprachmodell.** Für Scans, Fotos und unbekannte Layouts. Dann gehen Gehaltsdaten an das Modell; das ist auf der Ebene Erfassen erlaubt, die Person entscheidet. Ausweg: lokales Modell oder die Werte selbst ins Formular tippen.
+
+Ein Lesefehler fällt beim Nachrechnen in der Regel auf: Ist das Brutto falsch gelesen, rechnet der Rechner eine andere Steuer, und das zeigt sich als Abweichung. Unbemerkt bliebe er nur, wenn Eingabe und Ergebnis passend falsch gelesen würden. Die Rechenproben fangen auch das weitgehend ab. Die Bestätigung bleibt trotzdem, damit die Person nicht Lesefehler als Abweichungen klären muss.
+
 ### Grenzen der Vorjahresprobe
 
-- Sie bestätigt das Modul für die Regeln des Vorjahres. Was sich zum neuen Jahr ändert (neuer Programmablaufplan, neue Grenzwerte), prüft sie nicht. Dafür bleiben die amtliche Schnittstelle und die fachliche Prüfung zuständig.
+- Sie bestätigt das Modul für die Regeln des Vorjahres. Was sich zum neuen Jahr ändert (neuer Programmablaufplan, neue Grenzwerte), prüft sie nicht. Dafür bleiben die Rechenfälle gegen die amtliche Schnittstelle und die fachliche Prüfung zuständig.
 - Jedes Jahr braucht seine eigene Rechenvorschrift. Beim Lohn heißt das: Eine Probe für 2026 braucht den Programmablaufplan 2026. Liegt die Fassung für das Vorjahr im Modul nicht vor, kann nur durchgespielt, nicht nachgerechnet werden.
 - Wer bisher keinen Dienstleister hatte und nichts eingereicht hat, hat keine Altfälle. Dann bleibt es bei Testfällen und Schnittstelle.
 
@@ -107,7 +129,7 @@ Wer Beträge trotzdem teilen will, etwa als vollständigen Rechenfall, darf es m
 
 ## Umsetzungsvorschlag
 
-1. **Lohnmodul als Vorbild.** Werkzeug `vorjahresprobe.py` (oder Unterbefehl von `lohnsteuer.py`): liest `vorjahresprobe/JJJJ/` mit den ausgelesenen alten Werten, rechnet mit dem Programmablaufplan des Jahres, schreibt `ergebnis.yaml` und die Ansicht. Erste Anwendung: das schon von Hand nachgerechnete Jahr 2026 des Modulpaten noch einmal mit dem Werkzeug, vor der ersten eigenen Anmeldung im Februar 2027. Stimmt das Werkzeug mit dem Handabgleich überein, ist es selbst geprüft.
+1. **Lohnmodul als Vorbild, erledigt.** `werkzeuge/vorjahresprobe.py lesen` liest PDFs mit der Vorlage `addison-lohn` (Verdienstabrechnung mit Jahreswerten, Lohnsteuer-Anmeldung, kumuliertes Lohnjournal) und schreibt `alt.yaml` mit Plausibilitätsprüfungen. `vergleichen` rechnet mit `angaben.yaml` nach, schreibt `ergebnis.yaml`, einen Abdeckungsvorschlag und die Ansicht. Beide geben dem Agenten nur einen Status ohne Beträge. Erste Anwendung am 25.12.2026: das Jahr 2026 des Modulpaten mit drei einzelnen Monaten und vier Jahressummen, alle Werte gleich. Ein Eingabewert (PKV-Basisbeitrag) war nur aus dem alten Ergebnis zurückgerechnet und ist als solcher gekennzeichnet. Bei der Erprobung fiel auf, dass die Summenzeile im Lohnjournal gegenüber den Spalten verschoben ist; die Vorlage summiert deshalb die Zeilen je Person und prüft gegen die Summenzeile.
 2. **Lücken im Lohnmodul** als `schwarm:luecke` anlegen, nach Entscheidung 0006. Die `grenzen` aus `modul.yaml` sind der Ausgangspunkt.
 3. **Vorlage und Skill:** Abschnitt „Vorjahresprobe“ in der Modul-`SKILL.md`-Vorlage, `abdeckung.md` in die Modulvorlage, sobald das Format feststeht.
 4. **Format festschreiben** als Entscheidung, nach der ersten echten Probe.
