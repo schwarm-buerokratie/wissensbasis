@@ -142,7 +142,7 @@ url: https://www.elster.de/elsterweb/attachments/elstam_(arbeitgeber)/2025-06-03
 fassung: Rn. 34 (Aufrundung), Rn. 56 bis 60 (Widerspruch), Rn. 107 und 108 (Ersatzbescheinigung 2026 und 2027)
 art: verwaltungsanweisung
 abgerufen: '2026-12-26'
-schnappschuss: {pfad: quellen/bmf-pkv-datenaustausch.txt, sha256: 4557ba1dcb97e9f23595f8c4a93ec14d81aea0d51184363b2d15131367b6472e}
+schnappschuss: {pfad: quellen/bmf-pkv-datenaustausch.txt, sha256: 2d26f7876691a8bdf8bc1385d87ad41311943dc64bfb4461b3c280212dc8db7d}
 ```
 
 ```yaml schwarm:quelle
@@ -183,7 +183,7 @@ url: https://www.bsg.bund.de/SharedDocs/Pressemitteilungen/DE/2018/2018_14.html
 fassung: Pressemitteilung
 art: rechtsprechung
 abgerufen: '2026-12-26'
-schnappschuss: {pfad: quellen/bsg-2018-ggf.txt, sha256: ff57dbaafa484bec9167d2c89783ba76a03713a42d4fd979b7a0b647242e2e47}
+schnappschuss: {pfad: quellen/bsg-2018-ggf.txt, sha256: 5f984e17faf94d3eec5bdda6d5d70da73c9879b70c2621f4a67ab2de71744b83}
 ```
 
 ## Zweitquellen
@@ -260,7 +260,7 @@ url: https://www.bzst.de/SharedDocs/BMF/DE/Downloads/bmf_Schreiben_20170529_DLS.
 fassung: IV C 5 - S 2386/07/0005:001
 art: verwaltungsanweisung
 abgerufen: '2026-12-26'
-schnappschuss: {pfad: quellen/bmf-dls-2017.txt, sha256: 00352eddb11d1f368aa6aee7d01733cc9b44a08cb72a55886ec05e20f61b95ae}
+schnappschuss: {pfad: quellen/bmf-dls-2017.txt, sha256: c4b86dbf970228604ddd640cc65a6f609039aa77988b7022b8d7cf5b4e432a8c}
 ```
 
 ```yaml schwarm:quelle
