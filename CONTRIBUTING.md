@@ -66,6 +66,8 @@ Für Coding Agents gibt es eine eigene Anleitung, [`AGENTS.md`](AGENTS.md). Wie 
 
 Inhalte stehen unter CC BY 4.0, Code unter AGPL-3.0. Mit einem Beitrag stimmst du zu, dass er unter diesen Lizenzen veröffentlicht wird.
 
+Für deinen Beitrag gilt außerdem die Regelung zu Gewährleistung und Haftung im [README](README.md#was-wir-zusagen-und-was-nicht). Mit dem Beitrag erklärst du sie als zusätzliche Bedingung nach Ziffer 7 a der AGPL-3.0, damit sie für alle Teile des Projekts gleich gilt.
+
 ## Fragen?
 
 Stell sie einfach in einem Issue. Es gibt keine dummen Fragen, schon gar nicht bei Bürokratie.

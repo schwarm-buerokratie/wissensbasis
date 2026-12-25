@@ -41,7 +41,11 @@ Wissen über Vorgänge veraltet, sobald niemand es pflegt. Deshalb sind diese We
 
 Die Schwarm-Bürokratie stellt allgemeine Informationen, Quellen und Rechner bereit. Sie ist weder Rechts- noch Steuerberatung und prüft keinen Einzelfall. Du nutzt sie für deine eigenen Angelegenheiten, prüfst die Ergebnisse selbst und reichst selbst ein. Verantwortlich für eine Einreichung bist du. Bitte beschreib in Issues und Discussions keine persönlichen Fälle, wir beantworten sie nicht.
 
-Wir sagen nicht zu, dass jede Regel richtig und aktuell ist. Die Bereitstellung ist unentgeltlich und ohne Gewährleistung nach Maßgabe der Lizenzen. Gesetzlich zwingende Haftung bleibt unberührt.
+Wir sagen nicht zu, dass jede Regel richtig und aktuell ist. Welche Fälle ein Rechner nicht richtig verarbeitet, steht in seiner Beschreibung unter „Programmumfang und Grenzen“.
+
+**Gewährleistung und Haftung.** Wir stellen Software und Inhalte unentgeltlich bereit. Für Fehler haften wir nur, wenn wir sie vorsätzlich oder grob fahrlässig verursacht haben. Wegen Sach- und Rechtsmängeln haften wir nur, wenn wir sie arglistig verschwiegen haben. Unberührt bleibt die Haftung für Schäden an Leben, Körper und Gesundheit, nach dem Produkthaftungsgesetz und aus übernommenen Garantien. Diese Regelung geht für Nutzer, für die deutsches Recht gilt, den Ziffern 15 und 16 der AGPL-3.0 und Abschnitt 5 der CC BY 4.0 vor. Sie ist eine zusätzliche Bedingung nach Ziffer 7 a der AGPL-3.0.
+
+<sub>Entwurf vom 25.12.2026, noch nicht anwaltlich geprüft. Hintergrund im [Konzept zu Open-Source-Werkzeugen und Haftung](konzepte/open-source-werkzeuge-und-haftung.md).</sub>
 
 Wir sagen zu, dass jede Regel ihre Quelle in einer bestimmten Fassung nennt, dass Auslegungen und Vermutungen als solche gekennzeichnet sind, dass bekannte Lücken benannt werden und dass sich jede erzeugte Zahl bis zur Quelle zurückverfolgen lässt. Der Reifegrad zeigt, wie erprobt ein Modul ist. Wie das umgesetzt ist, steht in [Entscheidung 0006](entscheidungen/0006-herkunft-und-nachpruefbarkeit.md).
 

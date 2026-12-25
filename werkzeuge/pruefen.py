@@ -4,7 +4,11 @@
 # ///
 """Validate a module and run its test cases.
 
-Usage: uv run werkzeuge/pruefen.py module/<id> [module/<id> ...]
+Usage: uv run werkzeuge/pruefen.py [--protokoll [--anlass TEXT]] module/<id> [...]
+
+With --protokoll a test record is written to module/<id>/pruefprotokolle/
+(section 87c para. 3 AO, see konzepte/open-source-werkzeuge-und-haftung.md).
+Run it for every release of a module and commit the file.
 
 Reads all ```yaml schwarm:<type>``` blocks from the module's Markdown files,
 checks references (fields, rules, sources) and evaluates every rule against
@@ -14,8 +18,12 @@ Format: entscheidungen/0001-modulformat-erster-entwurf.md
 
 from __future__ import annotations
 
+import datetime as dt
+import hashlib
 import importlib.util
+import platform
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -191,6 +199,8 @@ def check_privacy(module: Module) -> None:
     for path in sorted(module.path.rglob("*")):
         if not path.is_file() or path.suffix not in {".md", ".yaml", ".yml", ".csv"}:
             continue
+        if "pruefprotokolle" in path.parts:
+            continue  # generated, hashes would trigger false alarms
         rel = path.relative_to(module.path)
         for lineno, line in enumerate(path.read_text().splitlines(), 1):
             for label, pattern in PERSONAL_PATTERNS.items():
@@ -250,7 +260,101 @@ def eval_node(node, lookup) -> bool:
         return False
 
 
-def main(paths: list[str]) -> int:
+def git(*args: str) -> str:
+    try:
+        return subprocess.run(
+            ["git", "-C", str(REPO_ROOT), *args],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def program_files(module: Module) -> list[Path]:
+    """Files that make up the program: calculator, its generated PAP code, the module files."""
+    files: list[Path] = []
+    script = module.meta.get("rechner")
+    if script and (REPO_ROOT / script).exists():
+        calc = REPO_ROOT / script
+        files.append(calc)
+        files += sorted((calc.parent / "pap").glob("*.py"))
+        files += sorted((calc.parent / "pap").glob("*.xml"))
+    files.append(Path(__file__).resolve())
+    files += sorted(
+        f for f in module.path.rglob("*")
+        if f.is_file() and "pruefprotokolle" not in f.parts and "__pycache__" not in f.parts
+    )
+    return files
+
+
+def write_record(module: Module, results: dict, reason: str) -> Path:
+    """Write the test record for a release as Markdown (section 87c para. 3 AO)."""
+    now = dt.datetime.now().astimezone()
+    commit = git("rev-parse", "HEAD") or "unbekannt"
+    dirty = bool(git("status", "--porcelain", "--", str(module.path.resolve().relative_to(REPO_ROOT)), "werkzeuge"))
+    rel = lambda f: f.resolve().relative_to(REPO_ROOT)  # noqa: E731
+    lines = [
+        f"# Prüfprotokoll {module.meta.get('id', module.path.name)}",
+        "",
+        "| | |",
+        "|---|---|",
+        f"| Zeitpunkt | {now.isoformat(timespec='seconds')} |",
+        f"| Anlass | {reason or 'Freigabe'} |",
+        f"| Modulstand | {module.meta.get('stand', '?')}, Reifegrad {module.meta.get('reifegrad', '?')} |",
+        f"| Commit | `{commit}`{' mit nicht committeten Änderungen' if dirty else ''} |",
+        f"| Umgebung | Python {platform.python_version()}, {platform.system()} {platform.machine()} |",
+        f"| Ergebnis | {'bestanden' if not module.errors else 'NICHT bestanden'} |",
+        "",
+        "## Ergebnisse",
+        "",
+        "| Prüfung | bestanden | fehlgeschlagen |",
+        "|---|---|---|",
+        f"| Regeln gegen Testfälle (`testfaelle/`) | {results['passed']} | {results['failed']} |",
+    ]
+    if module.meta.get("rechner"):
+        lines.append(
+            f"| Rechner gegen Rechenfälle (`rechenfaelle/`) | {results['calc_passed']} | {results['calc_failed']} |"
+        )
+    lines += ["", "Geprüfte Fälle:", ""]
+    for folder in ("testfaelle", "rechenfaelle"):
+        for case in sorted((module.path / folder).glob("*.yaml")):
+            lines.append(f"- `{folder}/{case.name}`")
+    lines += ["", "## Fehler", ""]
+    lines += [f"- {e}" for e in module.errors] or ["keine"]
+    lines += [
+        "",
+        "## Programmauflistung",
+        "",
+        "SHA-256 jeder Datei, die zum geprüften Stand gehört.",
+        "",
+        "| Datei | SHA-256 |",
+        "|---|---|",
+    ]
+    lines += [f"| `{rel(f)}` | `{sha256(f)}` |" for f in program_files(module)]
+    lines.append("")
+    folder = module.path.resolve() / "pruefprotokolle"
+    folder.mkdir(exist_ok=True)
+    target = folder / f"{now:%Y-%m-%d_%H%M%S}_{commit[:7]}.md"
+    target.write_text("\n".join(lines))
+    return target
+
+
+def main(argv: list[str]) -> int:
+    record = "--protokoll" in argv
+    reason = ""
+    paths: list[str] = []
+    args = iter(argv)
+    for arg in args:
+        if arg == "--protokoll":
+            continue
+        if arg == "--anlass":
+            reason = next(args, "")
+            continue
+        paths.append(arg)
     if not paths:
         print(__doc__)
         return 2
@@ -273,6 +377,14 @@ def main(paths: list[str]) -> int:
         )
         for err in module.errors:
             print(f"  - {err}")
+        if record:
+            target = write_record(
+                module,
+                {"passed": passed, "failed": failed,
+                 "calc_passed": calc_passed, "calc_failed": calc_failed},
+                reason,
+            )
+            print(f"  Protokoll: {target.relative_to(REPO_ROOT)}")
         ok &= not module.errors
     return 0 if ok else 1
 

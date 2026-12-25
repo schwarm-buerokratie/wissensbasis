@@ -45,11 +45,11 @@
 |---|---|---|
 | Lizenztext von LstGen beilegen | MIT verlangt ihn | erledigt |
 | PAP mit Quelle BMF und Lizenzangabe des Datenportals nennen | CC BY-ND, Vorsicht | erledigt in `werkzeuge/pap/README.md` |
-| Abschnitt „Programmumfang und Grenzen (§ 87c AO)“ je Rechner, hervorgehoben | § 87c Abs. 2, ob er für reine Rechner gilt, ist offen | offen, Basis ist der Block `grenzen:` in `modul.yaml` |
-| Testprotokoll je Freigabe als Datei, fünf Jahre | § 87c Abs. 3. Ein Git-Tag allein ist kein Protokoll | offen |
+| Abschnitt „Programmumfang und Grenzen (§ 87c AO)“ je Rechner, hervorgehoben | § 87c Abs. 2, ob er für reine Rechner gilt, ist offen | erledigt für den Lohnsteuer-Rechner (`module/lohnsteuer-anmeldung/rechner.md`) |
+| Testprotokoll je Freigabe als Datei, fünf Jahre | § 87c Abs. 3. Ein Git-Tag allein ist kein Protokoll | erledigt: `pruefen.py --protokoll` |
 | Vor ERiC: eigene Hersteller-ID, Lizenz annehmen, Datenschutzhinweise mit Bestätigung, Mindestversion, Supportweg | ERiC-Lizenz | erst bei Bedarf |
 
-**Deutsche Haftungsklausel**, als Entwurf zur anwaltlichen Prüfung. Die AGPL erlaubt in Ziffer 7 a ausdrücklich, Gewährleistung und Haftung abweichend von Ziffern 15 und 16 zu regeln. Die CC BY 4.0 lässt eine separate Erklärung zu.
+**Deutsche Haftungsklausel**, als Entwurf zur anwaltlichen Prüfung. Seit dem 25.12.2026 steht sie so im README und ist in `CONTRIBUTING.md` verankert. Die AGPL erlaubt in Ziffer 7 a ausdrücklich, Gewährleistung und Haftung abweichend von Ziffern 15 und 16 zu regeln. Die CC BY 4.0 lässt eine separate Erklärung zu.
 
 > **Gewährleistung und Haftung.** Wir stellen Software und Inhalte unentgeltlich bereit. Für Fehler haften wir nur, wenn wir sie vorsätzlich oder grob fahrlässig verursacht haben. Wegen Sach- und Rechtsmängeln haften wir nur, wenn wir sie arglistig verschwiegen haben. Unberührt bleibt die Haftung für Schäden an Leben, Körper und Gesundheit, nach dem Produkthaftungsgesetz und aus übernommenen Garantien. Diese Regelung geht für Nutzer, für die deutsches Recht gilt, den Ziffern 15 und 16 der AGPL-3.0 und Abschnitt 5 der CC BY 4.0 vor.
 
