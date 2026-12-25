@@ -70,6 +70,7 @@ Dann in allen Dateien `neues-modul` durch die id ersetzen und die Platzhalter f�
 | `fristen-nachweise.md` | Fristen mit Folge bei Versäumnis, Nachweise mit Aufbewahrungsfrist |
 | `quellen.md` | siehe Schritt 2 |
 | `stolpersteine.md` | siehe Schritt 7 |
+| `abdeckung.md` | anfangs leer bis auf die Einleitung. Dazu in `modul.yaml` die Liste `abdeckung_merkmale`: welche Merkmale eines echten Falls ohne Beträge zurückfließen dürfen und mit welchen groben Werten ([Entscheidung 0007](../../entscheidungen/0007-abdeckung-aus-echten-faellen.md)). Der eigene Praxisabgleich ist meist der erste Eintrag |
 | `luecken.md` | je Eintrag aus `grenzen` und je ungeprüftem Weg ein Block `schwarm:luecke` mit `art` (bekannt oder vermutet), `wann` als Bedingung über die Felder aus `fragen.md` (oder `immer`), `was` und `folge` ([Entscheidung 0006](../../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md)). Testfälle nennen unter `luecken`, welche zutreffen |
 | `SKILL.md` | Ablauf für den Agenten der Nutzenden, Schritt 0 ist immer die Fallakte. Wer den Vorgang bisher anders erledigt hat, bekommt vor dem ersten echten Lauf die Vorjahresprobe angeboten |
 | `testfaelle/` | siehe Schritt 6 |

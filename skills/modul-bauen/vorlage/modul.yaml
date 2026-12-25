@@ -16,6 +16,8 @@ werkzeuge: kostenlos    # sonst Begründung im Konzept und in grenzen
 grenzen:
   - <welche Fälle das Modul nicht abdeckt und wohin der Agent dann verweist>
   - Der Agent reicht nichts ein. Die Person entscheidet, unterschreibt und reicht selbst ein.
+abdeckung_merkmale:     # was aus echten Fällen ohne Beträge zurückfließen darf (Entscheidung 0007)
+  <merkmal>: [<wert>, <wert>]   # grob halten: ja/nein statt Zahl oder Konfession
 beobachten:
   - url: <Seite, deren Änderung das Modul betrifft>
     warum: <was sich dort ändern kann>

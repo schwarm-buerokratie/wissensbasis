@@ -922,13 +922,16 @@ def cmd_compare(probe: Path, view_path: Path | None, module_path: Path = DEFAULT
     )
     year_ok = all(r.diff == 0 for r in year_rows)
     proposal = {
+        "id": f"probe-{alt['jahr']}-NN",
         "jahr": alt["jahr"],
         "art": "vorjahresprobe",
         "quelle_ergebnis": "lohnprogramm",
         "merkmale": {
             **merkmale(base),
             "zeitraeume_einzeln": len(months_checked),
-            "jahressumme": "gleich" if year_ok else "abweichend",
+            "jahressumme": (
+                "nicht_geprueft" if not year_rows else "gleich" if year_ok else "abweichend"
+            ),
         },
         "ergebnis": {
             "gleich": len(months_checked) - len(causes),
@@ -938,10 +941,14 @@ def cmd_compare(probe: Path, view_path: Path | None, module_path: Path = DEFAULT
         },
         "eingaben_aus_ergebnis": sorted((base.get("aus_ergebnis") or {}).keys()),
         "luecken": sorted(gap_months(res["gaps"])),
+        "zugestimmt": False,
     }
     (probe / "abdeckung-vorschlag.yaml").write_text(
         "# Vorschlag für module/<id>/abdeckung.md, ohne Beträge und ohne Personendaten.\n"
-        "# Nur mit Zustimmung der Person einreichen (rueckfluss_zugestimmt in ergebnis.yaml).\n"
+        "# Format: entscheidungen/0007-abdeckung-aus-echten-faellen.md. NN durch die nächste freie Nummer ersetzen.\n"
+        "# Nur mit Zustimmung der Person einreichen: dann zugestimmt: true hier und\n"
+        "# rueckfluss_zugestimmt: true in ergebnis.yaml. Wer selbst einreicht, ist mit\n"
+        "# GitHub-Namen sichtbar; alternativ reicht die Patin den Vorschlag ein.\n"
         + yaml.safe_dump(proposal, allow_unicode=True, sort_keys=False)
     )
     view_path = (

@@ -51,11 +51,15 @@ REQUIRED_KEYS = {
     "quelle": ["id", "titel", "url", "fassung"],
     "variante": ["id", "status", "stand", "quellen"],
     # Result of a Vorjahresprobe without amounts (konzepte/validierung-mit-altfaellen.md)
-    "abdeckung": ["id", "jahr", "art", "merkmale", "ergebnis"],
+    "abdeckung": ["id", "jahr", "art", "quelle_ergebnis", "merkmale", "ergebnis", "zugestimmt"],
     # Known or suspected gap (entscheidungen/0006, section 4)
     "luecke": ["id", "art", "wann", "was", "folge"],
 }
 GAP_KINDS = {"bekannt", "vermutet"}
+# Coverage from real cases (entscheidungen/0007)
+COVERAGE_KINDS = {"vorjahresprobe", "praxisabgleich"}
+COVERAGE_SOURCES = {"steuerbuero", "lohnprogramm", "bescheid", "selbst"}
+COVERAGE_RESULT = {"gleich", "abweichung_erklaert", "offen", "nicht_abgedeckt"}
 
 
 class Module:
@@ -136,9 +140,46 @@ class Module:
             if gap["wann"] != "immer":
                 for cond in iter_conditions(gap["wann"]):
                     self._check_condition(f"luecke {gid}", cond)
+        self._check_coverage()
         for fid, field in self.fields.items():
             if field["typ"] == "auswahl" and not field.get("optionen"):
                 self.errors.append(f"frage {fid}: auswahl ohne optionen")
+
+    def _check_coverage(self) -> None:
+        """Coverage blocks carry no amounts, only features the module allows."""
+        blocks = self.blocks["abdeckung"]
+        allowed = self.meta.get("abdeckung_merkmale")
+        if blocks and not isinstance(allowed, dict):
+            self.errors.append("modul.yaml: 'abdeckung_merkmale' fehlt (Entscheidung 0007)")
+            allowed = {}
+        for cid, block in blocks.items():
+            where = f"abdeckung {cid}"
+            if block["art"] not in COVERAGE_KINDS:
+                self.errors.append(f"{where}: art '{block['art']}' nicht in {sorted(COVERAGE_KINDS)}")
+            if block["quelle_ergebnis"] not in COVERAGE_SOURCES:
+                self.errors.append(
+                    f"{where}: quelle_ergebnis '{block['quelle_ergebnis']}' nicht in {sorted(COVERAGE_SOURCES)}"
+                )
+            if block["zugestimmt"] is not True:
+                self.errors.append(f"{where}: ohne Zustimmung der Person (zugestimmt: true)")
+            for key, value in (block["merkmale"] or {}).items():
+                if key not in allowed:
+                    self.errors.append(f"{where}: Merkmal '{key}' nicht in abdeckung_merkmale")
+                elif value not in allowed[key]:
+                    self.errors.append(f"{where}: Wert '{value}' für '{key}' nicht erlaubt")
+            result = block["ergebnis"] or {}
+            if set(result) != COVERAGE_RESULT or not all(
+                isinstance(v, int) and v >= 0 for v in result.values()
+            ):
+                self.errors.append(
+                    f"{where}: ergebnis braucht genau {sorted(COVERAGE_RESULT)} als ganze Zahlen"
+                )
+            for name in block.get("eingaben_aus_ergebnis") or []:
+                if name not in self.fields:
+                    self.errors.append(f"{where}: eingaben_aus_ergebnis '{name}' ist keine Frage")
+            for gid in block.get("luecken") or []:
+                if gid not in self.blocks["luecke"]:
+                    self.errors.append(f"{where}: Lücke '{gid}' nicht in luecken.md")
 
     def _check_condition(self, where: str, cond: str) -> None:
         match = CONDITION.match(str(cond))

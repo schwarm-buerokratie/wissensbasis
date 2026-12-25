@@ -3,7 +3,7 @@
 - **Stand:** 25.12.2026
 - **Anlass:** Viele Vorgänge, für die ein Modul entsteht, hat bisher ein Steuerbüro oder ein Programm erledigt. Deren Ergebnisse liegen bei den Leuten vor: Verdienstabrechnungen, Anmeldungen, Bescheide. Sie sind eine Prüfquelle, die weder ausgedachte Testfälle noch amtliche Testschnittstellen ersetzen können. Dazu kam die Frage, was bei so einer Prüfung Eingabe und Ausgabe ist, und dass auch Nutzende eines neuen Moduls vor dem ersten echten Lauf ihr Vorjahr nachrechnen wollen.
 - **Bezug:** [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte und Modul), [Entscheidung 0005](../entscheidungen/0005-akte-sichern.md) (Anlauftest), [Entscheidung 0006](../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md) (Herkunft und Nachprüfbarkeit, Blöcke `schwarm:luecke`), [Werkzeuge und Ansichten](werkzeuge-und-ansichten.md), Skill [`modul-bauen`](../skills/modul-bauen/SKILL.md) Schritt 5.4 „Praxisabgleich“.
-- **Status der Inhalte:** Entwurf. Für das Lohnmodul umgesetzt als `werkzeuge/vorjahresprobe.py` (Vorlage für ADDISON Lohn), am 25.12.2026 an einem echten Jahr 2026 erprobt. Erster Abdeckungseintrag in `module/lohnsteuer-anmeldung/abdeckung.md`, bekannte Lücken in `module/lohnsteuer-anmeldung/luecken.md`.
+- **Status der Inhalte:** Entwurf. Format der Abdeckung, Zustimmung und Mindestzahl entschieden in [Entscheidung 0007](../entscheidungen/0007-abdeckung-aus-echten-faellen.md). Für das Lohnmodul umgesetzt als `werkzeuge/vorjahresprobe.py` (Vorlage für ADDISON Lohn), am 25.12.2026 an einem echten Jahr 2026 erprobt. Erster Abdeckungseintrag in `module/lohnsteuer-anmeldung/abdeckung.md`, bekannte Lücken in `module/lohnsteuer-anmeldung/luecken.md`.
 
 ## Kurz gesagt
 
@@ -116,16 +116,16 @@ Für eine Steuerberechnung lässt sich ein Altfall nicht wirklich anonymisieren.
 | Abweichungen mit Beträgen und ihre Klärung | **Lücken** und **Stolpersteine**, verallgemeinert nach Entscheidung 0003 |
 | Schriftverkehr mit dem früheren Dienstleister | **Abwandlungen** als neue ausgedachte Testfälle, **Fragen** mit besserer Erklärung |
 
-Die Abdeckung wird als Block im Modul gesammelt, etwa in `abdeckung.md`:
+Die Abdeckung wird als Block `schwarm:abdeckung` in `abdeckung.md` des Moduls gesammelt. Das Format ist seit [Entscheidung 0007](../entscheidungen/0007-abdeckung-aus-echten-faellen.md) festgelegt: Pflichtfelder, erlaubte Merkmale je Modul (`abdeckung_merkmale` in `modul.yaml`), Zustimmung und die zwei Wege der Einreichung. Kurzform:
 
 ```yaml
-# Vorschlag, noch nicht Teil des Formats
 id: probe-2026-01
 jahr: 2026
 art: vorjahresprobe          # vorjahresprobe | praxisabgleich
 quelle_ergebnis: steuerbuero # steuerbuero | lohnprogramm | bescheid
 merkmale: {steuerklasse: 1, krankenversicherung: privat, kirchensteuer: ja, zeitraeume: 12}
 ergebnis: {gleich: 11, abweichung_erklaert: 1, offen: 0, nicht_abgedeckt: 0}
+zugestimmt: true
 erkenntnisse: [stolperstein-pkv-mitteilung]
 ```
 
@@ -143,12 +143,10 @@ Wer Beträge trotzdem teilen will, etwa als vollständigen Rechenfall, darf es m
 
 1. **Lohnmodul als Vorbild, erledigt.** `werkzeuge/vorjahresprobe.py lesen` liest PDFs mit der Vorlage `addison-lohn` (Verdienstabrechnung mit Jahreswerten, Lohnsteuer-Anmeldung, kumuliertes Lohnjournal) und schreibt `alt.yaml` mit Plausibilitätsprüfungen. `vergleichen` rechnet mit `angaben.yaml` nach, schreibt `ergebnis.yaml`, einen Abdeckungsvorschlag und die Ansicht. Beide geben dem Agenten nur einen Status ohne Beträge. Erste Anwendung am 25.12.2026: das Jahr 2026 des Modulpaten mit drei einzelnen Monaten und vier Jahressummen, alle Werte gleich. Ein Eingabewert (PKV-Basisbeitrag) war nur aus dem alten Ergebnis zurückgerechnet und ist als solcher gekennzeichnet. Bei der Erprobung fiel auf, dass die Summenzeile im Lohnjournal gegenüber den Spalten verschoben ist; die Vorlage summiert deshalb die Zeilen je Person und prüft gegen die Summenzeile.
 2. **Lücken im Lohnmodul, erledigt.** Sieben Blöcke `schwarm:luecke` in `module/lohnsteuer-anmeldung/luecken.md`, abgeleitet aus den `grenzen` in `modul.yaml`. `pruefen.py` prüft `art` und die Bedingung `wann` gegen die Fragen des Moduls, Testfälle können unter `luecken` erwarten, welche Lücken zutreffen. `vorjahresprobe.py vergleichen` wertet `wann` je Monat aus (auch nach Änderungen im Jahr) und ordnet eine Abweichung in so einem Monat als `nicht_abgedeckt` ein. Stimmen die Beträge dort, nennt das Werkzeug die Lücke trotzdem, denn ein Zufallstreffer ist keine Abdeckung. Lücken mit `wann: immer` hängen an keiner Angabe und bleiben bei der Probe außen vor.
-3. **Vorlage und Skill:** Abschnitt „Vorjahresprobe“ in der Modul-`SKILL.md`-Vorlage, `abdeckung.md` in die Modulvorlage, sobald das Format feststeht.
-4. **Format festschreiben** als Entscheidung, nach der ersten echten Probe.
+3. **Vorlage und Skill, erledigt.** Abschnitt „Vorjahresprobe“ in der Modul-`SKILL.md`-Vorlage, `abdeckung.md` und `abdeckung_merkmale` in der Modulvorlage.
+4. **Format festschreiben, erledigt** als [Entscheidung 0007](../entscheidungen/0007-abdeckung-aus-echten-faellen.md). `pruefen.py` prüft Merkmale, Ergebnis und Zustimmung, `vorjahresprobe.py` schreibt den Vorschlag mit `zugestimmt: false`.
 
 ## Offene Fragen
 
-- Wie wird die Zustimmung zum Rückfluss festgehalten? Vorschlag: Feld in `vorjahresprobe/JJJJ/ergebnis.yaml`, der Agent schlägt den Abdeckungseintrag als Pull Request vor, die Person reicht ihn selbst ein.
-- Reicht eine Abdeckungskarte mit wenigen Merkmalen, oder braucht es eine Mindestzahl an Fällen je Kombination, bevor sie als bestätigt gilt?
 - Soll das Durchspielen bei der Vorjahresprobe mit einem frischen Agenten laufen, der die alten Ergebnisse nicht sieht, und erst danach verglichen werden? Das wäre unvoreingenommener, kostet aber einen zweiten Lauf.
 - Wie geht ein Modul mit Vorgängen um, bei denen das alte Ergebnis ein Bescheid der Behörde ist? Dann ist die historische Quelle zugleich die amtliche, und eine Abweichung spricht stärker gegen das Modul.
