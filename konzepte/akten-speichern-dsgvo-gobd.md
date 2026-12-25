@@ -10,6 +10,8 @@
 - **Privatpersonen** brauchen keine GoBD und fallen meist unter die Haushaltsausnahme der DSGVO. Für sie zählt, dass nichts verloren geht und niemand Fremdes mitliest: zwei verschlüsselte Kopien, eine davon außer Haus.
 - **Kleinunternehmen** müssen zusätzlich zeigen, dass nichts unbemerkt geändert wurde, und die Unterlagen in Deutschland oder der EU halten. Eine Ablage im Dateisystem reicht dafür allein nicht (GoBD Rz. 110), eine Kombination aus Versionierung, Prüfsummen, gesicherten Kopien und Verfahrensdokumentation schon eher.
 - **Empfehlung:** Die Akte bleibt ein lokales Git-Repository mit Prüfsummen. Daraus entsteht nach jedem Monatslauf ein verschlüsseltes Bündel, das an zwei Orte geht: auf einen eigenen Datenträger und in einen EU-Objektspeicher mit Object Lock, der das Bündel bis zum Ende der Aufbewahrungsfrist gegen Löschen sperrt. Kosten für eine kleine Akte: wenige Euro in zehn Jahren. Alle Werkzeuge sind offen und kostenlos, bezahlt wird nur der Speicherplatz.
+- **Zwei Wege, immer beide:** Jedes Modul bietet einen offenen, kostenlosen Standardweg (eigene Datenträger) und einen bezahlten Komfortweg (EU-Objektspeicher). Wer den Komfortweg wählt, gibt einen Teil der Sorgfalt an einen Dienst ab, zahlt dafür aber. Später kann ein gemeinnütziger Speicherdienst aus dem Schwarm den Komfortweg günstig anbieten (Abschnitt 3, Ende).
+- **Testbetrieb und Produktivbetrieb** werden getrennt: Solange Abläufe erprobt werden, sperrt der Speicher im Governance-Modus und lässt sich aufräumen. Sobald echte Lohnunterlagen gesichert werden, gilt der Compliance-Modus.
 
 ## 1. DSGVO und GoBD: zwei Regelwerke, zwei Ziele
 
@@ -166,7 +168,28 @@ Ein Testat bescheinigt die Software, nicht die Ordnungsmäßigkeit im Einzelfall
 
 ### „Ohne Bezahlsoftware“ und Online-Speicher
 
-Das Manifest verlangt, dass niemand ein Programm kaufen oder abonnieren muss. Alle hier empfohlenen Programme (Git, age, rclone, restic, Kopia, VeraCrypt, Cryptomator) sind offen und kostenlos. Ein Objektspeicher ist kein Programm, sondern Infrastruktur, vergleichbar mit einem Bankschließfach für die Kopie außer Haus. Er ist über einen offenen Standard (S3) erreichbar und jederzeit gegen einen anderen Anbieter tauschbar. Trotzdem bleibt er eine Ausnahme mit Kosten und wird im Modul so gekennzeichnet. Der kostenlose Weg ist immer die Variante mit eigenen Datenträgern.
+Das Manifest verlangt, dass niemand ein Programm kaufen oder abonnieren muss. Alle hier empfohlenen Programme (Git, age, rclone, restic, Kopia, VeraCrypt, Cryptomator) sind offen und kostenlos. Ein Objektspeicher ist kein Programm, sondern Infrastruktur, vergleichbar mit einem Bankschließfach für die Kopie außer Haus. Er ist über einen offenen Standard (S3) erreichbar und jederzeit gegen einen anderen Anbieter tauschbar. Trotzdem bleibt er eine Ausnahme mit Kosten und wird im Modul so gekennzeichnet.
+
+**Entschieden am 25.12.2026:** Es gibt immer zwei Wege nebeneinander.
+
+| Weg | Was | Wer trägt die Sorgfalt |
+|---|---|---|
+| Standardweg, offen und kostenlos | eigene Datenträger nach 3-2-1, Siegel und Prüfung mit `akte.py`, Verfahrensdokumentation | die Person selbst: Platten tauschen, Prüfung im Jahr, Schlüssel verwahren |
+| Komfortweg, bezahlt | zusätzlich EU-Objektspeicher mit Object Lock, angesteuert über offene Werkzeuge | teilweise der Dienst: Sperre gegen Löschen, Kopie außer Haus, Verfügbarkeit |
+
+Kein Modul darf nur den Komfortweg kennen. Die Werkzeuge bleiben in beiden Wegen dieselben, damit ein Wechsel jederzeit möglich ist.
+
+### Ausbaustufe: gemeinnütziger Speicherdienst
+
+Für Menschen ohne technische Erfahrung sind beide Wege noch zu viel Handarbeit. Eine spätere Ausbaustufe der Schwarm-Bürokratie könnte deshalb einen eigenen Speicherdienst unter einem gemeinnützigen Träger anbieten: Speicher mit Object Lock in Deutschland, Upload direkt aus `akte.py sichern`, Preis nahe an den Kosten. Der Dienst sähe nur verschlüsselte Bündel, nie Inhalte.
+
+Was dafür zu klären wäre, bevor jemand baut:
+
+- **Träger:** Verein oder gGmbH, und ob Speicherplatz für Akten Dritter unter einen gemeinnützigen Zweck fällt (§ 52 AO) oder ein wirtschaftlicher Geschäftsbetrieb ist.
+- **Rolle nach DSGVO:** Auftragsverarbeiter für Kleinunternehmen, also AVV, Verzeichnis, technische Maßnahmen nach Art. 32. Für Privatpersonen einfacher.
+- **Unterbau:** selbst betriebene Hardware oder ein EU-Objektspeicher darunter. Der zweite Weg ist billiger zu starten, der Dienst wäre dann eine dünne Schicht mit eigener AVV-Kette.
+- **Dauer:** Ein Speicherdienst für Akten muss länger leben als die längste Frist, also mindestens zehn Jahre. Regelung für Auflösung oder Insolvenz des Trägers vorab festlegen, etwa Rückgabe aller Bündel und Übergabe an einen anderen Träger.
+- **Haftung:** Was passiert, wenn ein Bündel verloren geht. Die eigene Kopie der Person bleibt deshalb Pflicht, auch im Komfortweg.
 
 ## 4. Gegenüberstellung
 
@@ -184,7 +207,7 @@ Das Manifest verlangt, dass niemand ein Programm kaufen oder abonnieren muss. Al
 
 **Privatperson.** Akte lokal auf dem verschlüsselten Rechner, dazu eine verschlüsselte Kopie auf einer externen Festplatte und eine zweite außer Haus: eine weitere Festplatte bei Familie oder Freunden, oder ein Cloudspeicher nach Wahl, auch Proton Drive in der freien Stufe. GoBD spielt keine Rolle, Object Lock ist nicht nötig. Wichtigster Punkt: das Passwort auf Papier an einem zweiten Ort.
 
-**Kleinunternehmen.** Akte als Git-Repository mit Prüfsummen, nach jedem Monatslauf ein verschlüsseltes Bündel an zwei Orte: (1) eigener Datenträger, (2) EU-Objektspeicher eines EU-Anbieters mit AVV und Object Lock im Compliance-Modus bis Fristende. Dazu der Prüfwert des Bündels extern festgehalten und eine kurze Verfahrensdokumentation. Wer keine Cloud will, nimmt statt (2) eine jährliche M-DISC und eine Festplatte außer Haus und beschreibt das in der Verfahrensdokumentation. Ein revisionssicheres Archiv lohnt sich erst bei vielen eingehenden Belegen.
+**Kleinunternehmen.** Akte als Git-Repository mit Prüfsummen, nach jedem Monatslauf ein verschlüsseltes Bündel an zwei Orte: (1) eigener Datenträger, (2) EU-Objektspeicher eines EU-Anbieters mit AVV und Object Lock im Compliance-Modus bis Fristende, solange noch erprobt wird im Governance-Modus. Dazu der Prüfwert des Bündels extern festgehalten und eine kurze Verfahrensdokumentation. Wer keine Cloud will, nimmt statt (2) eine jährliche M-DISC und eine Festplatte außer Haus und beschreibt das in der Verfahrensdokumentation. Ein revisionssicheres Archiv lohnt sich erst bei vielen eingehenden Belegen.
 
 ### Vorschlag für die eigene Lohnakte
 
@@ -192,14 +215,22 @@ Ausgangslage: Die Akte ist ein lokales Git-Repository von unter 100 KB auf einem
 
 1. **Original:** bleibt wie es ist, Git plus Prüfsummenkette im Lohnjournal.
 2. **Bündel je Monatslauf:** `git bundle` über das ganze Akten-Repository, mit age verschlüsselt, mit SHA-256-Prüfwert. Ein Bündel ist eine einzige Datei, enthält die vollständige Historie und lässt sich in zehn Jahren mit Git und age allein wieder öffnen.
-3. **Kopie außer Haus:** Upload mit rclone zu IONOS Object Storage (Rechenzentrum Deutschland, AVV in den AGB, Compliance-Modus). Sperrdatum je Bündel: Ende der längsten Frist des enthaltenen Jahrgangs, also 31.12. des zehnten Folgejahres. Bei einer offenen Außenprüfung wird das Datum verlängert. Kosten: unter einem Euro in zehn Jahren, solange die Akte klein bleibt. OVHcloud ist gleichwertig und dient als Ausweichziel.
+3. **Kopie außer Haus:** Upload mit rclone zu IONOS Object Storage (Rechenzentrum Deutschland, AVV in den AGB). Sperrdatum je Bündel: Ende der längsten Frist des enthaltenen Jahrgangs, also 31.12. des zehnten Folgejahres. Bei einer offenen Außenprüfung wird das Datum verlängert. Kosten: unter einem Euro in zehn Jahren, solange die Akte klein bleibt. OVHcloud ist gleichwertig und dient als Ausweichziel.
+   - **Testbetrieb:** eigener Bucket `…-test` im Governance-Modus mit kurzer Sperre (z. B. 7 Tage), nur mit ausgedachten Daten. Dort darf `sichern` scheitern, umgebaut und aufgeräumt werden; ein Konto mit Sonderrecht kann die Sperre aufheben.
+   - **Produktivbetrieb:** eigener Bucket im Compliance-Modus, ab dem ersten Bündel mit echten Lohnunterlagen. Die Sperre kann dort niemand aufheben, auch der Anbieter nicht. Ein Bündel, das versehentlich mit zu langer Frist hochgeladen wurde, bleibt bis dahin liegen und kostet Cent-Beträge. Darum zuerst im Test alles durchspielen.
+   - Den Modus legt `akte.yaml` je Ziel fest (`modus: test` oder `modus: produktiv`); `sichern` verweigert echte Belege in einen Test-Bucket und Testdaten in den Produktiv-Bucket.
 4. **Zweite Kopie im eigenen Besitz:** dasselbe Bündel auf einen verschlüsselten USB-Datenträger, einmal im Quartal angesteckt. Ein zweiter Rechner im selben Haushalt taugt als zusätzliche Kopie, zählt aber nicht als „außer Haus“.
-5. **Externer Prüfwert:** Den Prüfwert jedes Bündels zusätzlich mit einem freien Zeitstempeldienst festhalten (OpenTimestamps oder [freeTSA](https://freetsa.org/index_en.php) nach RFC 3161). Damit ist belegbar, dass ein Stand zu einem Zeitpunkt existierte, auch wenn jemand das lokale Repository umschreibt. Das ist eine Ergänzung, keine Voraussetzung.
+5. **Externer Zeitstempel (Empfehlung: ja, im Produktivbetrieb immer):** Den Prüfwert jedes Bündels mit einem Zeitstempel nach RFC 3161 bestätigen lassen, Standard [freeTSA](https://freetsa.org/index_en.php). Damit ist belegbar, dass ein Stand zu einem Zeitpunkt existierte, auch wenn jemand das lokale Repository später umschreibt. Gründe für diese Wahl:
+   - Es verlässt nur der SHA-256-Wert den Rechner, kein Inhalt und kein Name. Datenschutzrechtlich unbedenklich.
+   - `openssl ts` ist auf jedem Mac und Linux schon da, es braucht kein neues Programm. Die Antwort (`.tsr`) ist eine kleine Datei, die neben dem Bündel und im Repository liegt und sich ohne den Dienst prüfen lässt, solange dessen Zertifikat gesichert ist.
+   - OpenTimestamps (Verankerung in der Bitcoin-Blockchain) ist unabhängiger von einem einzelnen Dienst, braucht aber einen eigenen Client und Stunden bis zur Bestätigung. Als zweiter, optionaler Stempel sinnvoll, nicht als Standard.
+   - Fällt freeTSA weg, nimmt man einen anderen RFC-3161-Dienst; alte Stempel bleiben gültig prüfbar.
+   Die GoBD verlangen keinen Zeitstempel. Er ersetzt weder Object Lock noch Verfahrensdokumentation, schließt aber die Lücke, die Git allein lässt.
 6. **Schlüssel:** age-Schlüssel und Zugangsdaten zum Speicher im Passwortmanager und als Papierausdruck an einem zweiten Ort.
 7. **Prüfen:** einmal im Jahr ein Bündel aus der Cloud holen, entschlüsseln, `git bundle verify`, `lohnbelege.py --pruefen`. Ergebnis in `verlauf.md`.
 8. **Verfahrensdokumentation Abschnitt 4** danach so füllen: Ziel, Häufigkeit, Sperrfrist, Verschlüsselung, Prüfung, Ort des Schlüssels.
 
-Was dieser Vorschlag nicht löst: Die Agenten-Notizen in der Akte (etwa zum Datenfluss) landen mit im Bündel und sind damit zehn Jahre gesperrt. Für eine Ein-Personen-UG unkritisch, als Muster für andere sollte die Akte aber aufbewahrungspflichtige Unterlagen und Arbeitsdateien trennen.
+Was dieser Vorschlag noch nicht löst: Die Agenten-Notizen in der Akte (etwa zum Datenfluss) landen mit im Bündel und sind damit zehn Jahre gesperrt. Die Trennung von `belege/` und `notizen/` in Abschnitt 5 behebt das.
 
 ## 5. Was davon ins Akten-Toolkit gehört
 
@@ -207,21 +238,36 @@ Ideen für `werkzeuge/akte.py`, nicht umgesetzt. Alle Befehle arbeiten lokal, ge
 
 | Befehl | Was er tut | Abhängigkeit |
 |---|---|---|
-| `akte.py siegeln <akte>` | SHA-256 über alle Dateien unter `belege/` und den Kopf der Prüfsummenkette, Eintrag in `siegel.log` (Datum, Commit, Prüfwert). Optional `--zeitstempel` für einen externen Zeitstempel. | nur Python; für Zeitstempel OpenTimestamps-Client oder `openssl ts` |
+| `akte.py siegeln <akte>` | SHA-256 über alle Dateien unter `belege/` und den Kopf der Prüfsummenkette, Eintrag in `siegel.log` (Datum, Commit, Prüfwert). Im Produktivbetrieb mit Zeitstempel nach RFC 3161, abschaltbar mit `--ohne-zeitstempel`. | Python, `openssl` (vorinstalliert); optional OpenTimestamps-Client |
 | `akte.py pruefen <akte>` | rechnet die Siegel nach, ruft `git fsck` und die Prüfung der Prüfsummenkette auf, meldet Abweichungen mit Dateinamen | Git |
 | `akte.py fristen <akte>` | liest die Fristen aus dem Modul (`schwarm:frist` mit neuem Feld je Unterlagenart) und zeigt je Datei oder Jahrgang: Frist, Ende, „löschbar ab“, Hinweis auf Ablaufhemmung bei offener Festsetzung. Löscht nie selbst. | nur Python |
-| `akte.py sichern <akte> [ziel]` | erzeugt das verschlüsselte Bündel und kopiert es an die in `akte.yaml` eingetragenen Ziele: Ordner (externe Platte) oder S3 mit Object Lock, Sperrdatum aus `fristen`. Prüft danach den Upload. | Git, age, rclone |
+| `akte.py sichern <akte> [ziel]` | erzeugt das verschlüsselte Bündel und kopiert es an die in `akte.yaml` eingetragenen Ziele: Ordner (externe Platte) oder S3 mit Object Lock, Sperrdatum aus `fristen`, Modus aus `modus: test/produktiv`. Prüft danach den Upload. | Git, age; rclone nur für S3-Ziele |
 | `akte.py wiederherstellen <bündel>` | holt, entschlüsselt, prüft und entpackt ein Bündel in einen neuen Ordner; dient auch dem jährlichen Test | Git, age |
 | `akte.py export <akte> <jahr>` | stellt für eine Außenprüfung die aufbewahrungspflichtigen Unterlagen eines Jahres unverschlüsselt zusammen (Datenzugriff nach § 147 Abs. 6 AO), Arbeitsdateien bleiben draußen (GoBD Rz. 172) | nur Python |
+
+### Externe Programme (Empfehlung)
+
+| Programm | Rolle | Empfehlung |
+|---|---|---|
+| Git | Original, Bündel | schon Voraussetzung |
+| `openssl` | Zeitstempel | vorinstalliert, nichts zu tun |
+| [age](https://age-encryption.org) | Verschlüsselung der Bündel | **Pflicht für `sichern`.** Ein einzelnes Programm, offen (BSD-Lizenz), kleines Format mit Spezifikation, mehrere unabhängige Umsetzungen (Go, Rust), also in zehn Jahren noch zu öffnen. GnuPG wäre die Alternative, ist aber schwerer richtig zu bedienen. |
+| [rclone](https://rclone.org) | Upload zu S3 mit Object Lock | **nur im Komfortweg.** Offen (MIT), spricht alle Anbieter. Der Standardweg kommt ohne aus. |
+| restic, Kopia, Borg | Sicherung ganzer Rechner | nicht nötig, eine Akte ist ein Bündel |
+
+Das Toolkit bringt keine Programme mit und installiert nichts. Fehlt eines, sagt `akte.py` genau, welches und wie es sich installieren lässt (`brew install age`, Paketverwaltung unter Linux), und der Standardweg bleibt ohne rclone nutzbar. Das passt zu „sensibilisieren, nicht erzwingen“: Die Person entscheidet, das Werkzeug erklärt.
+
+### Aktenformat
 
 Dazu kleine Änderungen am Format aus Entscheidung 0003:
 
 - `akte.yaml` bekommt einen Abschnitt `sicherung:` (Ziele, Verschlüsselung, letzte Sicherung, letzte Prüfung) und `datenschutz:` aus PR #7.
-- Die Aktenvorlage trennt `belege/` (aufbewahrungspflichtig, wird gesiegelt und gesperrt) von `notizen/` (Arbeitsdateien, nicht gesperrt, löschbar).
+- **Empfehlung: Die Aktenvorlage trennt `belege/` von `notizen/`.** `belege/` enthält nur, was aufbewahrt werden muss (Lohnkonto, Anmeldungen, Bescheide, Verfahrensdokumentation); das wird gesiegelt, gebündelt und gesperrt. `notizen/` enthält Arbeitsdateien, Agenten-Verläufe und Datenflussnotizen; das bleibt im lokalen Git, geht nicht in das gesperrte Bündel und darf gelöscht werden, sobald es nicht mehr gebraucht wird. So lösen sich die Spannungen aus Abschnitt 1 auf: Was die GoBD festhalten will, ist gesperrt, was die DSGVO löschen will, bleibt löschbar. Für die bestehende Lohnakte heißt das: einmal Dateien umsortieren, Pfade in `akte.yaml` anpassen. Ob eine Datei Beleg oder Notiz ist, sagt das Modul je Unterlagenart, nicht die Person im Einzelfall.
 - Jedes Modul nennt je Unterlagenart eine Frist in maschinenlesbarer Form, damit `fristen` rechnen kann.
 
 ## Offene Punkte
 
+- IONOS oder OVHcloud als erstes Ziel für den Komfortweg ist noch nicht entschieden. Vorschlag bleibt IONOS (Preis, Standort Deutschland), OVHcloud als Ausweichziel.
 - Neufassung von § 147 Abs. 2 AO im Bundesgesetzblatt gegenprüfen (bisher nur buzer.de).
 - Ob ein EU-Speicherort bei einem Vertragspartner mit Sitz in der Schweiz oder den USA (Exoscale, pCloud, Backblaze) unter § 146 Abs. 2a AO fällt, ist nicht geklärt.
 - Kündigungsfristen und Regeln zur Datenrückgabe bei Vertragsende sind bei keinem Anbieter geprüft.
