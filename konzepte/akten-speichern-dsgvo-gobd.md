@@ -56,6 +56,16 @@ Die Bundessteuerberaterkammer nennt in ihren FAQ zur digitalen Aufbewahrung (Sta
 
 Zu Git oder Prüfsummenketten gibt es keine Aussage von Finanzverwaltung, Kammern oder Fachliteratur, weder dafür noch dagegen. Die Finanzverwaltung erteilt ohnehin keine Testate (Rz. 180). Unsere Einschätzung: Git und die Prüfsummenkette im Lohnjournal machen Änderungen sichtbar, verhindern sie aber nicht. Wer das Repository besitzt, kann die Historie neu schreiben. Tragfähig wird das erst, wenn der Stand außerhalb der eigenen Kontrolle festgehalten wird: eine Kopie, die man selbst nicht ändern kann, oder ein Zeitstempel von Dritten.
 
+**Ist Object Lock Pflicht?** Nein. Die GoBD verlangen ein Ergebnis, keine Technik: Der ursprüngliche Inhalt muss feststellbar bleiben (§ 146 Abs. 4 AO), Änderungen dürfen nicht unbemerkt möglich sein, und die Unterlagen müssen über die ganze Frist vollständig vorhanden sein. Prüfsummen und Zeitstempel decken nur den zweiten Punkt ab. Sie zeigen eine Änderung an, verhindern aber nicht, dass alle Kopien gelöscht oder überschrieben werden (eigener Fehler, fehlerhaftes Skript, Erpressungssoftware). Dafür braucht es mindestens eine Kopie außerhalb des unmittelbaren Zugriffs. Drei gleichwertige Wege:
+
+| Mittel | Wer das Löschen verhindert |
+|---|---|
+| Object Lock im Compliance-Modus | der Anbieter, technisch |
+| M-DISC oder andere einmal beschreibbare Scheibe | das Medium |
+| Festplatte außer Haus, nie gleichzeitig mit den anderen Kopien angeschlossen | die Organisation, beschrieben in der Verfahrensdokumentation |
+
+Object Lock ist damit eine Zusatzabsicherung und der stärkste Nachweis, weil ein Dritter ihn garantiert. Der Standardweg ohne Sperre ist vertretbar, wenn Prüfsummen, Zeitstempel und eine nicht ständig erreichbare Kopie zusammenkommen und das in der Verfahrensdokumentation steht. Bei einer Außenprüfung zählt das Gesamtbild; kritisch wird es, wenn Unterlagen fehlen oder ihre Echtheit nicht mehr belegbar ist.
+
 ## 2. Variante eigene Datenträger
 
 ### Bausteine
