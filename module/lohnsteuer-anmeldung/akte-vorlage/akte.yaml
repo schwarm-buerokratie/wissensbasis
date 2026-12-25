@@ -6,3 +6,10 @@ kurzname: {kurzname}
 status: offen              # offen, laufend, eingereicht, abgeschlossen
 anmeldezeitraum: null      # monatlich, vierteljaehrlich oder jaehrlich (Regeln anmeldung_*)
 naechste_frist: null       # z. B. 2027-02-10 Lohnsteuer-Anmeldung Januar
+
+sicherung:                 # Entscheidung 0005
+  weg: standard            # standard (eigene Datenträger) oder komfort (zusätzlich Objektspeicher mit Object Lock)
+  ziele: []                # z. B. ordner:/Volumes/Archiv-A, s3:<bucket>
+  verschluesselung: age    # öffentlicher Schlüssel in der Akte, der geheime nie
+  letzte_sicherung: null
+  letzte_pruefung: null

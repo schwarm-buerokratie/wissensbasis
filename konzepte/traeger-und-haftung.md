@@ -1,13 +1,13 @@
 # Konzept: Träger und Haftung je Ausbaustufe
 
 - **Stand:** 25.12.2026
-- **Anlass:** Entscheidung 0005 hält fest, was das Projekt zusagt. Offen blieb, welche Haftung das Projekt selbst trifft, heute und in späteren Ausbaustufen, und ob ein gemeinnütziger Träger etwas ändert.
+- **Anlass:** Entscheidung 0006 hält fest, was das Projekt zusagt. Offen blieb, welche Haftung das Projekt selbst trifft, heute und in späteren Ausbaustufen, und ob ein gemeinnütziger Träger etwas ändert.
 - **Status der Inhalte:** recherchiert, nicht fachlich geprüft. Keine Rechtsberatung. Belege mit Fundstelle stehen am Ende, alle abgerufen am 25.12.2026.
 
 ## Kurzfassung
 
 1. **Das Produkthaftungsgesetz ist für unsere Module ein kleineres Thema als gedacht.** Es ersetzt keine reinen Vermögensschäden wie eine falsch berechnete Steuer oder Säumniszuschläge. Es ersetzt auch keine Daten, die ganz oder teilweise beruflich genutzt werden, und nur Schäden natürlicher Personen. Eine GmbH oder UG als Nutzerin hat daraus keinen Anspruch.
-2. **Das größere Risiko für einen gehosteten Agenten ist das Steuerberatungsgesetz.** Es gilt auch für unentgeltliche Hilfe. Das behandelt schon 0005.
+2. **Das größere Risiko für einen gehosteten Agenten ist das Steuerberatungsgesetz.** Es gilt auch für unentgeltliche Hilfe. Das behandelt schon 0006.
 3. **Ein Projekt ohne Rechtsform kann eine GbR sein**, mit persönlicher Haftung aller Gesellschafter. Das ist der stärkste Grund für einen Träger, schon bevor es einen Dienst gibt.
 4. **Gemeinnützigkeit allein schützt nicht vor der Produkthaftung.** Es kommt darauf an, ob eine Geschäftstätigkeit vorliegt. Eine Gebühr, auch eine kostendeckende, ist sehr wahrscheinlich eine.
 5. **Open Source ist kein eigener gemeinnütziger Zweck.** Tragfähig ist die Volksbildung, ergänzend Verbraucherberatung und Verbraucherschutz, so wie bei OKF und FSFE.

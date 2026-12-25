@@ -1,0 +1,3 @@
+# Arbeitsnotizen gehören nicht ins Git der Akte und nicht ins Bündel (Entscheidung 0005).
+notizen/*
+!notizen/README.md

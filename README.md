@@ -43,7 +43,7 @@ Die Schwarm-Bürokratie stellt allgemeine Informationen, Quellen und Rechner ber
 
 Wir sagen nicht zu, dass jede Regel richtig und aktuell ist. Die Bereitstellung ist unentgeltlich und ohne Gewährleistung nach Maßgabe der Lizenzen. Gesetzlich zwingende Haftung bleibt unberührt.
 
-Wir sagen zu, dass jede Regel ihre Quelle in einer bestimmten Fassung nennt, dass Auslegungen und Vermutungen als solche gekennzeichnet sind, dass bekannte Lücken benannt werden und dass sich jede erzeugte Zahl bis zur Quelle zurückverfolgen lässt. Der Reifegrad zeigt, wie erprobt ein Modul ist. Wie das umgesetzt ist, steht in [Entscheidung 0005](entscheidungen/0005-herkunft-und-nachpruefbarkeit.md).
+Wir sagen zu, dass jede Regel ihre Quelle in einer bestimmten Fassung nennt, dass Auslegungen und Vermutungen als solche gekennzeichnet sind, dass bekannte Lücken benannt werden und dass sich jede erzeugte Zahl bis zur Quelle zurückverfolgen lässt. Der Reifegrad zeigt, wie erprobt ein Modul ist. Wie das umgesetzt ist, steht in [Entscheidung 0006](entscheidungen/0006-herkunft-und-nachpruefbarkeit.md).
 
 ## Zum Weiterlesen
 

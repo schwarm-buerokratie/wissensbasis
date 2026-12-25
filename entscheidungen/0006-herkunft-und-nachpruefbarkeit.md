@@ -1,4 +1,4 @@
-# 0005 Herkunft und Nachprüfbarkeit
+# 0006 Herkunft und Nachprüfbarkeit
 
 - **Stand:** Entwurf, 25.12.2026
 - **Anlass:** Das Projekt kann nicht zusagen, dass jede Regel richtig und aktuell ist. Verantwortlich für eine Einreichung bleibt die Person, die sie abgibt. Was das Projekt zusagen kann, ist Transparenz: Jede Aussage lässt sich bis zur Quelle zurückverfolgen, und es ist sichtbar, was belegt, was ausgelegt und was nur vermutet ist. Am Modul `lohnsteuer-anmeldung` zeigten sich dabei vier Lücken: Quellen verweisen auf ganze Paragrafen in der jeweils aktuellen Fassung, Auslegungen sind nicht als solche erkennbar, die Herkunft endet beim Modul statt beim erzeugten Beleg, und es steht nirgends, wer eine Regel gegen die Quelle gelesen hat.

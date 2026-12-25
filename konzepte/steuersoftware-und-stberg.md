@@ -53,7 +53,7 @@ Smartlaw stützt sich auf drei Punkte. So verhalten sie sich zu unseren Stufen:
 
 Der UI-getriebene Ablauf der Anbieter ist näher an Smartlaw als ein frei antwortender Agent. Wir gleichen das aus, weil wir keinen Agenten für andere betreiben. Wer einen Agenten selbst betreibt und damit die eigene Lohnabrechnung macht, bekommt von niemandem Hilfe in einer fremden Sache.
 
-**Die größte praktische Lücke sind Antworten in Issues und Discussions.** Beantworten Maintainer dort konkrete Fälle, ist das Tätigkeit in fremden Angelegenheiten, bei Wiederholung geschäftsmäßig. Unentgeltlich geht das gegenüber Fremden nur unter Anleitung nach § 6 Abs. 2. Die Regel aus 0005 bleibt: Fragen zum Modul ja, Beurteilung des eigenen Falls nein.
+**Die größte praktische Lücke sind Antworten in Issues und Discussions.** Beantworten Maintainer dort konkrete Fälle, ist das Tätigkeit in fremden Angelegenheiten, bei Wiederholung geschäftsmäßig. Unentgeltlich geht das gegenüber Fremden nur unter Anleitung nach § 6 Abs. 2. Die Regel aus 0006 bleibt: Fragen zum Modul ja, Beurteilung des eigenen Falls nein.
 
 ## Was wir übernehmen
 
@@ -69,13 +69,13 @@ Er hilft nur, wenn Verhalten und Außendarstellung dazu passen. Accountable zeig
 - Neben der englischen Lizenz ein deutscher Hinweis: Für die unentgeltliche Bereitstellung haften wir nur für Vorsatz und grobe Fahrlässigkeit, nach dem Vorbild von §§ 521, 599 BGB. Leben, Körper, Gesundheit und das ProdHaftG bleiben unberührt.
 - Bei einem späteren Entgelt das übliche Muster: Kardinalpflichten verständlich beschreiben, vorhersehbarer Schaden, Betragsdeckel. Die Klausel von boring.tax für KI-Ergebnisse ist interessant, ihre Wirksamkeit aber ungeklärt.
 
-**KI-Ergebnisse,** passend zu 0005:
+**KI-Ergebnisse,** passend zu 0006:
 - Jeder Wert mit Herkunft: Beleg, Paragraf oder Eingabe.
 - Rechnen in Python nach amtlicher Vorschrift, nicht im Sprachmodell. So machen es unsere Rechner schon.
 - Vor dem Senden eine lesbare Zusammenfassung mit ausdrücklicher Freigabe und Protokoll.
 - Rechtliche Würdigungen gibt das Modul als offenen Punkt aus, es entscheidet sie nicht.
 
-**Steuerberatung im Projekt:** Als Autorin oder Prüfer allgemeiner Module ist eine Fachperson unkritisch und gut für die Qualität (Prüfvermerk nach 0005). Einzelfälle laufen nur im eigenen Mandat zwischen Person und Kanzlei. Will das Projekt einmal kostenlos individuell helfen, braucht es eine Anleitung nach § 6 Abs. 2.
+**Steuerberatung im Projekt:** Als Autorin oder Prüfer allgemeiner Module ist eine Fachperson unkritisch und gut für die Qualität (Prüfvermerk nach 0006). Einzelfälle laufen nur im eigenen Mandat zwischen Person und Kanzlei. Will das Projekt einmal kostenlos individuell helfen, braucht es eine Anleitung nach § 6 Abs. 2.
 
 ## Neu entdeckt: Pflichten als Hersteller von ELSTER-Software
 

@@ -57,7 +57,7 @@ Sie bildet nur das Gesetz ab und verzichtet auf „soweit gesetzlich zulässig�
 
 **Gute Gepflogenheiten**
 - **Richtigkeit nachweisen wie netflation:** Tabelle mit Fallzahl und Herkunft der Sollwerte, Falldateien im Repo, ein Befehl zum Nachprüfen. Dazu die Prüftabellen aus dem PAP als Test ohne Netz.
-- **Laut scheitern:** Ein Rechner bricht bei einem nicht abgedeckten Fall ab und nennt den Grund. Er rechnet nicht still weiter. Das passt zu den benannten Lücken aus Entscheidung 0005.
+- **Laut scheitern:** Ein Rechner bricht bei einem nicht abgedeckten Fall ab und nennt den Grund. Er rechnet nicht still weiter. Das passt zu den benannten Lücken aus Entscheidung 0006.
 - **Kurzer Block im README:** keine Steuerberatung, gedacht für die eigene Angelegenheit, vor der Übermittlung prüfen. Er beschreibt den Zweck, schützt allein aber nicht vor dem StBerG.
 - **ERiC-Regeln von haben und finamt:** nie ins Repo, ein Einrichtungsbefehl entpackt das selbst geladene Paket und protokolliert die Bestätigung der Lizenz, die Hersteller-ID kommt nur aus der Umgebung, Forks brauchen eine eigene.
 

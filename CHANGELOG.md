@@ -8,14 +8,12 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
-- Herkunft und Nachprüfbarkeit: Regeln mit Status und Begründung als Baum, Quellen in fester Fassung mit Schnappschuss, benannte Lücken, Prüfvermerk, Herkunftsvermerk auf Belegen, Abschnitt „Was wir zusagen und was nicht“ im README (Entscheidung 0005).
+- Herkunft und Nachprüfbarkeit: Regeln mit Status und Begründung als Baum, Quellen in fester Fassung mit Schnappschuss, benannte Lücken, Prüfvermerk, Herkunftsvermerk auf Belegen, Abschnitt „Was wir zusagen und was nicht“ im README (Entscheidung 0006).
 - Konzept „Träger und Haftung je Ausbaustufe“: Produkthaftung, freiwillige Datenspende, Speicherdienst, Rechtsform und Gemeinnützigkeit.
 - Konzept „Wie Steuersoftware mit StBerG und Haftung umgeht“: Rechtslage nach der Reform 2026, Vergleich kommerzieller Anbieter, Disclaimer und Pflichten als ELSTER-Hersteller.
 - Konzept „Wie Open-Source-Werkzeuge mit Haftung umgehen“: Wirksamkeit der Lizenz-Ausschlüsse, Vergleich freier Steuerprojekte, Entwurf einer deutschen Haftungsklausel, ERiC-Regeln.
-
-### Behoben
-
-- Lizenztext von LstGen beim erzeugten Lohnsteuer-Rechner beigelegt (`werkzeuge/pap/THIRD-PARTY.md`), Lizenzangabe des BMF zum PAP ergänzt.
+- Fallakten sichern und siegeln (Entscheidung 0005): immer ein kostenloser Standardweg und ein Komfortweg, `belege/` getrennt von löschbaren `notizen/`, Siegel mit Zeitstempel und `VersionId`, Anlauftest statt Dauer-Testbetrieb, Abschnitt `sicherung:` in `akte.yaml`. Vorlagen und Verfahrensdokumentation angepasst.
+- Konzept „Fallakten DSGVO- und GoBD-konform speichern“ mit Praxistest bei AWS.
 - Module nach Rechtsgebiet, Zuständigkeit nach Rechtsgrundlage, Bereichspatenschaft und Übergabe einer Patenschaft (Entscheidung 0004, MODULWEG.md).
 - Konzept „Welche Daten sieht der Agent?“: Schutzstufen zur Wahl, Pseudonymisierung mit ihren Grenzen, Prüfung am Lohnmodul. Grundsatz: sensibilisieren, nicht erzwingen.
 - Lohnkonto als Journal, das nur angehängt wird, mit Prüfsummenkette, Stammdaten mit Änderungszähler und Korrekturen als Differenz (`werkzeuge/lohnbelege.py`, `werkzeuge/lohnkonto.py`).
@@ -25,6 +23,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Modul `lohnsteuer-anmeldung` (Reifegrad 1) mit Rechner nach dem amtlichen Programmablaufplan.
 - Fallakte getrennt vom Modul, Aktenort frei wählbar (Entscheidung 0003).
 - Manifest: Grundsatz „Ohne Bezahlsoftware“. Module setzen zuerst auf kostenlose amtliche Wege und offene Werkzeuge, Ausnahmen werden begründet.
+
+### Behoben
+
+- Lizenztext von LstGen beim erzeugten Lohnsteuer-Rechner beigelegt (`werkzeuge/pap/THIRD-PARTY.md`), Lizenzangabe des BMF zum PAP ergänzt.
 
 ## [0.1.0] 2026-11-30
 
