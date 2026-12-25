@@ -83,6 +83,8 @@ Jakob hält es für akzeptabel, dass der Träger beim Speicherdienst für Datenv
 | gUG | wie GmbH | ab 1 €, Rücklagenpflicht | günstiger Einstieg, gleiche Pflichten wie GmbH |
 | Stiftung | Stiftungsvermögen haftet | Anerkennung, gesichertes Vermögen | für uns zu schwer |
 
+Am Steuerberatungsgesetz ändert keine dieser Formen etwas. Befugt ist nur eine anerkannte Steuerberatungsgesellschaft, und ein Verein darf Mitgliedern nur helfen, wenn das nicht seine Hauptaufgabe ist (§ 4b StBerG). Auch bei der Produkthaftung stehen e.V. und gGmbH praktisch gleich. Einzelheiten und der Vergleich mit kommerziellen Anbietern: [Steuersoftware und StBerG](steuersoftware-und-stberg.md).
+
 Ehrenamtliche Vorstände eines Vereins haften dem Verein nur bei Vorsatz oder grober Fahrlässigkeit, wenn sie höchstens 3.300 € im Jahr bekommen (§ 31a BGB). Gegenüber Dritten können sie Freistellung verlangen, was nur hilft, wenn der Verein Vermögen hat. Für Geschäftsführer einer GmbH gilt das nicht. Eigenes deliktisches Verschulden bleibt in jeder Form.
 
 **Zweck:** Volks- und Berufsbildung (§ 52 Abs. 2 Nr. 7 AO) als Hauptzweck, Verbraucherberatung und Verbraucherschutz (Nr. 16) ergänzend. Nr. 16 deckt die Hilfe für Firmen nicht. Bürgerschaftliches Engagement (Nr. 25) trägt nicht allein. Vorbilder: OKF Deutschland und FSFE fördern freie Software und Wissen über Volksbildung, Wissenschaft und bürgerschaftliches Engagement. Die Satzung sollte vorab mit dem Finanzamt abgestimmt werden (§ 60a AO).
@@ -101,6 +103,7 @@ Ehrenamtliche Vorstände eines Vereins haften dem Verein nur bei Vorsatz oder gr
 5. Satzungszweck, vorab mit dem Finanzamt.
 6. AGB, Vertragstyp, Versicherung und GoBD-Anforderungen des Speicherdienstes. Zur GoBD-Seite siehe das Konzept zur Aktenspeicherung.
 7. Steuerliche Gestaltung zwischen Träger und Gesellschaften von Mitwirkenden.
+8. Pflichten und Haftung als Hersteller von ELSTER-Software (§§ 72a, 87c AO), bevor ein Werkzeug selbst über ERiC übermittelt.
 
 ## Belege
 
