@@ -17,6 +17,7 @@ it with invented test cases, never with real salary data.
 
 from __future__ import annotations
 
+import difflib
 import sys
 import urllib.parse
 import urllib.request
@@ -54,6 +55,76 @@ KIRCHE = {"keine": 0, "ev": 1, "rk": 2}
 
 class InputError(ValueError):
     pass
+
+
+# Every field the payroll tools read from an input file (rechner.md). Anything
+# else stops the calculation: a typo in an optional field or a case the
+# calculator does not cover would otherwise give a plausible but wrong result.
+KNOWN_FIELDS = {
+    # wage tax calculation (lohnsteuer.py)
+    "monat", "monate", "bruttolohn_monat", "steuerklasse", "kinderfreibetraege",
+    "kirchensteuer", "bundesland", "krankenversicherung", "pkv_basisbeitrag_monat",
+    "steuerpflichtiger_kv_zuschuss_monat", "steuerfreier_kv_zuschuss_monat",
+    "geburtsjahr", "rentenversicherungspflichtig", "arbeitslosenversichert",
+    "freibetrag_monat", "hinzurechnung_monat", "kv_zusatzbeitrag_prozent",
+    "pv_kinderlos_zuschlag", "pv_kinderabschlaege",
+    # payroll account and documents (lohnbelege.py, lohnkonto.py)
+    "zahltag", "anmeldezeitraum", "elstam_abruf", "steuerfreier_sachbezug_monat",
+    "arbeitgeber", "arbeitnehmer", "sachbezug",
+    # free text, never read
+    "notizen",
+}
+KNOWN_NESTED = {
+    "arbeitgeber": {"name", "strasse", "plz", "ort", "steuernummer", "finanzamt", "bufa_nr"},
+    "arbeitnehmer": {
+        "personalnummer", "steuer_id", "vorname", "nachname", "geburtsname", "titel",
+        "strasse", "plz", "ort", "land", "geburtsdatum", "geschlecht", "eintritt",
+        "austritt", "berufsbezeichnung",
+    },
+    "sachbezug": {"bezeichnung", "abgabeort", "entgelt"},
+}
+# Cases the calculator deliberately leaves out (modul.yaml, grenzen).
+UNSUPPORTED = {
+    ("dienstwagen", "firmenwagen", "kfz"): "Dienstwagen",
+    ("tantieme", "bonus", "praemie"): "Tantiemen und Boni",
+    ("einmal", "sonstige_bezuege", "sonstiger_bezug", "weihnacht", "urlaubsgeld"):
+        "Einmalzahlungen und sonstige Bezüge",
+    ("abfindung",): "Abfindungen",
+    ("altersversorgung", "direktversicherung", "pensionszusage", "pension"):
+        "betriebliche Altersversorgung und Pensionszusagen",
+    ("faktor",): "das Faktorverfahren",
+}
+LIMITS_HINT = (
+    "deckt der Rechner nicht ab (siehe Programmumfang und Grenzen in "
+    "module/lohnsteuer-anmeldung/rechner.md). Hier bitte ein Steuerbüro fragen."
+)
+
+
+def unknown_field(name: str, known: set[str], where: str = "") -> str:
+    label = f"{where}{name}"
+    lower = name.lower()
+    for stems, what in UNSUPPORTED.items():
+        if any(s in lower for s in stems):
+            return f"Feld '{label}': {what} {LIMITS_HINT}"
+    close = difflib.get_close_matches(name, sorted(known), n=1, cutoff=0.75)
+    if close:
+        return f"Unbekanntes Feld '{label}'. Meintest du '{where}{close[0]}'?"
+    return f"Unbekanntes Feld '{label}'. Eigene Anmerkungen gehören unter 'notizen'."
+
+
+def check_fields(data: dict) -> None:
+    """Stop on any field the payroll tools do not know (Programmumfang und Grenzen)."""
+    problems = [unknown_field(k, KNOWN_FIELDS) for k in data if k not in KNOWN_FIELDS]
+    for group, known in KNOWN_NESTED.items():
+        sub = data.get(group)
+        if sub is None:
+            continue
+        if not isinstance(sub, dict):
+            problems.append(f"Feld '{group}' muss eine Gruppe von Feldern sein")
+            continue
+        problems += [unknown_field(k, known, f"{group}.") for k in sub if k not in known]
+    if problems:
+        raise InputError("\n".join(problems))
 
 
 @dataclass
@@ -141,6 +212,7 @@ def compute_month(data: dict, month: str) -> Result:
     if year not in PAP_FOR_YEAR:
         raise InputError(f"Für {year} ist kein Programmablaufplan hinterlegt")
     pap_class, note = PAP_FOR_YEAR[year]
+    check_fields(data)
     p = pap_inputs(data, year)
     calc = pap_class(**p)
     calc.MAIN()
