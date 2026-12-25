@@ -2,7 +2,7 @@
 
 - **Stand:** 25.12.2026
 - **Anlass:** Viele Vorgänge, für die ein Modul entsteht, hat bisher ein Steuerbüro oder ein Programm erledigt. Deren Ergebnisse liegen bei den Leuten vor: Verdienstabrechnungen, Anmeldungen, Bescheide. Sie sind eine Prüfquelle, die weder ausgedachte Testfälle noch amtliche Testschnittstellen ersetzen können. Dazu kam die Frage, was bei so einer Prüfung Eingabe und Ausgabe ist, und dass auch Nutzende eines neuen Moduls vor dem ersten echten Lauf ihr Vorjahr nachrechnen wollen.
-- **Bezug:** [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte und Modul), [Entscheidung 0005](../entscheidungen/0005-akte-sichern.md) (Anlauftest), Entscheidung 0006 „Herkunft und Nachprüfbarkeit“ (Entwurf auf dem Branch `feature/herkunft-nachpruefbarkeit`, Blöcke `schwarm:luecke`), [Werkzeuge und Ansichten](werkzeuge-und-ansichten.md), Skill [`modul-bauen`](../skills/modul-bauen/SKILL.md) Schritt 5.4 „Praxisabgleich“.
+- **Bezug:** [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte und Modul), [Entscheidung 0005](../entscheidungen/0005-akte-sichern.md) (Anlauftest), [Entscheidung 0006](../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md) (Herkunft und Nachprüfbarkeit, Blöcke `schwarm:luecke`), [Werkzeuge und Ansichten](werkzeuge-und-ansichten.md), Skill [`modul-bauen`](../skills/modul-bauen/SKILL.md) Schritt 5.4 „Praxisabgleich“.
 - **Status der Inhalte:** Entwurf zur Besprechung, nicht umgesetzt. Das Lohnmodul ist schon an einem Jahresverlauf 2026 nachgerechnet; dieses Konzept macht daraus ein festes Verfahren.
 
 ## Kurz gesagt
@@ -108,7 +108,7 @@ Wer Beträge trotzdem teilen will, etwa als vollständigen Rechenfall, darf es m
 ## Umsetzungsvorschlag
 
 1. **Lohnmodul als Vorbild.** Werkzeug `vorjahresprobe.py` (oder Unterbefehl von `lohnsteuer.py`): liest `vorjahresprobe/JJJJ/` mit den ausgelesenen alten Werten, rechnet mit dem Programmablaufplan des Jahres, schreibt `ergebnis.yaml` und die Ansicht. Erste Anwendung: das schon von Hand nachgerechnete Jahr 2026 des Modulpaten noch einmal mit dem Werkzeug, vor der ersten eigenen Anmeldung im Februar 2027. Stimmt das Werkzeug mit dem Handabgleich überein, ist es selbst geprüft.
-2. **Lücken im Lohnmodul** als `schwarm:luecke` anlegen, sobald Entscheidung 0006 angenommen ist. Die `grenzen` aus `modul.yaml` sind der Ausgangspunkt.
+2. **Lücken im Lohnmodul** als `schwarm:luecke` anlegen, nach Entscheidung 0006. Die `grenzen` aus `modul.yaml` sind der Ausgangspunkt.
 3. **Vorlage und Skill:** Abschnitt „Vorjahresprobe“ in der Modul-`SKILL.md`-Vorlage, `abdeckung.md` in die Modulvorlage, sobald das Format feststeht.
 4. **Format festschreiben** als Entscheidung, nach der ersten echten Probe.
 
