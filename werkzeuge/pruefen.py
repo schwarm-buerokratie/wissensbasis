@@ -42,6 +42,8 @@ REQUIRED_KEYS = {
     "nachweis": ["id", "was"],
     "quelle": ["id", "titel", "url", "fassung"],
     "variante": ["id", "status", "stand", "quellen"],
+    # Result of a Vorjahresprobe without amounts (konzepte/validierung-mit-altfaellen.md)
+    "abdeckung": ["id", "jahr", "art", "merkmale", "ergebnis"],
 }
 
 

@@ -143,3 +143,11 @@ def test_unknown_document_is_listed_not_guessed(tmp_path):
     docs, skipped = vp.read_sources(tmp_path, "addison-lohn")
     assert docs == []
     assert "Dokumentart nicht in der Vorlage" in skipped[0]
+
+
+def test_waiver_counts_only_with_clean_plausibility():
+    ok = {"gelesen": {"bestaetigt": "verzichtet"}, "plausibilitaet": [{"ok": True}]}
+    bad = {"gelesen": {"bestaetigt": "verzichtet"}, "plausibilitaet": [{"ok": False}]}
+    assert vp.confirmation(ok) == "verzichtet"
+    assert vp.confirmation(bad) == "nein"
+    assert vp.confirmation({"gelesen": {"bestaetigt": True}}) == "ja"

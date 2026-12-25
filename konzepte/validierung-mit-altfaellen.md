@@ -3,7 +3,7 @@
 - **Stand:** 25.12.2026
 - **Anlass:** Viele Vorgänge, für die ein Modul entsteht, hat bisher ein Steuerbüro oder ein Programm erledigt. Deren Ergebnisse liegen bei den Leuten vor: Verdienstabrechnungen, Anmeldungen, Bescheide. Sie sind eine Prüfquelle, die weder ausgedachte Testfälle noch amtliche Testschnittstellen ersetzen können. Dazu kam die Frage, was bei so einer Prüfung Eingabe und Ausgabe ist, und dass auch Nutzende eines neuen Moduls vor dem ersten echten Lauf ihr Vorjahr nachrechnen wollen.
 - **Bezug:** [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte und Modul), [Entscheidung 0005](../entscheidungen/0005-akte-sichern.md) (Anlauftest), [Entscheidung 0006](../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md) (Herkunft und Nachprüfbarkeit, Blöcke `schwarm:luecke`), [Werkzeuge und Ansichten](werkzeuge-und-ansichten.md), Skill [`modul-bauen`](../skills/modul-bauen/SKILL.md) Schritt 5.4 „Praxisabgleich“.
-- **Status der Inhalte:** Entwurf. Für das Lohnmodul umgesetzt als `werkzeuge/vorjahresprobe.py` (Vorlage für ADDISON Lohn), am 25.12.2026 an einem echten Jahr 2026 erprobt. Abdeckung im Modul und Lücken-Blöcke stehen noch aus.
+- **Status der Inhalte:** Entwurf. Für das Lohnmodul umgesetzt als `werkzeuge/vorjahresprobe.py` (Vorlage für ADDISON Lohn), am 25.12.2026 an einem echten Jahr 2026 erprobt. Erster Abdeckungseintrag in `module/lohnsteuer-anmeldung/abdeckung.md`, Lücken-Blöcke stehen noch aus.
 
 ## Kurz gesagt
 
@@ -93,6 +93,18 @@ Ein Lesefehler fällt beim Nachrechnen in der Regel auf: Ist das Brutto falsch g
 - Sie bestätigt das Modul für die Regeln des Vorjahres. Was sich zum neuen Jahr ändert (neuer Programmablaufplan, neue Grenzwerte), prüft sie nicht. Dafür bleiben die Rechenfälle gegen die amtliche Schnittstelle und die fachliche Prüfung zuständig.
 - Jedes Jahr braucht seine eigene Rechenvorschrift. Beim Lohn heißt das: Eine Probe für 2026 braucht den Programmablaufplan 2026. Liegt die Fassung für das Vorjahr im Modul nicht vor, kann nur durchgespielt, nicht nachgerechnet werden.
 - Wer bisher keinen Dienstleister hatte und nichts eingereicht hat, hat keine Altfälle. Dann bleibt es bei Testfällen und Schnittstelle.
+
+## Erfahrungen aus der ersten Probe
+
+Am 25.12.2026 lief die Vorjahresprobe zum ersten Mal an einem echten Jahr, mit den Unterlagen eines Steuerbüros aus ADDISON Lohn.
+
+- **Lesen ohne Sprachmodell geht.** Die PDFs eines Lohnprogramms haben eine Textschicht, `pdftotext -layout` erhält die Spalten. Eine Vorlage über Beschriftung und Spalte hat Abrechnung, Anmeldung und Lohnjournal vollständig gelesen. Das Sprachmodell hat beim Schreiben der Vorlage geholfen und danach keine Beträge mehr gesehen.
+- **Die Vorlage braucht einen Probelauf.** Drei Stellen im Layout waren anders als erwartet: Werte zwei Zeilen unter ihrer Überschrift, ein Block, neben dem rechts fremde Beträge stehen, und eine Summenzeile im Lohnjournal, die gegenüber den Spalten verschoben ist. Die Rechenproben zwischen den Dokumenten haben die Fehler sofort gezeigt, bevor etwas verglichen wurde. Das spricht dafür, jede neue Vorlage an echten Unterlagen zu erproben und Fehler nicht durch Raten zu verdecken. Die Einzelheiten stehen im Werkzeug bei der Vorlage.
+- **Drei Dokumentarten reichen.** Verdienstabrechnung mit Jahreswerten, Lohnsteuer-Anmeldung und kumuliertes Lohnjournal. Buchungsbelege, Zahlungslisten und Monatsjournale braucht die Probe nicht.
+- **Ein gleichbleibendes Gehalt ist nur ein Rechenfall.** Zwölf gleiche Monate prüfen den Rechner an einer Stelle. Was die Probe dann zusätzlich zeigt: Felder richtig zugeordnet, Sachbezug richtig behandelt, Summen stimmig.
+- **Nicht jede Eingabe steht auf den alten Unterlagen.** Der PKV-Basisbeitrag fehlte und musste aus dem Ergebnis zurückgerechnet werden. Das Werkzeug kennzeichnet solche Werte unter `aus_ergebnis`, damit niemand eine Übereinstimmung für einen Beleg hält, die durch die Rechnung vorgegeben ist.
+- **Der Abgleich mit den Originalen darf entfallen,** wenn alle Rechenproben ok sind und die Person es so entscheidet. Das steht dann als `verzichtet` in der Akte und im Ergebnis, nicht als Bestätigung.
+- **Gegenproben gehören dazu.** Ein grünes Ergebnis beweist wenig, solange nicht gezeigt ist, dass das Werkzeug Fehler findet. Falsche Steuerklasse, ein Euro mehr Basisbeitrag und eine erfundene Änderung im Jahr wurden erkannt und richtig vorsortiert.
 
 ## Was zurück ins Modul fließt
 

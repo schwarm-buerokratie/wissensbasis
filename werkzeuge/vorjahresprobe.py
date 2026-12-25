@@ -78,6 +78,24 @@ def plain(value) -> str | int | float:
 
 # --------------------------------------------------------------------------
 # Reading: template "addison-lohn" (ADDISON Lohn und Gehalt, Wolters Kluwer)
+#
+# Layout notes from the first real run (pdftotext -layout, December 2026):
+# - Values sit in columns under their labels; amounts are right-aligned and
+#   may start left of the label, so a token belongs to the column of its
+#   last character (values_under).
+# - Payslip: tax class, child allowances and church tax stand two lines under
+#   their header, on the same line as the employer's address.
+# - Payslip: the month's tax amounts and the total of tax deductions stand on
+#   different lines below one header ("Summe des Monats").
+# - Payslip: the year-to-date block (Verdienstbescheinigung) fills the left
+#   half; net deductions such as the tax-free benefit stand right of it from
+#   the column "Nr." on and must be cut off.
+# - The December payslip has a second page "Jahresausgleich" without values.
+# - Lohnjournal: the line "Summen:" is shifted by about six characters against
+#   the header, the rows per person are aligned. Sum the person rows and check
+#   them against the total line instead of reading the total line by column.
+# - Lohnsteuer-Anmeldung: Kennzahl and amount close each line, which makes
+#   them easy to find without columns.
 # --------------------------------------------------------------------------
 
 
@@ -479,7 +497,8 @@ def cmd_read(source: Path, probe: Path, template: str) -> int:
     }
     (probe / "alt.yaml").write_text(
         "# Alte Ergebnisse, gelesen von werkzeuge/vorjahresprobe.py. Vor dem Vergleich\n"
-        "# gegen die Originale prüfen und gelesen.bestaetigt auf true setzen.\n"
+        "# gegen die Originale prüfen und gelesen.bestaetigt auf true setzen. Verzichtet\n"
+        "# die Person darauf, weil alle Plausibilitätsprüfungen ok sind: verzichtet.\n"
         + yaml.safe_dump(out, allow_unicode=True, sort_keys=False)
     )
     bad = [c for c in checks if not c["ok"]]
@@ -759,7 +778,7 @@ def view(alt: dict, base: dict, res: dict, title: str) -> str:
         if missing
         else ""
     )
-    confirmed = alt.get("gelesen", {}).get("bestaetigt")
+    confirmed = CONFIRMATION.get(confirmation(alt), "<b>noch nicht bestätigt</b>")
     return f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>{e(title)}</title>
 <style>
@@ -775,7 +794,7 @@ tr.bad td,li.bad{{background:var(--bad)}} tr.ok td.n:last-of-type{{color:var(--g
 <h1>{e(title)}</h1>
 <p>Erzeugt am {dt.date.today():%d.%m.%Y} von <code>werkzeuge/vorjahresprobe.py</code>.
 Alte Werte gelesen mit Vorlage <code>{e(str(alt.get('gelesen', {}).get('vorlage')))}</code>,
-{'von der Person bestätigt' if confirmed else '<b>noch nicht bestätigt</b>'}.</p>
+{confirmed}.</p>
 {plaus_html}
 <h2>Ergebnis</h2><ul>{causes}</ul>
 {missing_html}
@@ -786,6 +805,23 @@ Alte Werte gelesen mit Vorlage <code>{e(str(alt.get('gelesen', {}).get('vorlage'
 alte Ergebnis ab, mit dem Steuerbüro klären; das Modul berichtigt keine alten Anmeldungen.</p>
 </body></html>
 """
+
+
+CONFIRMATION = {
+    "ja": "von der Person gegen die Originale bestätigt",
+    "verzichtet": "Abgleich mit den Originalen von der Person verzichtet, "
+    "gestützt auf die Plausibilitätsprüfungen",
+}
+
+
+def confirmation(alt: dict) -> str:
+    """ja, verzichtet or nein. A waiver only counts if all checks passed."""
+    value = alt.get("gelesen", {}).get("bestaetigt")
+    if value is True:
+        return "ja"
+    if value == "verzichtet" and all(c["ok"] for c in alt.get("plausibilitaet", [])):
+        return "verzichtet"
+    return "nein"
 
 
 def cmd_compare(probe: Path, view_path: Path | None) -> int:
@@ -803,7 +839,7 @@ def cmd_compare(probe: Path, view_path: Path | None) -> int:
     ergebnis = {
         "jahr": alt["jahr"],
         "verglichen_am": dt.date.today().isoformat(),
-        "alt_bestaetigt": bool(alt.get("gelesen", {}).get("bestaetigt")),
+        "alt_bestaetigt": confirmation(alt),
         "monate_einzeln": months_checked,
         "werte": [
             {
@@ -877,8 +913,10 @@ def cmd_compare(probe: Path, view_path: Path | None) -> int:
             f"Hinweis: aus dem alten Ergebnis abgeleitet, also nicht unabhängig geprüft: "
             f"{', '.join(base['aus_ergebnis'])}"
         )
-    if not ergebnis["alt_bestaetigt"]:
+    if ergebnis["alt_bestaetigt"] == "nein":
         print("Hinweis: alt.yaml ist noch nicht von der Person bestätigt.")
+    elif ergebnis["alt_bestaetigt"] == "verzichtet":
+        print("Hinweis: Die Person hat auf den Abgleich mit den Originalen verzichtet.")
     print(f"Ansicht: {view_path}")
     return 0 if not causes and year_ok else 1
 
