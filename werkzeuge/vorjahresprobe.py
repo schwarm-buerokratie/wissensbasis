@@ -763,12 +763,14 @@ def view(alt: dict, base: dict, res: dict, title: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>{e(title)}</title>
 <style>
-body{{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#222}}
+:root{{color-scheme:light dark;--fg:#222;--line:#ddd;--bad:#fde8e8;--good:#2a7a2a;--hint:#fff7d6}}
+@media (prefers-color-scheme:dark){{:root{{--fg:#e8e8e8;--line:#444;--bad:#5a2323;--good:#7fd17f;--hint:#4a4120}}}}
+body{{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:var(--fg)}}
 table{{border-collapse:collapse;width:100%;margin:1rem 0}}
-td,th{{border-bottom:1px solid #ddd;padding:.3rem .5rem;text-align:left}}
+td,th{{border-bottom:1px solid var(--line);padding:.3rem .5rem;text-align:left}}
 td.n{{text-align:right;font-variant-numeric:tabular-nums}}
-tr.bad td,li.bad{{background:#fde8e8}} tr.ok td.n:last-of-type{{color:#2a7a2a}}
-.hint{{background:#fff7d6;padding:.5rem 1rem;border-radius:4px}}
+tr.bad td,li.bad{{background:var(--bad)}} tr.ok td.n:last-of-type{{color:var(--good)}}
+.hint{{background:var(--hint);padding:.5rem 1rem;border-radius:4px}}
 </style></head><body>
 <h1>{e(title)}</h1>
 <p>Erzeugt am {dt.date.today():%d.%m.%Y} von <code>werkzeuge/vorjahresprobe.py</code>.
