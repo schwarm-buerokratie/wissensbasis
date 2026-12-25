@@ -5,3 +5,10 @@ angelegt: {angelegt}
 kurzname: {kurzname}
 status: offen              # offen, laufend, eingereicht, abgeschlossen
 naechste_frist: null       # Datum, damit akte.py liste es zeigt
+
+sicherung:                 # Entscheidung 0005
+  weg: standard            # standard (eigene Datenträger) oder komfort (zusätzlich Objektspeicher mit Object Lock)
+  ziele: []                # z. B. ordner:/Volumes/Archiv-A, s3:<bucket>
+  verschluesselung: age    # öffentlicher Schlüssel in der Akte, der geheime nie
+  letzte_sicherung: null
+  letzte_pruefung: null
