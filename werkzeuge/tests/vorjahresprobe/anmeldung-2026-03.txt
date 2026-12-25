@@ -1,0 +1,72 @@
+Mand: 00000
+
+ 1
+                                                                                                                                                   2026
+ 2         11 000 000 00000 00 2603
+ 3
+                                                                                             30
+ 4
+                                                                                              Eingangsstempel oder -datum
+
+ 5                                                                                         Lohnsteuer-Anmeldung 2026
+ 6 Finanzamt                                                                               Anmeldungszeitraum
+ 7 Musterstadt
+                                                                                               März 2026
+ 8 Amtsweg 1
+ 9 01234 Musterstadt
+10                                                                                          Berichtigte Anmeldung                     10
+11
+12   Arbeitgeber - Anschrift der Betriebsstätte - Tel.
+                                                                                            Zahl der Arbeitnehmer                     86   1
+13   Muster Werkstatt UG (haftungsbeschränkt)                                              Zahl der Arbeitnehmer
+                                                                                            mit BAV-Förderbetrag                      90   0
+14
+15   Musterweg 1                                                                              Negativer Gesamtbetrag aufgrund
+                                                                                                                                      92
+16   01234 Musterstadt                                                                          Lohnsteuerjahresausgleich
+
+17                                                                                                                                                 EURO Ct
+18    Summe der einzubehaltenen Lohnsteuer                         12
+                                                                                                                                      42             378,25
+19    Summe der pauschalen Lohnsteuer - ohne § 37b ESTG -                                                                             41               0,00
+20    Summe der pauschalen Lohnsteuer nach § 37b ESTG                                                                                 44               0,00
+21    abzüglich an Arbeitnehmer ausgezahltes Kindergeld                                                                               43
+22    abzüglich Kürzungsbetrag für Besatzungsmitglieder von Handelsschiffen                                                           33
+23    abzüglich Förderbetrag zur betrieblichen Altersvorsorge nach § 100 EStG (BAV-Förderbetrag)                                      45
+24    Verbleiben 1                                                                                                                    48             378,25
+25    Solidaritätszuschlag 1 2                                                                                                        49               0,00
+26    pauschale Kirchensteuer im vereinfachten Verfahren                                                                              47
+27    Evangelische Kirchensteuer - ev ¹ ²                                                                                             61
+28    Römisch-Katholische Kirchensteuer - rk ¹ ²                                                                                      62
+29
+30
+31
+32
+33
+34    Gesamtbetrag                    1) Negativen Beträgen ist ein Minuszeichen voranzustellen
+                                      2) Nach Abzug der im Lohnsteuer-Jahresausgleich erstatteten Beträge                             83             378,25
+35    Verrechnung des Erstattungsbetrages erwünscht / Der Erstattungsbetrag ist abgetreten                                            29
+36    Das SEPA-Lastschriftmandat          wird ausnahmsweise für diesen Anmeldungszeitraum                          widerrufen.       26
+      Es wird im Zusammenhang mit Vermögensbeteiligungen eine Haftungserklärung abgegeben.                                            21
+37                                                                                                                                    23
+
+
+                                                          Beispiel Steuerberatung GmbH
+
+                                                                                     Hauptweg 2
+                                                                                  01234 Musterstadt
+38                                                                               Tel. 0000-000000
+                                                                                 Fax 0000-000000
+39    Datum, Unterschrift
+      Bearbeitungshinweis
+40    1. Die aufgeführten Daten sind mit Hilfe des geprüften    11                                                                   19
+         und genehmigten Programms sowie ggf. unter
+         Berücksichtigung der gespeicherten Daten maschinell zu verarbeiten.
+41    2. Die weitere Bearbeitung richtet sich nach                                                                                   12
+         den Ergebnissen der maschinellen Verarbeitung.
+
+42                                                                                                          Kontrollzahl und/oder Datenerfassungsvermerk
+43                                       Datum, Namenszeichen/Unterschrift
+
+     Wolters Kluwer Tax und Accounting Deutschland GmbH
+

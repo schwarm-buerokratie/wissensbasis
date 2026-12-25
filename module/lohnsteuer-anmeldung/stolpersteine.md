@@ -14,6 +14,10 @@ Seit 2026 liest die Gesellschaft die PKV-Beiträge aus den ELStAM, statt eine Be
 
 Für die Vorsorgepauschale zählt nur der Basisbeitrag, nicht der Gesamtbeitrag mit Wahlleistungen, Krankentagegeld oder Beitragsentlastungstarif. Die ELStAM und die Mitteilung der Versicherung zeigen zwei Werte: den arbeitgeberzuschussfähigen Beitrag und den steuerlich absetzbaren. Für den beherrschenden Geschäftsführer zählt nur der steuerlich absetzbare, Kranken- und Pflegeversicherung zusammen. Der zuschussfähige liegt oft deutlich höher und würde die Lohnsteuer zu niedrig ausfallen lassen.
 
+## Basisbeitrag steht nicht auf den Unterlagen des Steuerbüros
+
+Wer die alten Abrechnungen nachrechnen will, findet dort Steuerbrutto, Steuerklasse und Lohnsteuer, aber keinen PKV-Basisbeitrag. Das Lohnprogramm holt ihn aus den ELStAM und druckt ihn nicht. Zurückrechnen geht: Die Lohnsteuer passt meist nur in einem Fenster von wenigen Cent um einen vollen Eurobetrag, und die Versicherer melden auf volle Euro. Ein so gewonnener Wert ist aber kein unabhängiger Beleg, die Übereinstimmung ist dann für ihn vorgegeben. Belegen lässt er sich mit der Mitteilung der Versicherung an das BZSt für das Jahr, die meist im Dezember davor kommt.
+
 ## Renten- und Arbeitslosenversicherung im Programm angehakt
 
 Viele Online-Rechner gehen von einem normalen Angestellten aus und ziehen eine Vorsorgepauschale für die Rentenversicherung ab. Beim beherrschenden Geschäftsführer fällt dieser Teil weg. Wer mit den Standardwerten rechnet, landet bei einer anderen Lohnsteuer als das Steuerbüro.

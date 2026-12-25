@@ -50,7 +50,12 @@ REQUIRED_KEYS = {
     "nachweis": ["id", "was"],
     "quelle": ["id", "titel", "url", "fassung"],
     "variante": ["id", "status", "stand", "quellen"],
+    # Result of a Vorjahresprobe without amounts (konzepte/validierung-mit-altfaellen.md)
+    "abdeckung": ["id", "jahr", "art", "merkmale", "ergebnis"],
+    # Known or suspected gap (entscheidungen/0006, section 4)
+    "luecke": ["id", "art", "wann", "was", "folge"],
 }
+GAP_KINDS = {"bekannt", "vermutet"}
 
 
 class Module:
@@ -123,6 +128,14 @@ class Module:
             for bid, block in self.blocks[kind].items():
                 if "nur_wenn" in block:
                     self._check_condition(f"{kind} {bid}", block["nur_wenn"])
+        for gid, gap in self.blocks["luecke"].items():
+            if gap["art"] not in GAP_KINDS:
+                self.errors.append(
+                    f"luecke {gid}: art '{gap['art']}' nicht in {sorted(GAP_KINDS)}"
+                )
+            if gap["wann"] != "immer":
+                for cond in iter_conditions(gap["wann"]):
+                    self._check_condition(f"luecke {gid}", cond)
         for fid, field in self.fields.items():
             if field["typ"] == "auswahl" and not field.get("optionen"):
                 self.errors.append(f"frage {fid}: auswahl ohne optionen")
@@ -147,6 +160,15 @@ class Module:
             return "ja" if self.evaluate(name, answers, seen) else "nein"
         return answers.get(name)
 
+    def gaps_for(self, answers: dict) -> list[str]:
+        """Ids of gaps whose condition holds for these answers ('immer' excluded)."""
+        return [
+            gid
+            for gid, gap in self.blocks["luecke"].items()
+            if gap["wann"] != "immer"
+            and eval_node(gap["wann"], lambda n: self._value(n, answers, ()))
+        ]
+
     def run_tests(self) -> tuple[int, int]:
         passed = failed = 0
         for case_file in sorted((self.path / "testfaelle").glob("*.yaml")):
@@ -166,6 +188,18 @@ class Module:
                     failed += 1
                     self.errors.append(
                         f"testfall {name}: {rid} erwartet {expected}, ergibt {got}"
+                    )
+            if "luecken" in case:
+                got_gaps = sorted(self.gaps_for(case["angaben"]))
+                for gid in case["luecken"]:
+                    if gid not in self.blocks["luecke"]:
+                        self.errors.append(f"testfall {name}: unbekannte Lücke '{gid}'")
+                if got_gaps == sorted(case["luecken"]):
+                    passed += 1
+                else:
+                    failed += 1
+                    self.errors.append(
+                        f"testfall {name}: Lücken erwartet {sorted(case['luecken'])}, ergibt {got_gaps}"
                     )
         return passed, failed
 
