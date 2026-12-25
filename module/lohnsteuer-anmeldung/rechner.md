@@ -4,6 +4,32 @@ Die Lohnsteuer rechnet kein Sprachmodell. Der Rechner [`werkzeuge/lohnsteuer.py`
 
 Er läuft lokal. Gehaltsdaten verlassen den Rechner nicht.
 
+## Programmumfang und Grenzen
+
+> **Lies das vor der ersten Nutzung.** Wir geben diese Hinweise nach § 87c Abs. 2 AO. Ob die Vorschrift für einen Rechner ohne Übermittlung gilt, ist offen. Wir halten uns trotzdem daran ([Konzept](../../konzepte/open-source-werkzeuge-und-haftung.md)).
+>
+> **Was der Rechner kann:** Lohnsteuer, Solidaritätszuschlag und Kirchensteuer für eine Person mit laufendem Monatsgehalt nach dem amtlichen Programmablaufplan, Steuerklassen 1 bis 6, privat oder gesetzlich krankenversichert, ohne Renten- und Arbeitslosenversicherung. Gebaut und geprüft ist er für den beherrschenden Gesellschafter-Geschäftsführer, der als einzige Person Lohn aus seiner Gesellschaft bezieht. Er erzeugt Lohnkonto, Ausfüllhilfe und Verdienstabrechnung und übermittelt nichts.
+>
+> **Was er nicht oder nicht richtig verarbeitet:**
+> - Sonstige Bezüge wie Tantiemen, Urlaubs- und Weihnachtsgeld, Einmalzahlungen und Abfindungen. Er rechnet nur laufenden Lohn.
+> - Dienstwagen und andere Sachbezüge außer steuerfreien bis 50 € im Monat, betriebliche Altersversorgung, Pensionszusagen, Faktorverfahren.
+> - Weitere Beschäftigte, Minijobs und alle Meldungen an die Sozialversicherung.
+> - Renten- und arbeitslosenversicherungspflichtige Beschäftigte. Die Felder gibt es, geprüft sind sie nicht.
+> - Freiwillig gesetzlich Versicherte: Die Vorsorgepauschale ist noch an keinem Rechenfall geprüft.
+> - Kirchensteuer: Kappung und Mindestbeträge einzelner Länder fehlen.
+> - Monate ab Januar 2027 rechnet er vorläufig nach dem PAP 2026. Sobald der PAP 2027 vorliegt, sind sie neu zu rechnen und zu korrigieren.
+> - Unbekannte Felder in der Eingabedatei ignoriert er. Steht dort etwas, das er nicht kennt, ist das Ergebnis für diesen Fall nicht verlässlich.
+>
+> Die Grenzen des ganzen Moduls stehen in [`modul.yaml`](modul.yaml) unter `grenzen:`.
+
+**Freigaben** sind mit einem Prüfprotokoll belegt. Vor jeder Freigabe läuft
+
+```bash
+uv run werkzeuge/pruefen.py --protokoll --anlass "Freigabe <was sich ändert>" module/lohnsteuer-anmeldung
+```
+
+auf dem committeten Stand. Das Skript schreibt nach [`pruefprotokolle/`](pruefprotokolle/) Zeitpunkt, Commit, Ergebnis je Fall und eine Programmauflistung mit SHA-256 jeder beteiligten Datei. Das Protokoll wird committet und bleibt im Repository, mindestens fünf Jahre ab Ende des Jahres der Freigabe (§ 87c Abs. 3 AO).
+
 ## Aufruf
 
 ```bash

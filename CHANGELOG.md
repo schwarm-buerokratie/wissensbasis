@@ -8,6 +8,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Abschnitt „Programmumfang und Grenzen“ in der Beschreibung des Lohnsteuer-Rechners (§ 87c Abs. 2 AO), Prüfprotokoll mit Programmauflistung je Freigabe über `pruefen.py --protokoll` (§ 87c Abs. 3 AO).
+- Deutsche Regelung zu Gewährleistung und Haftung im README als zusätzliche Bedingung nach Ziffer 7 a AGPL-3.0, Zustimmung der Mitwirkenden in `CONTRIBUTING.md`. Entwurf, noch nicht anwaltlich geprüft.
 - Herkunft und Nachprüfbarkeit: Regeln mit Status und Begründung als Baum, Quellen in fester Fassung mit Schnappschuss, benannte Lücken, Prüfvermerk, Herkunftsvermerk auf Belegen, Abschnitt „Was wir zusagen und was nicht“ im README (Entscheidung 0006).
 - Konzept „Träger und Haftung je Ausbaustufe“: Produkthaftung, freiwillige Datenspende, Speicherdienst, Rechtsform und Gemeinnützigkeit.
 - Konzept „Wie Steuersoftware mit StBerG und Haftung umgeht“: Rechtslage nach der Reform 2026, Vergleich kommerzieller Anbieter, Disclaimer und Pflichten als ELSTER-Hersteller.
