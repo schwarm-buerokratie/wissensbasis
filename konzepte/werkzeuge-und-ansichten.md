@@ -62,7 +62,7 @@ Bei der Schutzstufe „offen“ darf der Agent die Ansicht zusätzlich selbst le
 | Artefakte oder geteilte Seiten | nur, wenn die Person es ausdrücklich will, denn dann liegt die Ansicht beim Anbieter |
 | Werkzeugschnittstellen mit eigener Darstellung | Es gibt Ansätze, mit denen ein Werkzeug über das Model Context Protocol eine Oberfläche zurückgibt, die das Agenten-Programm anzeigt. Nicht geprüft; interessant für später, weil die Daten dann gar nicht erst im Chatverlauf landen müssten. |
 
-Der kleinste gemeinsame Nenner ist die Datei im Browser. Darauf baut das Projekt; alles andere ist Komfort.
+Der kleinste gemeinsame Nenner ist die Datei im Browser. Sie ist das Mindestmaß, das jede Ansicht erfüllen muss. Ziel ist aber, dass die Ansicht direkt im Agenten-Programm erscheint, wo die Person ohnehin arbeitet. Welche Programme das wie können, wird eigens geprüft; die Ansicht selbst bleibt dieselbe Datei.
 
 ## Formulare
 
@@ -74,7 +74,18 @@ Formulare sind der Weg, Personendaten in die Akte zu bringen, ohne sie in den Ch
 | **HTML-Formular mit Download** | Werkzeug erzeugt eine Formularseite; „Speichern“ lädt die fertige YAML-Datei herunter, ein Befehl übernimmt sie in die Akte | ohne Server, funktioniert überall, ein Schritt Handarbeit |
 | **Formular mit lokalem Empfänger** | `akte.py formular <name>` startet für die Dauer der Eingabe einen kleinen Server nur auf diesem Rechner (`127.0.0.1`), öffnet die Seite, schreibt die Eingaben direkt in die Akte und beendet sich | am bequemsten; braucht ein offenes Browserfenster und einen freien Port |
 
-Die Formularbeschreibung (Felder, Typ, Pflicht, Erklärung, Prüfregel) steht im Modul neben den Fragen (`fragen.md`), damit Agent, Vorlage und Formular aus derselben Quelle kommen. Prüfregeln laufen im Werkzeug, nicht nur im Browser.
+**Empfehlung: lokaler Empfänger als Standard, Download als Ausweichweg.** Eine Seite, die direkt aus einer Datei im Browser geöffnet wird, darf aus Sicherheitsgründen nichts auf die Festplatte schreiben. Die Eingaben müssen also auf einem von zwei Wegen in die Akte: Beim Download landet die Datei zuerst im Ordner „Downloads“, der bei manchen Rechnern in eine Cloud synchronisiert wird, und die Person muss sie mit einem zweiten Befehl übernehmen. Der lokale Empfänger schreibt direkt in die Akte, nichts liegt dazwischen. Er lauscht nur auf diesem Rechner, nur für die Dauer der Eingabe und nimmt nur Daten für genau dieses Formular an (zufälliges Einmal-Kennwort in der Adresse). Geht das nicht, etwa weil ein Port gesperrt ist, bleibt der Download.
+
+**Empfehlung: die Formularbeschreibung steht in `fragen.md`.** Jede Frage ist dort schon ein strukturierter Block (`schwarm:frage` mit `id`, `typ`, `optionen`, `frage`, `erklaerung`, `nur_wenn`). Daraus lässt sich ein Formular erzeugen, ohne eine zweite Datei zu pflegen, die auseinanderlaufen könnte. Agent, Vorlage und Formular kommen so aus derselben Quelle. Ergänzt werden nur wenige Felder:
+
+| Feld | Bedeutung |
+|---|---|
+| `sensibel: true` | Kennnummer, Anschrift, Geburtsdatum: wird nur über Formular oder Vorlage erfasst, der Agent fragt nie nach dem Wert |
+| `ziel` | wohin der Wert geschrieben wird, z. B. `angaben/stammdaten.yaml#steuer_id` |
+| `muster` | Prüfregel, z. B. Steuer-ID mit elf Ziffern und Prüfziffer |
+| `gruppe` | welche Fragen zusammen auf ein Formular gehören, z. B. `stammdaten` |
+
+Prüfregeln laufen im Werkzeug, nicht nur im Browser.
 
 ## Beispiele aus dem Lohnmodul
 
@@ -89,6 +100,7 @@ Die Formularbeschreibung (Felder, Typ, Pflicht, Erklärung, Prüfregel) steht im
 
 ## Grenzen
 
+- **Schutzstufen betreffen den Agenten, nicht die Person.** Was die Person sieht, zeigt immer die echten Werte, egal welche Stufe gewählt ist. Die Stufe regelt nur, was beim Agenten ankommt: bei „offen“ alles, bei „sparsam“ nur die Rückmeldung, bei „pseudonym“ die Rückmeldung und auf Wunsch eine maskierte Lesefassung (`akte.py zeigen`), in der Kennungen und Namen durch Platzhalter ersetzt sind. Eine Ansicht gibt es deshalb nur in einer Fassung, für den Menschen; was der Agent bekommt, ist ein eigener Kanal.
 - **Je mehr das Werkzeug verbirgt, desto weniger kann der Agent helfen.** Fragt die Person „Warum ist die Lohnsteuer im März höher?“, braucht der Agent die Beträge. Die Schutzstufe entscheidet, ob er sie lesen darf; sonst erklärt er den Rechenweg allgemein und zeigt, wo in der Ansicht die Werte stehen.
 - **Was die Person in den Chat schreibt, ist beim Modell.** Formulare helfen nur, wenn sie benutzt werden. Der Agent bietet sie an, wenn Kennnummern gefragt sind, statt nach dem Wert zu fragen.
 - **Ansichten sind keine Belege.** Aufbewahrt werden die Daten und die erzeugten Belege nach Modul; eine Ansicht ist eine Darstellung davon.
@@ -101,9 +113,13 @@ Die Formularbeschreibung (Felder, Typ, Pflicht, Erklärung, Prüfregel) steht im
 3. `akte.py pruefen` mit Ansicht als erstes Beispiel bauen und am Lohnmodul erproben.
 4. Danach `fristen`, dann die Ansichten im Lohnmodul, zuletzt Formulare.
 
+## Besprochen am 25.12.2026
+
+- **Darstellung:** Datei im Browser ist das Mindestmaß, Ziel ist die Anzeige direkt im Agenten-Programm.
+- **Schutzstufen:** gelten für das, was an den Agenten geht, nicht für das, was der Person angezeigt wird. Ansichten zeigen immer echte Werte.
+- **Formulare:** Empfehlung lokaler Empfänger mit Download als Ausweichweg, Beschreibung in `fragen.md` (zur Bestätigung).
+
 ## Offene Fragen
 
-- Reicht die Datei im Browser, oder lohnt früh eine Ansicht direkt im Agenten-Programm?
-- Formular mit Download oder mit lokalem Empfänger als Standard?
-- Gehört die Formularbeschreibung in `fragen.md` oder in eine eigene Datei je Modul?
-- Wie zeigt ein Modul bei Schutzstufe „pseudonym“ Ansichten an: echte Werte für den Menschen, Platzhalter für den Agenten?
+- Welche Agenten-Programme können eine lokale HTML-Ansicht direkt anzeigen, und wie spricht ein Werkzeug sie an (Pfad ausgeben, Vorschau-Schnittstelle, Model Context Protocol)?
+- Wie viel Formular-Logik (Bedingungen mit `nur_wenn`, Prüfungen) läuft im Browser, wie viel nur im Werkzeug?
