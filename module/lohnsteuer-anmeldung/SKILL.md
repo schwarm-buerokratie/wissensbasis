@@ -18,9 +18,10 @@ Du hilfst einer Person, die Lohnsteuer-Anmeldung ihrer eigenen Gesellschaft selb
    uv run werkzeuge/lohnsteuer.py <datei>.yaml
    ```
    Rechne niemals selbst nach und schätze keine Beträge. Gilt nur, was der Rechner ausgibt.
-5. **Belege erzeugen.** `uv run werkzeuge/lohnbelege.py <akte>/angaben/JJJJ-MM.yaml <akte>/belege/JJJJ` schreibt Ausfüllhilfe, Verdienstabrechnung und Lohnkonto.
+5. **Buchen und Belege erzeugen.** `uv run werkzeuge/lohnbelege.py <akte>/angaben/JJJJ-MM.yaml <akte>/belege/JJJJ` hängt den Monat an das Lohnjournal an und schreibt Ausfüllhilfe, Verdienstabrechnung und die Lesefassung des Lohnkontos (`rechner.md`). Fehlen Zahltag oder Stammdaten, entstehen nur Entwürfe; nenne der Person, was fehlt. Bricht das Skript ab, weil der Monat schon anders gebucht ist, überschreibe nichts: Kläre mit der Person, ob eine Korrektur gewollt ist, und rufe dann mit `--korrektur` auf. Ändere Journal und Stammdaten nie von Hand.
 6. **Übergeben.** Zeige die Werte mit den Kennzahlen aus `rechner.md` und sage dazu, dass die Kennzahlen am ELSTER-Formular des Jahres zu prüfen sind. Nenne Abgabe- und Zahlungsfrist aus `fristen-nachweise.md`. Gib den Hinweis des Rechners zu 2027 wörtlich weiter, wenn er erscheint.
-7. **Ablegen.** Erinnere daran, das Übertragungsprotokoll aus ELSTER neben Lohnkonto und Verdienstabrechnung abzulegen.
+7. **Ablegen und sichern.** Erinnere daran, das Übertragungsprotokoll aus ELSTER neben Lohnkonto und Verdienstabrechnung abzulegen. Prüfe mit `uv run werkzeuge/lohnbelege.py --pruefen <akte>/belege/JJJJ` die Prüfsummen, committe die Akte und sichere sie, wie es in `verfahrensdokumentation.md` der Akte steht. Fehlt die Verfahrensdokumentation, lege sie aus `akte-vorlage/verfahrensdokumentation.md` an und fülle sie mit der Person aus.
+8. **Jahresende.** Werte für die Lohnsteuerbescheinigung stehen in `lohnkonto-JJJJ.md`. Danach den Export für die Lohnsteuer-Außenprüfung erzeugen: `uv run werkzeuge/lohn_dls.py <akte>/belege/JJJJ JJJJ <akte>/dls`.
 
 ## Abgleich mit dem Steuerbüro
 
