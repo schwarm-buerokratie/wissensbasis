@@ -8,6 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Warnung bei unbekannten Feldern in der Eingabedatei des Lohnsteuer-Rechners: Vorschlag bei Tippfehlern, Hinweis auf die Grenzen bei Dienstwagen, Tantiemen, Einmalzahlungen und ähnlichen Fällen, freier Text unter `notizen:`. Der Rechner zeigt das Ergebnis „unter Vorbehalt“ mit Exit-Code 2, das Belegskript bucht erst nach `--trotz-warnung` und vermerkt das in den Belegen, Rechenfälle müssen ohne Warnung durchlaufen.
 - Lücken des Lohnmoduls als Blöcke `schwarm:luecke` in `module/lohnsteuer-anmeldung/luecken.md` (sieben Einträge aus den `grenzen`, bekannt oder vermutet). `pruefen.py` prüft die Blöcke und erwartete Lücken in Testfällen, die Vorjahresprobe meldet Monate unter einer Lücke als „nicht abgedeckt“. Vorlage `luecken.md` im Skill `modul-bauen`.
 - Werkzeug `vorjahresprobe.py`: alte Lohnabrechnungen per Layout-Vorlage lesen (ADDISON Lohn, ohne Sprachmodell), Plausibilität prüfen, mit dem Rechner nachrechnen, Abweichungen vorsortieren, Ansicht und Abdeckungsvorschlag ohne Beträge. Konzept um „Wer was macht“ und die Erfahrungen der ersten Probe ergänzt; echte Daten gehen nicht an die BMF-Testschnittstelle. Erster Eintrag in `abdeckung.md` des Lohnmoduls (Blocktyp `schwarm:abdeckung`), Stolperstein „Basisbeitrag steht nicht auf den Unterlagen des Steuerbüros“.
 - Abschnitt „Programmumfang und Grenzen“ in der Beschreibung des Lohnsteuer-Rechners (§ 87c Abs. 2 AO), Prüfprotokoll mit Programmauflistung je Freigabe über `pruefen.py --protokoll` (§ 87c Abs. 3 AO).

@@ -13,10 +13,14 @@ The input format is described in module/lohnsteuer-anmeldung/rechner.md.
 Nothing leaves the machine except with --bmf, which sends the PAP inputs to
 bmf-steuerrechner.de. The BMF allows that interface for testing only, so use
 it with invented test cases, never with real salary data.
+
+Exit codes: 0 result without warnings, 2 result with warnings (unknown fields
+in the input, see "Programmumfang und Grenzen"), 1 error or wrong usage.
 """
 
 from __future__ import annotations
 
+import difflib
 import sys
 import urllib.parse
 import urllib.request
@@ -56,6 +60,88 @@ class InputError(ValueError):
     pass
 
 
+# Every field the payroll tools read from an input file (rechner.md). Anything
+# else gives a warning above the result: a typo in an optional field or a case
+# the calculator does not cover can make a plausible result wrong. It stays a
+# warning because many unknown fields are harmless; lohnbelege.py only books
+# with warnings after an explicit --trotz-warnung.
+KNOWN_FIELDS = {
+    # wage tax calculation (lohnsteuer.py)
+    "monat", "monate", "bruttolohn_monat", "steuerklasse", "kinderfreibetraege",
+    "kirchensteuer", "bundesland", "krankenversicherung", "pkv_basisbeitrag_monat",
+    "steuerpflichtiger_kv_zuschuss_monat", "steuerfreier_kv_zuschuss_monat",
+    "geburtsjahr", "rentenversicherungspflichtig", "arbeitslosenversichert",
+    "freibetrag_monat", "hinzurechnung_monat", "kv_zusatzbeitrag_prozent",
+    "pv_kinderlos_zuschlag", "pv_kinderabschlaege",
+    # payroll account and documents (lohnbelege.py, lohnkonto.py)
+    "zahltag", "anmeldezeitraum", "elstam_abruf", "steuerfreier_sachbezug_monat",
+    "arbeitgeber", "arbeitnehmer", "sachbezug",
+    # free text, never read
+    "notizen",
+}
+KNOWN_NESTED = {
+    "arbeitgeber": {"name", "strasse", "plz", "ort", "steuernummer", "finanzamt", "bufa_nr"},
+    "arbeitnehmer": {
+        "personalnummer", "steuer_id", "vorname", "nachname", "geburtsname", "titel",
+        "strasse", "plz", "ort", "land", "geburtsdatum", "geschlecht", "eintritt",
+        "austritt", "berufsbezeichnung",
+    },
+    "sachbezug": {"bezeichnung", "abgabeort", "entgelt"},
+}
+# Cases the calculator deliberately leaves out (modul.yaml, grenzen).
+UNSUPPORTED = {
+    ("dienstwagen", "firmenwagen", "kfz"): "Dienstwagen",
+    ("tantieme", "bonus", "praemie"): "Tantiemen und Boni",
+    ("einmal", "sonstige_bezuege", "sonstiger_bezug", "weihnacht", "urlaubsgeld"):
+        "Einmalzahlungen und sonstige Bezüge",
+    ("abfindung",): "Abfindungen",
+    ("altersversorgung", "direktversicherung", "pensionszusage", "pension"):
+        "betriebliche Altersversorgung und Pensionszusagen",
+    ("faktor",): "das Faktorverfahren",
+}
+LIMITS_HINT = (
+    "deckt der Rechner nicht ab (siehe Programmumfang und Grenzen in "
+    "module/lohnsteuer-anmeldung/rechner.md). Hier bitte ein Steuerbüro fragen."
+)
+
+
+def unknown_field(name: str, known: set[str], where: str = "") -> str:
+    label = f"{where}{name}"
+    lower = name.lower()
+    for stems, what in UNSUPPORTED.items():
+        if any(s in lower for s in stems):
+            return f"Feld '{label}': {what} {LIMITS_HINT}"
+    close = difflib.get_close_matches(name, sorted(known), n=1, cutoff=0.75)
+    if close:
+        return f"Unbekanntes Feld '{label}'. Meintest du '{where}{close[0]}'?"
+    return f"Unbekanntes Feld '{label}'. Eigene Anmerkungen gehören unter 'notizen'."
+
+
+def field_warnings(data: dict) -> list[str]:
+    """Warnings for fields the payroll tools do not know (Programmumfang und Grenzen)."""
+    warnings = [unknown_field(k, KNOWN_FIELDS) for k in data if k not in KNOWN_FIELDS]
+    for group, known in KNOWN_NESTED.items():
+        sub = data.get(group)
+        if sub is None:
+            continue
+        if not isinstance(sub, dict):
+            raise InputError(f"Feld '{group}' muss eine Gruppe von Feldern sein")
+        warnings += [unknown_field(k, known, f"{group}.") for k in sub if k not in known]
+    return warnings
+
+
+def warning_block(warnings: list[str]) -> list[str]:
+    if not warnings:
+        return []
+    return [
+        "**Ergebnis unter Vorbehalt.** Die Eingabedatei enthält Felder, die der Rechner nicht liest. "
+        "Ist eines davon für die Lohnsteuer wichtig, stimmt das Ergebnis nicht:",
+        "",
+        *[f"- {w}" for w in warnings],
+        "",
+    ]
+
+
 @dataclass
 class Result:
     month: str
@@ -65,6 +151,7 @@ class Result:
     church_base: Decimal
     church_tax: Decimal
     notes: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
 
 
 def cents(euro) -> int:
@@ -141,6 +228,7 @@ def compute_month(data: dict, month: str) -> Result:
     if year not in PAP_FOR_YEAR:
         raise InputError(f"Für {year} ist kein Programmablaufplan hinterlegt")
     pap_class, note = PAP_FOR_YEAR[year]
+    warnings = field_warnings(data)
     p = pap_inputs(data, year)
     calc = pap_class(**p)
     calc.MAIN()
@@ -156,7 +244,9 @@ def compute_month(data: dict, month: str) -> Result:
     notes = [note] if note else []
     if p["R"] and "bundesland" not in data:
         notes.append("bundesland fehlt, Kirchensteuer mit 9 % gerechnet")
-    return Result(month, p, wage_tax, solidarity, church_base, church_tax, notes)
+    return Result(
+        month, p, wage_tax, solidarity, church_base, church_tax, notes, warnings
+    )
 
 
 def months_of(data: dict) -> list[str]:
@@ -171,7 +261,9 @@ def compute(data: dict) -> list[Result]:
 
 
 def report(results: list[Result]) -> str:
-    lines = ["| Monat | Lohnsteuer | Soli | Kirchensteuer |", "|---|---:|---:|---:|"]
+    warnings = list(dict.fromkeys(w for r in results for w in r.warnings))
+    lines = warning_block(warnings)
+    lines += ["| Monat | Lohnsteuer | Soli | Kirchensteuer |", "|---|---:|---:|---:|"]
     total = [Decimal("0.00")] * 3
     for r in results:
         vals = (r.wage_tax, r.solidarity, r.church_tax)
@@ -193,7 +285,10 @@ def report(results: list[Result]) -> str:
         "\nEingaben für den Programmablaufplan (erster Monat): "
         + ", ".join(f"{k}={v}" for k, v in results[0].pap_inputs.items())
     )
-    return "\n".join(lines)
+    if warnings:
+        lines.append("")
+        lines += warning_block(warnings)
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def check_cases(module_dir: Path) -> tuple[int, int, list[str]]:
@@ -208,6 +303,10 @@ def check_cases(module_dir: Path) -> tuple[int, int, list[str]]:
         except (InputError, KeyError) as exc:
             failed += 1
             errors.append(f"rechenfall {name}: {exc}")
+            continue
+        if result.warnings:
+            failed += 1
+            errors += [f"rechenfall {name}: {w}" for w in result.warnings]
             continue
         got = {
             "lohnsteuer": result.wage_tax,
@@ -233,6 +332,8 @@ def bmf_compare(data: dict) -> int:
     data = data.get("abrechnung", data)  # accept rechenfaelle files too
     month = months_of(data)[0]
     result = compute_month(data, month)
+    for w in result.warnings:
+        print(f"Warnung: {w}")
     query = {"code": BMF_CODE, **{k: str(v) for k, v in result.pap_inputs.items()}}
     url = f"{BMF_INTERFACE}?{urllib.parse.urlencode(query)}"
     with urllib.request.urlopen(url, timeout=30) as resp:
@@ -271,13 +372,14 @@ def main(argv: list[str]) -> int:
     if len(argv) == 1:
         try:
             data = yaml.safe_load(Path(argv[0]).read_text())
-            print(report(compute(data.get("abrechnung", data))))
+            results = compute(data.get("abrechnung", data))
         except InputError as exc:
             print(f"Fehler: {exc}")
             return 1
-        return 0
+        print(report(results), end="")
+        return 2 if any(r.warnings for r in results) else 0
     print(__doc__)
-    return 2
+    return 1
 
 
 if __name__ == "__main__":

@@ -18,7 +18,8 @@ Er läuft lokal. Gehaltsdaten verlassen den Rechner nicht.
 > - Freiwillig gesetzlich Versicherte: Die Vorsorgepauschale ist noch an keinem Rechenfall geprüft.
 > - Kirchensteuer: Kappung und Mindestbeträge einzelner Länder fehlen.
 > - Monate ab Januar 2027 rechnet er vorläufig nach dem PAP 2026. Sobald der PAP 2027 vorliegt, sind sie neu zu rechnen und zu korrigieren.
-> - Unbekannte Felder in der Eingabedatei ignoriert er. Steht dort etwas, das er nicht kennt, ist das Ergebnis für diesen Fall nicht verlässlich.
+>
+> **Unbekannte Felder melden eine Warnung.** Steht in der Eingabedatei ein Feld, das er nicht kennt, rechnet er trotzdem, schreibt aber über und unter das Ergebnis „Ergebnis unter Vorbehalt“ mit allen Warnungen und endet mit Exit-Code 2 statt 0. Bei einem Tippfehler schlägt er den gemeinten Namen vor. Bei Dienstwagen, Tantiemen, Einmalzahlungen, Abfindungen, Altersversorgung und Faktorverfahren sagt er, dass er den Fall nicht abdeckt. Das Belegskript bucht mit Warnungen erst nach ausdrücklicher Bestätigung (`--trotz-warnung`). Eigene Anmerkungen gehören unter `notizen:`, das liest er nicht.
 >
 > Die Grenzen des ganzen Moduls stehen in [`modul.yaml`](modul.yaml) unter `grenzen:`.
 
@@ -88,6 +89,8 @@ Das Skript nimmt die Beträge aus dem Rechner, bucht den Monat ins Lohnkonto und
 | `JJJJ-MM_verdienstabrechnung.md` | Abrechnung in Textform für die beschäftigte Person |
 | `JJJJ-MM_korrektur-N.md` | Korrekturabrechnung, nur bei `--korrektur` |
 
+Meldet der Rechner unbekannte Felder, legt das Skript nichts an und nennt die Felder. Spielen sie für die Lohnsteuer keine Rolle, bestätigt man mit `--trotz-warnung`. Dann tragen Abrechnung, Ausfüllhilfe und die Bemerkung im Lohnjournal den Vermerk „mit Warnungen erstellt“ samt Liste der Felder.
+
 Neben den Feldern für den Rechner liest es:
 
 | Feld | Pflicht | Bedeutung |
@@ -100,6 +103,8 @@ Neben den Feldern für den Rechner liest es:
 | `sachbezug.bezeichnung`, `abgabeort`, `entgelt` | bei Sachbezug | einzelne Angabe zum Sachbezug (§ 4 Abs. 2 Nr. 3 LStDV) |
 | `elstam_abruf` | nein | Datum des letzten ELStAM-Abrufs |
 | `anmeldezeitraum` | nein | `monat` (Standard), `quartal` oder `jahr` |
+| `steuerfreier_sachbezug_monat` | nein | steuerfreier Sachbezug bis 50 € im Monat, verlangt `sachbezug.bezeichnung` |
+| `notizen` | nein | freier Text, wird nicht ausgewertet |
 
 Ein ausgedachtes Beispiel liegt in [beispiel-abrechnung.yaml](beispiel-abrechnung.yaml).
 

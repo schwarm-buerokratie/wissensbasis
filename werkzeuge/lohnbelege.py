@@ -14,6 +14,8 @@ Options:
                          (default: the corrected month itself, which means a
                          berichtigte Anmeldung for that month)
   --zahltag JJJJ-MM-TT   payment date of the correction (default: zahltag)
+  --trotz-warnung        book although the input file has unknown fields;
+                         slips, fill-in aid and journal get a note saying so
 
 Writes into ZIELORDNER:
   stammdaten-JJJJ.csv           master data, one row per change (append only)
@@ -25,7 +27,9 @@ Writes into ZIELORDNER:
   JJJJ-MM_korrektur-N.md        slip for a correction
 
 Without a payment date (zahltag) or with master data missing, only drafts are
-written and nothing is booked. Amounts come from werkzeuge/lohnsteuer.py.
+written and nothing is booked. Unknown fields in the input file stop the run
+until they are fixed or confirmed with --trotz-warnung. Amounts come from
+werkzeuge/lohnsteuer.py.
 Keep the input file and the output folder outside the repository.
 """
 
@@ -39,7 +43,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import lohnkonto as lk  # noqa: E402
-from lohnsteuer import InputError, Result, compute  # noqa: E402
+from lohnsteuer import InputError, Result, compute, warning_block  # noqa: E402
 
 D0 = Decimal("0.00")
 
@@ -68,6 +72,17 @@ def person(block: dict) -> str:
     return block.get("name", "")
 
 
+def warned_note(warnings: list[str]) -> list[str]:
+    """Note on documents booked with --trotz-warnung."""
+    if not warnings:
+        return []
+    return [
+        "> **Mit Warnungen erstellt** (`--trotz-warnung`). Diese Felder der Eingabedatei hat der Rechner nicht gelesen:",
+        *[f"> - {w}" for w in warnings],
+        "",
+    ]
+
+
 DRAFT_NOTE = (
     "> **Entwurf.** Nichts ist im Lohnkonto gebucht, weil {why}. "
     "Nach dem Ergänzen in der Eingabedatei neu aufrufen."
@@ -75,7 +90,13 @@ DRAFT_NOTE = (
 
 
 def fill_aid(
-    data: dict, label: str, sums: dict, amended: bool, notes: list[str], draft: str
+    data: dict,
+    label: str,
+    sums: dict,
+    amended: bool,
+    notes: list[str],
+    draft: str,
+    warnings: list[str] = (),
 ) -> str:
     employer = data.get("arbeitgeber", {})
     tax, soli = sums["9000"], sums["9010"]
@@ -84,6 +105,7 @@ def fill_aid(
     lines = [f"# Ausfüllhilfe Lohnsteuer-Anmeldung {label}", ""]
     if draft:
         lines += [DRAFT_NOTE.format(why=draft), ""]
+    lines += warned_note(list(warnings))
     lines += [
         "Vorbereitet aus dem Lohnjournal, nicht übermittelt. Übertragen und absenden macht die Person selbst in Mein ELSTER:",
         "Formulare & Leistungen → Alle Formulare, dort nach „Lohnsteuer-Anmeldung“ suchen und das Jahr des Anmeldezeitraums wählen.",
@@ -128,7 +150,7 @@ def fill_aid(
     return "\n".join(lines) + "\n"
 
 
-def pay_slip(data: dict, r: Result, amounts: dict, draft: str) -> str:
+def pay_slip(data: dict, r: Result, amounts: dict, draft: str, warnings=()) -> str:
     employer = data.get("arbeitgeber", {})
     employee = data.get("arbeitnehmer", {})
     sb = data.get("sachbezug", {}) or {}
@@ -142,6 +164,7 @@ def pay_slip(data: dict, r: Result, amounts: dict, draft: str) -> str:
     lines = [f"# Verdienstabrechnung {r.month}", ""]
     if draft:
         lines += [DRAFT_NOTE.format(why=draft), ""]
+    lines += warned_note(list(warnings))
     lines += [
         f"**Arbeitgeber:** {employer.get('name', '')}, {address(employer)}  ",
         f"**Beschäftigte Person:** {person(employee)}, {address(employee)}  ",
@@ -174,12 +197,18 @@ def pay_slip(data: dict, r: Result, amounts: dict, draft: str) -> str:
 
 
 def correction_slip(
-    data: dict, month: str, count: int, rows: list[dict], filing_label: str
+    data: dict,
+    month: str,
+    count: int,
+    rows: list[dict],
+    filing_label: str,
+    warnings=(),
 ) -> str:
     employee = data.get("arbeitnehmer", {})
     lines = [
         f"# Korrekturabrechnung {month} (Abrechnung Nr. {count})",
         "",
+        *warned_note(list(warnings)),
         f"**Beschäftigte Person:** {person(employee)}  ",
         f"**Gebucht in der Lohnsteuer-Anmeldung:** {filing_label}  ",
         f"**Zahltag der Korrektur:** {rows[0]['zahl_datum']}",
@@ -327,11 +356,19 @@ def verify_folder(folder: Path) -> int:
 
 
 def parse_args(argv: list[str]) -> dict:
-    opts = {"korrektur": False, "anmeldung": None, "zahltag": None, "pos": []}
+    opts = {
+        "korrektur": False,
+        "trotz_warnung": False,
+        "anmeldung": None,
+        "zahltag": None,
+        "pos": [],
+    }
     it = iter(argv)
     for a in it:
         if a == "--korrektur":
             opts["korrektur"] = True
+        elif a == "--trotz-warnung":
+            opts["trotz_warnung"] = True
         elif a in ("--anmeldung", "--zahltag"):
             opts[a[2:]] = next(it, None)
         elif a == "--pruefen":
@@ -363,6 +400,14 @@ def main(argv: list[str]) -> int:
         rhythm = data.get("anmeldezeitraum", "monat")
     except (InputError, lk.LedgerError) as exc:
         print(f"Fehler: {exc}")
+        return 1
+    warnings = list(dict.fromkeys(w for r in results for w in r.warnings))
+    if warnings and not opts["trotz_warnung"]:
+        print("\n".join(warning_block(warnings)))
+        print(
+            "Nichts angelegt. Bitte die Felder in der Eingabedatei korrigieren oder, "
+            "wenn sie für die Lohnsteuer keine Rolle spielen, mit --trotz-warnung bestätigen."
+        )
         return 1
     missing = lk.missing_master(rec, data)
     why = []
@@ -414,7 +459,7 @@ def main(argv: list[str]) -> int:
                     filing,
                     change,
                     opts["korrektur"],
-                    note=pap_label(r),
+                    note=pap_label(r) + ("; mit Warnungen erstellt" if warnings else ""),
                 )
                 if not rows:
                     print(f"{r.month}: schon so gebucht, unverändert")
@@ -429,7 +474,7 @@ def main(argv: list[str]) -> int:
                 filings.setdefault(filing, []).extend(r.notes)
                 if count == 1:
                     slip = target / f"{r.month}_verdienstabrechnung.md"
-                    slip.write_text(pay_slip(data, r, amounts, draft))
+                    slip.write_text(pay_slip(data, r, amounts, draft, warnings))
                 else:
                     if draft:
                         raise lk.LedgerError(
@@ -438,7 +483,12 @@ def main(argv: list[str]) -> int:
                     slip = target / f"{r.month}_korrektur-{count}.md"
                     slip.write_text(
                         correction_slip(
-                            data, r.month, count, rows, lk.period_label(*filing)
+                            data,
+                            r.month,
+                            count,
+                            rows,
+                            lk.period_label(*filing),
+                            warnings,
                         )
                     )
                 written.append(slip)
@@ -459,6 +509,7 @@ def main(argv: list[str]) -> int:
                 lk.is_amended(all_rows, filing),
                 notes,
                 draft,
+                warnings,
             )
         )
         written.append(aid)
@@ -479,6 +530,8 @@ def main(argv: list[str]) -> int:
                 written.append(view)
     else:
         print(f"Entwurf: nichts gebucht, weil {draft}.")
+    if warnings:
+        print("Mit Warnungen erstellt (--trotz-warnung), der Vermerk steht in den Belegen.")
     for p in dict.fromkeys(written):
         print(p)
     return 0
