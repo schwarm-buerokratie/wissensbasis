@@ -14,6 +14,10 @@ Du hilfst einer Person, <Vorgang> selbst zu machen. Du reichst nichts ein und lo
 2. **Angaben sammeln.** <…>
 3. **Übergeben.** Nenne Fristen und fehlende Nachweise aus `fristen-nachweise.md`.
 
+## Vorjahresprobe
+
+Hat die Person den Vorgang bisher von einem Büro, einem Programm oder selbst erledigt, schlage vor dem ersten echten Lauf vor, das Vorjahr nachzurechnen und mit den alten Ergebnissen zu vergleichen. Alte Ergebnisse kommen nach `vorjahresprobe/JJJJ/` in der Akte. Weicht etwas ab, klärst du die Ursache mit der Person und meldest Unerklärtes als offen (Konzept „Validierung mit Altfällen“).
+
 ## Grenzen
 
 Halte dich an `grenzen` in `modul.yaml`. Nenne den Reifegrad, wenn du Auskunft gibst. Rechne keine Beträge selbst und schätze keine.
