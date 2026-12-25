@@ -4,6 +4,8 @@ Jede Regel ergibt ja oder nein. Eine Bedingung über ein Feld, das nicht gefragt
 
 Die Beträge selbst ermittelt keine Regel, sondern der Rechner nach dem amtlichen Programmablaufplan ([rechner.md](rechner.md)).
 
+Jede Regel trägt einen Status ([Entscheidung 0006](../../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md)): `belegt` heißt, sie steht so in der Quelle, die Belege nennen Fundstelle und Zitat. `ausgelegt` heißt, sie ist aus Quellen abgeleitet, der Weg steht in [begruendungen.md](begruendungen.md). `vermutet` heißt, sie ist plausibel, aber nicht belegt. Wendest du eine Regel an, die nicht `belegt` ist, sag das der Person.
+
 ## Ist der Geschäftsführer beherrschend?
 
 ```yaml schwarm:regel
@@ -12,6 +14,8 @@ wenn:
   eine:
     - beteiligung_prozent >= 50
     - sperrminoritaet == ja
+status: ausgelegt
+begruendung: ggf-status
 quellen: [bsg-2018-ggf, bmf-vorsorgepauschale-2025]
 wenn_ja: Du kannst als Gesellschafter alle Beschlüsse verhindern, die dir nicht passen. Nach der Rechtsprechung des Bundessozialgerichts bist du damit selbständig und nicht über die Gesellschaft sozialversichert.
 wenn_nein: Mit weniger als 50 % und ohne echte Sperrminorität bist du in der Regel abhängig beschäftigt und sozialversicherungspflichtig. Das Modul endet hier. Dafür braucht es Meldungen an die Krankenkasse und ein systemgeprüftes Programm.
@@ -28,6 +32,8 @@ wenn:
     - weitere_beschaeftigte == nein
     - rentenversicherungspflichtig == nein
     - sonderverguetungen == nein
+status: ausgelegt
+begruendung: fall-a-umfang
 quellen: [stberg-2, lstdv-1]
 wenn_ja: Fall A. Die Gesellschaft meldet nur Lohnsteuer an, alles geht kostenlos über Mein ELSTER. Du darfst das als Geschäftsführer in eigener Sache selbst machen.
 wenn_nein: Dieser Fall geht über das Modul hinaus. Weitere Beschäftigte brauchen Meldungen an die Sozialversicherung, Sonderbestandteile wie Dienstwagen oder Pensionszusage brauchen eigene Regeln. Bis es dafür Module gibt, ein Steuerbüro oder ein Lohnprogramm nutzen.
@@ -40,6 +46,10 @@ id: anmeldung_monatlich
 wenn:
   alle:
     - lohnsteuer_vorjahr > 5000
+status: belegt
+belege:
+  - {quelle: estg-41a, fundstelle: "Abs. 2 Satz 1", zitat: "Lohnsteuer-Anmeldungszeitraum ist grundsätzlich der Kalendermonat."}
+  - {quelle: estg-41a, fundstelle: "Abs. 1 Satz 1", zitat: "spätestens am zehnten Tag nach Ablauf eines jeden Lohnsteuer-Anmeldungszeitraums"}
 quellen: [estg-41a]
 wenn_ja: Anmeldung jeden Monat bis zum 10. des Folgemonats.
 ```
@@ -50,6 +60,9 @@ wenn:
   alle:
     - lohnsteuer_vorjahr > 1080
     - lohnsteuer_vorjahr <= 5000
+status: belegt
+belege:
+  - {quelle: estg-41a, fundstelle: "Abs. 2 Satz 2 Halbsatz 1", zitat: "Lohnsteuer-Anmeldungszeitraum ist das Kalendervierteljahr, wenn die abzuführende Lohnsteuer für das vorangegangene Kalenderjahr mehr als 1 080 Euro, aber nicht mehr als 5 000 Euro betragen hat"}
 quellen: [estg-41a]
 wenn_ja: Anmeldung einmal im Quartal, bis 10. April, 10. Juli, 10. Oktober und 10. Januar. Der Rechner rechnet trotzdem jeden Monat einzeln, die Anmeldung enthält die Summe der drei Monate.
 ```
@@ -59,6 +72,10 @@ id: anmeldung_jaehrlich
 wenn:
   alle:
     - lohnsteuer_vorjahr <= 1080
+status: belegt
+belege:
+  - {quelle: estg-41a, fundstelle: "Abs. 2 Satz 2 Halbsatz 2", zitat: "Lohnsteuer-Anmeldungszeitraum ist das Kalenderjahr, wenn die abzuführende Lohnsteuer für das vorangegangene Kalenderjahr nicht mehr als 1 080 Euro betragen hat."}
+  - {quelle: estg-41a, fundstelle: "Abs. 2 Satz 3", zitat: "auf einen Jahresbetrag umzurechnen"}
 quellen: [estg-41a]
 wenn_ja: Anmeldung einmal im Jahr bis zum 10. Januar des Folgejahres. Hat die Gesellschaft im Vorjahr erst angefangen, rechnet das Finanzamt die Lohnsteuer auf ein volles Jahr hoch.
 ```
@@ -70,6 +87,8 @@ id: zertifikat_beantragen
 wenn:
   alle:
     - elster_zertifikat == nein
+status: ausgelegt
+begruendung: elster-zugang
 quellen: [elster-registrierung]
 wenn_ja: Zuerst das Organisationszertifikat für die Gesellschaft beantragen. Der Aktivierungscode kommt per Post, rechne mit etwa zwei Wochen. Bis dahin rechnet weiter das Steuerbüro ab.
 ```
@@ -80,6 +99,8 @@ wenn:
   eine:
     - elstam_angemeldet == nein
     - elstam_angemeldet == unbekannt
+status: ausgelegt
+begruendung: elstam-wechsel
 quellen: [estg-39e, elster-elstam]
 wenn_ja: Die Gesellschaft meldet sich in Mein ELSTER für deinen ELStAM-Abruf an (Formular „Anmeldung von Arbeitnehmern“, mit Steuer-ID und Geburtsdatum, Hauptarbeitgeber). Hat bisher das Steuerbüro abgerufen, übernimmt die neue Anmeldung ab dem angegebenen Monat. Mit dem Steuerbüro absprechen, ab wann.
 ```
@@ -92,6 +113,8 @@ wenn:
   alle:
     - beherrschend == ja
     - kv_zuschuss_monat > 0
+status: ausgelegt
+begruendung: kv-zuschuss-ggf
 quellen: [estg-3-62, sgb5-257, bmf-vorsorgepauschale-2025]
 wenn_ja: Der Zuschuss zur Kranken- oder Pflegeversicherung ist bei dir steuerpflichtiger Arbeitslohn, weil die Gesellschaft ihn nicht gesetzlich zahlen muss. Er gehört in den steuerpflichtigen Arbeitslohn, der Rechner zählt ihn dazu. Ist der Zuschuss nicht im Geschäftsführervertrag vereinbart, kann er eine verdeckte Gewinnausschüttung sein. Das mit dem Steuerbüro klären.
 ```
@@ -101,6 +124,11 @@ id: pkv_aus_elstam
 wenn:
   alle:
     - krankenversicherung == privat
+status: belegt
+belege:
+  - {quelle: estg-39, fundstelle: "Abs. 4 Nr. 4 Buchst. b", zitat: "für eine private Krankenversicherung und für eine private Pflege-Pflichtversicherung im Sinne des § 10 Absatz 1 Nummer 3 Satz 1"}
+  - {quelle: estg-39, fundstelle: "Abs. 4a Satz 1", zitat: "Das Versicherungsunternehmen als mitteilungspflichtige Stelle hat dem Bundeszentralamt für Steuern nach Maßgabe des § 93c der Abgabenordnung die in Absatz 4 Nummer 4 genannten Beiträge"}
+  - {quelle: bmf-pkv-datenaustausch, fundstelle: "Rn. 107", zitat: "aus technischen Gründen nicht bzw. nur fehlerhaft als Lohnsteuerabzugsmerkmale gebildet werden"}
 quellen: [estg-39, bmf-pkv-datenaustausch]
 wenn_ja: Seit 2026 kommen die PKV-Beiträge für die Vorsorgepauschale aus den ELStAM, die Versicherung meldet sie selbst. Fehlt der Wert dort, rechnet der Programmablaufplan ohne Beiträge und die Lohnsteuer fällt zu hoch aus. Dann bei der Versicherung nachfragen. Eine Papierbescheinigung ist nur noch als Ersatz in technischen Ausnahmefällen zulässig.
 ```
@@ -112,6 +140,10 @@ id: korrektur_2027
 wenn:
   alle:
     - modul_passt == ja
+status: belegt
+belege:
+  - {quelle: bmf-2026-12-04, fundstelle: "Abs. 2", zitat: "Arbeitgeber haben bis zu einem noch zu bestimmenden Zeitpunkt nach der Bekanntmachung der Programmablaufpläne 2027 die Lohnsteuer entsprechend der Programmablaufpläne 2026"}
+  - {quelle: bmf-2026-12-04, fundstelle: "Abs. 3", zitat: "Nach Ablauf der Übergangsregelungen ist der Lohnsteuerabzug in der Regel zu korrigieren"}
 quellen: [bmf-2026-12-04]
 wenn_ja: Ab Januar 2027 wird vorläufig nach dem Programmablaufplan 2026 gerechnet, weil das Einkommensteuerreformgesetz 2027 noch im Verfahren ist. Sobald das BMF die Pläne für 2027 bekannt gibt, rechnest du die Monate ab Januar neu und korrigierst den Lohnsteuerabzug. Den Termin gibt das BMF dann bekannt.
 ```

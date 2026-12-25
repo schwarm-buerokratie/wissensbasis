@@ -1,7 +1,6 @@
 Quelle: bsg-2018-ggf, BSG, Urteile vom 14.03.2018 (B 12 KR 13/17 R u. a.), Status von Gesellschafter-Geschäftsführern
 Abgerufen: 2026-12-26 von https://www.bsg.bund.de/SharedDocs/Pressemitteilungen/DE/2018/2018_14.html
-SHA-256 des Abrufs: 3166f63fb719c93854b8d0260fc98a3b72e3cd80dffa746e41710cddffec456d
-Satznummern stehen als [1], [2] vor dem Satz.
+SHA-256 des Abrufs: 07f1479db228ef9fa8c9a9bd8fd37d79fdd19a3a6f584d59597584eab1dbe40a
 
 Bundessozialgericht - Pressemitteilungen - Geschäftsführer einer GmbH sind regelmäßig sozialversicherungspflichtig
 Bundessozialgericht

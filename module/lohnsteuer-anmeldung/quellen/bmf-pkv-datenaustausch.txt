@@ -1,7 +1,6 @@
 Quelle: bmf-pkv-datenaustausch, BMF-Schreiben vom 03.06.2025, Datenaustausch zu Beiträgen der privaten Kranken- und Pflegeversicherung
 Abgerufen: 2026-12-26 von https://www.elster.de/elsterweb/attachments/elstam_(arbeitgeber)/2025-06-03-dataustausch-priv-kv-pv-finw-arbeitg-1.pdf
 SHA-256 des Abrufs: 4dd29807f502552a83ec4461ff03925a97fda70b47c980006a2691ee30709c93
-Satznummern stehen als [1], [2] vor dem Satz.
 
 Bundesministerium der Finanzen, 11016 Berlin
 Nur per E-Mail

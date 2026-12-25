@@ -1,7 +1,6 @@
 Quelle: bmf-dls-2017, BMF-Schreiben zur Digitalen LohnSchnittstelle vom 26.05.2017, anzuwenden ab 01.01.2018
 Abgerufen: 2026-12-26 von https://www.bzst.de/SharedDocs/BMF/DE/Downloads/bmf_Schreiben_20170529_DLS.pdf?__blob=publicationFile&v=4
 SHA-256 des Abrufs: 73a053cbff413d081528064741b89b8ac1ee7d066390fff833b9b6b51357c16a
-Satznummern stehen als [1], [2] vor dem Satz.
 
 POSTANSCHRIFT      Bundesministerium der Finanzen, 11016 Berlin
 
