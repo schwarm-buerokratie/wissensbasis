@@ -131,6 +131,25 @@ Auffällig: Abgerechnet nach Verbrauch kostet eine kleine Akte Cent-Beträge. Te
 
 Werkzeuge dafür sind offen und kostenlos: [rclone](https://rclone.org/s3/) setzt die Sperre direkt beim Hochladen (`--s3-object-lock-mode`, `--s3-object-lock-retain-until-date`), [Kopia](https://kopia.io/docs/advanced/ransomware-protection/) kann Object Lock selbst verwalten und Fristen verlängern, restic arbeitet auf gesperrten Buckets, kann dort aber nicht aufräumen.
 
+#### Große US-Anbieter mit Rechenzentrum in Frankfurt
+
+Wer schon ein Konto bei AWS, Microsoft Azure oder Google Cloud hat, kann dort genauso sperren und spart sich die Anmeldung bei einem neuen Anbieter. Preise in USD netto, Region Frankfurt, abgerufen am 25.12.2026.
+
+| Dienst | Archivklasse je GB/Monat | 10 GB über 10 Jahre plus ein Download | Sperre | mit rclone setzbar | AVV |
+|---|---|---|---|---|---|
+| [AWS S3](https://aws.amazon.com/s3/pricing/) eu-central-1 | 0,0018 (Glacier Deep Archive, mind. 180 Tage), Standard 0,0245 | ca. 2,40 | [Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html), Compliance und Governance, Datum je Objekt | ja, dieselben Flags wie oben | [automatisch in den Service Terms](https://aws.amazon.com/service-terms/) |
+| [Azure Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview) Germany West Central | 0,0018 (Archive, mind. 180 Tage), Hot 0,0196 | ca. 2,40 | [Immutable Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview), locked und unlocked, Datum je Version | nein, keine Flags dokumentiert; Sperre über Azure-Werkzeuge | [DPA](https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA) Teil der Verträge |
+| [Google Cloud Storage](https://cloud.google.com/storage/pricing) europe-west3 | 0,0025 (Archive, mind. 365 Tage), Standard 0,023 | ca. 4,70 | [Object Retention Lock](https://docs.cloud.google.com/storage/docs/object-lock) und Bucket Lock | vermutlich über die S3-Schnittstelle, nicht getestet | [CDPA](https://cloud.google.com/terms/data-processing-addendum) Teil des Vertrags |
+
+Für die Sperre haben alle drei Gutachten nach US-Finanzaufsichtsrecht (Cohasset, SEC 17a-4), ein GoBD-Testat habe ich bei keinem gefunden. AWS hat einen [GoBD-Leitfaden](https://aws.amazon.com/de/blogs/germany/leitfaden-zur-gobd-compliance-auf-aws/) ohne Gewähr. Die Archivklassen sind die günstigsten Angebote im ganzen Vergleich, haben aber zwei Haken: Ein Abruf dauert Stunden bis zwei Tage, und wer vor Ablauf der Mindestdauer löscht, zahlt trotzdem. Für eine Akte, die man nur zur Prüfung oder im Schadensfall holt, passt das.
+
+Einordnung:
+
+- **GoBD:** gleichwertig mit den EU-Anbietern, denn für § 146 Abs. 2 AO zählt der Ort der Daten, und der ist Frankfurt.
+- **DSGVO:** Der Mutterkonzern sitzt in den USA, US-Behörden können über den CLOUD Act auch auf Daten in Frankfurt zugreifen. Rechtlich trägt derzeit das EU-US Data Privacy Framework, für das alle drei zertifiziert sind. Die Klage dagegen hat das EuG am 03.09.2025 abgewiesen ([T-553/23](https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A62023TJ0553)), das Rechtsmittel C-703/25 P beim EuGH läuft noch. Fällt das Framework, bleiben Standardvertragsklauseln. Weil die Bündel vor dem Hochladen mit age verschlüsselt werden und der Schlüssel nie beim Anbieter liegt, sieht der Anbieter nur Chiffrat. Serverseitige Verschlüsselung des Anbieters (etwa mit dessen Schlüsselverwaltung) reicht dafür nicht.
+- **Bedienung:** Konto, Rechteverwaltung und Abrechnung sind aufwendiger als bei IONOS. Ein eigener Zugang nur für die Akte mit Schreibrecht auf einen Bucket, und eine Budgetwarnung, gehören dazu.
+- **Empfehlung:** Wer dort schon ein Konto hat, darf es nehmen, am einfachsten AWS, weil rclone die Sperre direkt setzt. Neu anlegen würde ich für eine Akte keines davon. Souveränitätsangebote (AWS European Sovereign Cloud in Brandenburg seit Januar 2026, Delos Cloud) sind auf Behörden und Konzerne zugeschnitten und hier nicht geprüft.
+
 ### b) Cloudspeicher mit Ende-zu-Ende-Verschlüsselung
 
 | Dienst | Preis | 10 Jahre | Standort, Sitz | AVV | Unveränderbarkeit | Hinweis |
@@ -191,6 +210,33 @@ Was dafür zu klären wäre, bevor jemand baut:
 - **Dauer:** Ein Speicherdienst für Akten muss länger leben als die längste Frist, also mindestens zehn Jahre. Regelung für Auflösung oder Insolvenz des Trägers vorab festlegen, etwa Rückgabe aller Bündel und Übergabe an einen anderen Träger.
 - **Haftung:** Was passiert, wenn ein Bündel verloren geht. Die eigene Kopie der Person bleibt deshalb Pflicht, auch im Komfortweg.
 
+### Anbieter wechseln: Umzug eines gesperrten Archivs
+
+Ein Wechsel, etwa von AWS zu IONOS, ist rechtlich möglich und bei diesem Aufbau einfach. Drei Dinge muss man wissen.
+
+**Was die GoBD verlangen.** Bei Systemwechsel oder Auslagerung muss das alte System nicht weiter vorgehalten werden, wenn die Daten mit Metadaten und Verknüpfungen „quantitativ und qualitativ gleichwertig“ überführt werden und das neue System „die gleichen Auswertungen“ erlaubt; nur das Format darf sich ändern, nicht der Inhalt, und „die vorgenommenen Änderungen sind zu dokumentieren“ (GoBD Rz. 142, sonst Rz. 143: Altsystem bis Fristende vorhalten). Änderungen der Verfahrensdokumentation müssen nachvollziehbar bleiben (Rz. 154). Für unsere Bündel ist das leicht: Umgezogen wird dieselbe Datei, Bit für Bit, im selben Format. Ausgewertet wird sie vorher wie nachher mit Git und age auf dem eigenen Rechner, nicht mit Funktionen des Anbieters. Der Speicher ist hier nur ein Ablageort. Die [BStBK-FAQ](https://www.bstbk.de/downloads/bstbk/steuerrecht-und-rechnungslegung/fachinfos/BStBK_FAQ_allgemein_digitale_Aufbewahrung_end.pdf) (Frage 1.2.35) verlangt für Migrationen eine Einzelfallbetrachtung; eine Aussage zu Prüfsummen oder Cloud-Umzügen gibt es von Verwaltung und Kammern nicht.
+
+**Die Sperre zieht nicht mit.** Object Lock hängt am Objekt beim jeweiligen Anbieter. Beim neuen Anbieter entsteht ein neues Objekt, die Sperre wird dort neu gesetzt. Zwei Fehler sind naheliegend:
+
+- Neue Sperre mit frischen zehn Jahren statt mit dem ursprünglichen Enddatum. Richtig ist das alte Datum je Bündel, gelesen aus dem eigenen `siegel.log` oder per `get-object-retention` beim alten Anbieter.
+- Beim alten Anbieter zuerst löschen. Das geht im Compliance-Modus ohnehin nicht. Die alte Kopie bleibt bis zu ihrem Datum gesperrt, eine Lücke im Schutz entsteht also nicht, solange die neue Sperre gesetzt ist, bevor die alte abläuft.
+
+Der Preis dafür: Die alte Kopie kostet weiter Geld, bis sie abläuft. Vorzeitig loswerden lässt sie sich nur über das ganze Konto. Bei AWS ist das Schließen des Kontos laut Doku „the only way“, gelöscht wird nach 90 Tagen ([Kontoschließung](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-closing.html)). Bei Azure scheitert das Löschen des Speicherkontos, solange ein gesperrter Container darin liegt; bei Google blockiert eine automatische Sperre (Lien) das Löschen des Projekts, bis der Inhaber sie entfernt. Für eine kleine Akte geht es um Cent-Beträge, man lässt die alte Kopie also einfach auslaufen. Für den Umzug heißt das außerdem: Bündel je Jahrgang mit eigenem Datum sperren, nicht alles bis zum spätesten Datum, dann laufen die alten Kopien Jahr für Jahr aus.
+
+**Was das Recht beim Wechsel hilft.** Der [Data Act](https://eur-lex.europa.eu/legal-content/DE/TXT/HTML/?uri=CELEX:32023R2854) gilt auch für Speicherdienste. Ab dem 12.01.2027 dürfen Anbieter keine Wechselentgelte mehr verlangen, dazu zählen Entgelte für das Herunterladen der Daten (Art. 29, ErwG 88); bis dahin höchstens die eigenen Kosten. Kündigungsfrist höchstens zwei Monate, danach mindestens 30 Tage zum Abholen (Art. 25 Abs. 2). Nach DSGVO braucht der neue Anbieter einen AVV, der alte muss löschen, „sofern nicht“ eine Pflicht zur Speicherung besteht (Art. 28 Abs. 3 lit. g). Die laufende Sperre ist durch die Aufbewahrungspflicht gedeckt, und der alte Anbieter hält nur Chiffrat. Das Verzeichnis der Verarbeitungstätigkeiten bekommt den neuen Empfänger.
+
+#### Nachweis, dass sich nichts geändert hat
+
+Der Nachweis darf nicht beim Anbieter liegen, sonst zieht er nicht mit um. Protokolle des alten Anbieters (etwa AWS CloudTrail) und dessen eigene Prüfsummen bleiben dort. Der Aufbau dieses Konzepts trägt den Nachweis selbst:
+
+1. **Vorher:** Für jede Datei unter `belege/` steht ein SHA-256-Wert im `siegel.log`, für jedes Bündel der Prüfwert des Chiffrats. Beide sind mit einem Zeitstempel nach RFC 3161 bestätigt, der beweist, dass genau dieser Wert vor dem Umzug existierte.
+2. **Bestand sichern:** Liste aller Objekte beim alten Anbieter mit Größe, Prüfwert und Sperrdatum exportieren und in die Akte legen. Das belegt, dass dort eine Sperre bestand.
+3. **Kopieren und prüfen:** `rclone copy` vom alten zum neuen Ziel mit Sperre auf das ursprüngliche Datum, danach `rclone check --download`, das jede Datei auf beiden Seiten liest und vergleicht.
+4. **Gegen das Siegel prüfen:** Stichprobe oder alle Bündel vom neuen Anbieter holen, Prüfwert gegen `siegel.log` vergleichen, entschlüsseln, `git bundle verify`, Prüfsummen der Belege gegen das Siegel. Stimmen die Werte, ist bewiesen, dass der Inhalt beim neuen Anbieter derselbe ist wie am Tag des Zeitstempels, egal was dazwischen passiert ist.
+5. **Dokumentieren:** Migrationsprotokoll in `verlauf.md` (Datum, alter und neuer Anbieter, Liste der Bündel mit Prüfwert und Sperrdatum, Ergebnis der Prüfung) und neue Fassung von Abschnitt 4 der Verfahrensdokumentation, die alte bleibt in Git sichtbar.
+
+Weil der Nachweis an der Datei hängt und nicht am Speicher, gilt dasselbe für den Umzug von einer Festplatte in die Cloud und zurück. Das ist der eigentliche Vorteil gegenüber einem Archivdienst mit eigenem Format: Dort hängen Nachweis und Auswertung am System, und der Wechsel ist eine echte Migration nach Rz. 142.
+
 ## 4. Gegenüberstellung
 
 | | Eigene Datenträger | EU-Objektspeicher mit Object Lock plus eigene Kopie | E2E-Cloudspeicher | Git-Hoster | Revisionssicheres Archiv |
@@ -242,6 +288,7 @@ Ideen für `werkzeuge/akte.py`, nicht umgesetzt. Alle Befehle arbeiten lokal, ge
 | `akte.py pruefen <akte>` | rechnet die Siegel nach, ruft `git fsck` und die Prüfung der Prüfsummenkette auf, meldet Abweichungen mit Dateinamen | Git |
 | `akte.py fristen <akte>` | liest die Fristen aus dem Modul (`schwarm:frist` mit neuem Feld je Unterlagenart) und zeigt je Datei oder Jahrgang: Frist, Ende, „löschbar ab“, Hinweis auf Ablaufhemmung bei offener Festsetzung. Löscht nie selbst. | nur Python |
 | `akte.py sichern <akte> [ziel]` | erzeugt das verschlüsselte Bündel und kopiert es an die in `akte.yaml` eingetragenen Ziele: Ordner (externe Platte) oder S3 mit Object Lock, Sperrdatum aus `fristen`, Modus aus `modus: test/produktiv`. Prüft danach den Upload. | Git, age; rclone nur für S3-Ziele |
+| `akte.py umziehen <akte> <altes-ziel> <neues-ziel>` | kopiert alle Bündel mit ihrem ursprünglichen Sperrdatum, prüft sie gegen `siegel.log`, exportiert den Bestand des alten Ziels und schreibt das Migrationsprotokoll in `verlauf.md`. Löscht beim alten Ziel nichts. | Git, age, rclone |
 | `akte.py wiederherstellen <bündel>` | holt, entschlüsselt, prüft und entpackt ein Bündel in einen neuen Ordner; dient auch dem jährlichen Test | Git, age |
 | `akte.py export <akte> <jahr>` | stellt für eine Außenprüfung die aufbewahrungspflichtigen Unterlagen eines Jahres unverschlüsselt zusammen (Datenzugriff nach § 147 Abs. 6 AO), Arbeitsdateien bleiben draußen (GoBD Rz. 172) | nur Python |
 
@@ -269,6 +316,9 @@ Dazu kleine Änderungen am Format aus Entscheidung 0003:
 
 - IONOS oder OVHcloud als erstes Ziel für den Komfortweg ist noch nicht entschieden. Vorschlag bleibt IONOS (Preis, Standort Deutschland), OVHcloud als Ausweichziel.
 - Neufassung von § 147 Abs. 2 AO im Bundesgesetzblatt gegenprüfen (bisher nur buzer.de).
+- Ob rclone die Sperre bei Google Cloud über die S3-Schnittstelle setzen kann, ist nicht getestet. Ebenso, was bei Azure und Google nach Kündigung mit gesperrten Daten geschieht.
+- Wie sich die Löschpflicht nach Data Act (Art. 25 Abs. 2 lit. h) zu einer noch laufenden Sperre im Compliance-Modus verhält, sagt keine Quelle.
+- Stand des Rechtsmittels C-703/25 P zum Data Privacy Framework im Dezember 2026 ist nicht geprüft.
 - Ob ein EU-Speicherort bei einem Vertragspartner mit Sitz in der Schweiz oder den USA (Exoscale, pCloud, Backblaze) unter § 146 Abs. 2a AO fällt, ist nicht geklärt.
 - Kündigungsfristen und Regeln zur Datenrückgabe bei Vertragsende sind bei keinem Anbieter geprüft.
 - Preise von Scaleway und STACKIT sowie AVV bei Exoscale, STACKIT und Filen sind ungeprüft.
