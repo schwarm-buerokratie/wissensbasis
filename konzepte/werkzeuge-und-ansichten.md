@@ -19,6 +19,17 @@ Werkzeuge lesen die Akte, rechnen und bauen eine Ansicht für den Menschen. Der 
 | Kein Betrieb | Keine Web-Anwendung, kein Server, keine Anmeldung, nichts zu hosten. Wer das Repository hat, hat alles. |
 | Spätere Oberfläche | Dieselben Werkzeuge und Ansichten lassen sich später in eine Anwendung einbetten, ohne die Logik neu zu schreiben. |
 
+## Zwei Ebenen: Erfassen und Verarbeiten
+
+Die Arbeitsteilung hängt davon ab, was gerade passiert.
+
+| Ebene | Was passiert | Rolle des Sprachmodells | Datensparsamkeit |
+|---|---|---|---|
+| **Erfassen** | Die Person bringt Daten ein: erzählt, lädt einen Bescheid hoch, beantwortet Fragen. Die Daten müssen verstanden, eingeordnet und in die richtige Form gebracht werden, etwa beim Anlegen eines Beschäftigtenprofils. | groß: Freitext und Dokumente verstehen, nachfragen, Widersprüche erkennen, erklären, welche Angabe wofür gebraucht wird | nicht künstlich einschränken. Wer hier alles am Modell vorbeischleust, verliert genau den Nutzen, für den es da ist. Die Person wählt die Schutzstufe; einzelne Kennnummern lassen sich trotzdem am Modell vorbei eingeben (siehe Formulare). |
+| **Verarbeiten** | Gespeicherte Daten werden in einem Ablauf geladen: Monat buchen, Anmeldung vorbereiten, prüfen, siegeln, sichern | klein: Werkzeug aufrufen, Rückmeldung deuten, nächsten Schritt erklären | hoch, und das kostet nichts. Werkzeuge lesen die Akte, der Agent bekommt nur Zustände und Pfade. |
+
+Der Schwerpunkt dieses Konzepts liegt auf der zweiten Ebene. Bei der ersten sind Ansichten und Formulare ein Angebot, kein Ersatz für das Gespräch.
+
 ## Arbeitsteilung
 
 | Wer | Macht | Macht nicht |
@@ -66,7 +77,11 @@ Der kleinste gemeinsame Nenner ist die Datei im Browser. Sie ist das Mindestmaß
 
 ## Formulare
 
-Formulare sind der Weg, Personendaten in die Akte zu bringen, ohne sie in den Chat zu schreiben. Drei Bauarten, von einfach nach bequem:
+Formulare sind ein Weg, Personendaten in die Akte zu bringen, ohne sie in den Chat zu schreiben. Sie ergänzen das Gespräch beim Erfassen, sie ersetzen es nicht. Sinnvoll sind sie vor allem für einzelne Werte, die der Agent nicht verstehen muss: Steuer-ID, IBAN, Versicherungsnummer, Zugangsdaten.
+
+Ein vierter Weg kommt oft schon vom Agenten-Programm selbst: Manche Programme haben eine Eingabe für Geheimnisse, etwa für Zugangsschlüssel, deren Wert an ein Werkzeug geht, ohne im Gespräch mit dem Modell zu landen. Wo es das gibt, ist es der einfachste Weg für einzelne Kennnummern. Welche Programme das wie anbieten, wird mit der Darstellung im Agenten-Programm zusammen geprüft.
+
+Drei eigene Bauarten, von einfach nach bequem:
 
 | Bauart | Ablauf | Für |
 |---|---|---|
@@ -80,7 +95,7 @@ Formulare sind der Weg, Personendaten in die Akte zu bringen, ohne sie in den Ch
 
 | Feld | Bedeutung |
 |---|---|
-| `sensibel: true` | Kennnummer, Anschrift, Geburtsdatum: wird nur über Formular oder Vorlage erfasst, der Agent fragt nie nach dem Wert |
+| `sensibel: true` | Kennnummer, Geburtsdatum und Ähnliches: der Agent bietet die Eingabe am Modell vorbei an (Geheimnis-Eingabe des Programms, Formular oder Vorlage). Will die Person den Wert lieber im Gespräch nennen, darf sie das; je nach Schutzstufe weist der Agent einmal auf den Weg der Daten hin |
 | `ziel` | wohin der Wert geschrieben wird, z. B. `angaben/stammdaten.yaml#steuer_id` |
 | `muster` | Prüfregel, z. B. Steuer-ID mit elf Ziffern und Prüfziffer |
 | `gruppe` | welche Fragen zusammen auf ein Formular gehören, z. B. `stammdaten` |
@@ -117,9 +132,10 @@ Prüfregeln laufen im Werkzeug, nicht nur im Browser.
 
 - **Darstellung:** Datei im Browser ist das Mindestmaß, Ziel ist die Anzeige direkt im Agenten-Programm.
 - **Schutzstufen:** gelten für das, was an den Agenten geht, nicht für das, was der Person angezeigt wird. Ansichten zeigen immer echte Werte.
-- **Formulare:** Empfehlung lokaler Empfänger mit Download als Ausweichweg, Beschreibung in `fragen.md` (zur Bestätigung).
+- **Zwei Ebenen:** Beim Erfassen wird das Sprachmodell nicht künstlich eingeschränkt, es soll verstehen, einordnen und nachfragen. Beim Verarbeiten gespeicherter Daten arbeiten Werkzeuge datensparsam.
+- **Formulare:** Angebot für einzelne Werte, die das Modell nicht braucht. Geheimnis-Eingaben der Agenten-Programme zuerst nutzen. Für eigene Formulare Empfehlung lokaler Empfänger mit Download als Ausweichweg, Beschreibung in `fragen.md` (zur Bestätigung).
 
 ## Offene Fragen
 
-- Welche Agenten-Programme können eine lokale HTML-Ansicht direkt anzeigen, und wie spricht ein Werkzeug sie an (Pfad ausgeben, Vorschau-Schnittstelle, Model Context Protocol)?
+- Welche Agenten-Programme können eine lokale HTML-Ansicht direkt anzeigen oder einen Wert am Modell vorbei abfragen, und wie spricht ein Werkzeug sie an (Pfad ausgeben, Vorschau-Schnittstelle, Geheimnis-Eingabe, Model Context Protocol)?
 - Wie viel Formular-Logik (Bedingungen mit `nur_wenn`, Prüfungen) läuft im Browser, wie viel nur im Werkzeug?
