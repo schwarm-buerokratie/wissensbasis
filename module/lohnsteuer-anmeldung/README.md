@@ -26,7 +26,7 @@ Passt etwas davon nicht, sagt dir das Modul das gleich am Anfang.
 4. Es sagt dir, welche Beträge in welche Felder der Lohnsteuer-Anmeldung gehören.
 5. Du überträgst die Werte selbst in Mein ELSTER und schickst ab.
 
-Dazu gehören die [Fristen und Nachweise](fristen-nachweise.md) und die [Stolpersteine](stolpersteine.md) beim Wechsel vom Steuerbüro.
+Dazu gehören die [Fristen und Nachweise](fristen-nachweise.md), die [Stolpersteine](stolpersteine.md) beim Wechsel vom Steuerbüro und die [Lücken](luecken.md), also was das Modul nicht oder noch nicht geprüft abdeckt.
 
 ## Empfohlener Einstieg
 

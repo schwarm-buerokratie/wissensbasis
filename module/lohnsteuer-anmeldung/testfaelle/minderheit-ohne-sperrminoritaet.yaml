@@ -11,3 +11,4 @@ erwartet:
   beherrschend: nein
   modul_passt: nein
   korrektur_2027: nein
+luecken: [sozialversicherungsstatus]

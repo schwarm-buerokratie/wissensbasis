@@ -3,7 +3,7 @@
 - **Stand:** 25.12.2026
 - **Anlass:** Viele Vorgänge, für die ein Modul entsteht, hat bisher ein Steuerbüro oder ein Programm erledigt. Deren Ergebnisse liegen bei den Leuten vor: Verdienstabrechnungen, Anmeldungen, Bescheide. Sie sind eine Prüfquelle, die weder ausgedachte Testfälle noch amtliche Testschnittstellen ersetzen können. Dazu kam die Frage, was bei so einer Prüfung Eingabe und Ausgabe ist, und dass auch Nutzende eines neuen Moduls vor dem ersten echten Lauf ihr Vorjahr nachrechnen wollen.
 - **Bezug:** [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte und Modul), [Entscheidung 0005](../entscheidungen/0005-akte-sichern.md) (Anlauftest), [Entscheidung 0006](../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md) (Herkunft und Nachprüfbarkeit, Blöcke `schwarm:luecke`), [Werkzeuge und Ansichten](werkzeuge-und-ansichten.md), Skill [`modul-bauen`](../skills/modul-bauen/SKILL.md) Schritt 5.4 „Praxisabgleich“.
-- **Status der Inhalte:** Entwurf. Für das Lohnmodul umgesetzt als `werkzeuge/vorjahresprobe.py` (Vorlage für ADDISON Lohn), am 25.12.2026 an einem echten Jahr 2026 erprobt. Erster Abdeckungseintrag in `module/lohnsteuer-anmeldung/abdeckung.md`, Lücken-Blöcke stehen noch aus.
+- **Status der Inhalte:** Entwurf. Für das Lohnmodul umgesetzt als `werkzeuge/vorjahresprobe.py` (Vorlage für ADDISON Lohn), am 25.12.2026 an einem echten Jahr 2026 erprobt. Erster Abdeckungseintrag in `module/lohnsteuer-anmeldung/abdeckung.md`, bekannte Lücken in `module/lohnsteuer-anmeldung/luecken.md`.
 
 ## Kurz gesagt
 
@@ -142,7 +142,7 @@ Wer Beträge trotzdem teilen will, etwa als vollständigen Rechenfall, darf es m
 ## Umsetzungsvorschlag
 
 1. **Lohnmodul als Vorbild, erledigt.** `werkzeuge/vorjahresprobe.py lesen` liest PDFs mit der Vorlage `addison-lohn` (Verdienstabrechnung mit Jahreswerten, Lohnsteuer-Anmeldung, kumuliertes Lohnjournal) und schreibt `alt.yaml` mit Plausibilitätsprüfungen. `vergleichen` rechnet mit `angaben.yaml` nach, schreibt `ergebnis.yaml`, einen Abdeckungsvorschlag und die Ansicht. Beide geben dem Agenten nur einen Status ohne Beträge. Erste Anwendung am 25.12.2026: das Jahr 2026 des Modulpaten mit drei einzelnen Monaten und vier Jahressummen, alle Werte gleich. Ein Eingabewert (PKV-Basisbeitrag) war nur aus dem alten Ergebnis zurückgerechnet und ist als solcher gekennzeichnet. Bei der Erprobung fiel auf, dass die Summenzeile im Lohnjournal gegenüber den Spalten verschoben ist; die Vorlage summiert deshalb die Zeilen je Person und prüft gegen die Summenzeile.
-2. **Lücken im Lohnmodul** als `schwarm:luecke` anlegen, nach Entscheidung 0006. Die `grenzen` aus `modul.yaml` sind der Ausgangspunkt.
+2. **Lücken im Lohnmodul, erledigt.** Sieben Blöcke `schwarm:luecke` in `module/lohnsteuer-anmeldung/luecken.md`, abgeleitet aus den `grenzen` in `modul.yaml`. `pruefen.py` prüft `art` und die Bedingung `wann` gegen die Fragen des Moduls, Testfälle können unter `luecken` erwarten, welche Lücken zutreffen. `vorjahresprobe.py vergleichen` wertet `wann` je Monat aus (auch nach Änderungen im Jahr) und ordnet eine Abweichung in so einem Monat als `nicht_abgedeckt` ein. Stimmen die Beträge dort, nennt das Werkzeug die Lücke trotzdem, denn ein Zufallstreffer ist keine Abdeckung. Lücken mit `wann: immer` hängen an keiner Angabe und bleiben bei der Probe außen vor.
 3. **Vorlage und Skill:** Abschnitt „Vorjahresprobe“ in der Modul-`SKILL.md`-Vorlage, `abdeckung.md` in die Modulvorlage, sobald das Format feststeht.
 4. **Format festschreiben** als Entscheidung, nach der ersten echten Probe.
 
