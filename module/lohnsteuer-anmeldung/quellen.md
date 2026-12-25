@@ -153,3 +153,69 @@ url: https://www.haufe.de/id/beitrag/lohnsteuer-anmeldung-und-beitragsnachweis-v
 fassung: abgerufen 24.12.2026; Kennzahlen vor der Abgabe am ELSTER-Formular des Jahres prüfen
 art: fachliteratur
 ```
+
+## Aufbewahrung und Datenzugriff
+
+```yaml schwarm:quelle
+id: estg-41
+titel: § 41 EStG (Aufzeichnungspflichten beim Lohnsteuerabzug), Lohnkonto und Aufbewahrung bis Ende des sechsten Folgejahres
+url: https://www.gesetze-im-internet.de/estg/__41.html
+fassung: Stand Dezember 2026
+art: gesetz
+```
+
+```yaml schwarm:quelle
+id: lstdv-4
+titel: § 4 LStDV (Lohnkonto), Pflichtinhalte und Abs. 2a Digitale LohnSchnittstelle
+url: https://www.gesetze-im-internet.de/lstdv/__4.html
+fassung: Stand Dezember 2026
+art: verordnung
+```
+
+```yaml schwarm:quelle
+id: ao-147
+titel: § 147 AO (Ordnungsvorschriften für die Aufbewahrung von Unterlagen), Fristen, elektronische Aufbewahrung, Datenzugriff
+url: https://www.gesetze-im-internet.de/ao_1977/__147.html
+fassung: Buchungsbelege 8 Jahre seit 01.01.2025 (Bürokratieentlastungsgesetz IV, Art. 97 § 19a EGAO)
+art: gesetz
+```
+
+```yaml schwarm:quelle
+id: ao-146
+titel: § 146 AO (Ordnungsvorschriften für die Buchführung), Unveränderbarkeit (Abs. 4) und Speicherort im Inland oder in der EU (Abs. 2 bis 2b)
+url: https://www.gesetze-im-internet.de/ao_1977/__146.html
+fassung: Stand Dezember 2026
+art: gesetz
+```
+
+```yaml schwarm:quelle
+id: gobd
+titel: GoBD, BMF-Schreiben vom 28.11.2019, geändert am 11.03.2024 und 14.07.2025
+url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Weitere_Steuerthemen/Abgabenordnung/2025-07-14-GoBD-2-aenderung.pdf?__blob=publicationFile&v=4
+fassung: zweite Änderung vom 14.07.2025
+art: verwaltungsanweisung
+```
+
+```yaml schwarm:quelle
+id: bmf-dls-2017
+titel: BMF-Schreiben zur Digitalen LohnSchnittstelle vom 26.05.2017, anzuwenden ab 01.01.2018
+url: https://www.bzst.de/SharedDocs/BMF/DE/Downloads/bmf_Schreiben_20170529_DLS.pdf?__blob=publicationFile&v=4
+fassung: IV C 5 - S 2386/07/0005:001
+art: verwaltungsanweisung
+```
+
+```yaml schwarm:quelle
+id: bzst-dls
+titel: Digitale LohnSchnittstelle beim BZSt, Datensatzbeschreibung und Beispiel-index.xml
+url: https://www.bzst.de/DE/Unternehmen/Aussenpruefungen/DigitaleLohnschnittstelle/digitalelohnschnittstelle.html
+fassung: Version 2027.1 vom 03.11.2026
+art: amtliche-vorgabe
+```
+
+```yaml schwarm:quelle
+id: sgb6-2
+titel: § 2 SGB VI (Versicherungspflicht selbständig Tätiger), Satz 1 Nr. 9 Selbständige mit einem Auftraggeber
+url: https://www.gesetze-im-internet.de/sgb_6/__2.html
+fassung: Stand Dezember 2026
+art: gesetz
+```

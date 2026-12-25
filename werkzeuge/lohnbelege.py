@@ -2,24 +2,35 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""Create the monthly payroll documents from a payroll input file.
+"""Book a payroll month and create its documents.
 
 Usage:
-  uv run werkzeuge/lohnbelege.py abrechnung.yaml ZIELORDNER
+  uv run werkzeuge/lohnbelege.py abrechnung.yaml ZIELORDNER [Optionen]
+  uv run werkzeuge/lohnbelege.py --pruefen ZIELORDNER
 
-Writes for every month in the input file:
-  JJJJ-MM_ausfuellhilfe.md       values for the Lohnsteuer-Anmeldung in Mein ELSTER
-  JJJJ-MM_verdienstabrechnung.md pay slip in text form (§ 108 GewO)
-and updates lohnkonto-JJJJ.csv (wage account, § 41 EStG, § 4 LStDV).
+Options:
+  --korrektur            book a month again; the difference is appended
+  --anmeldung JJJJ-MM    Lohnsteuer-Anmeldung that takes the correction
+                         (default: the corrected month itself, which means a
+                         berichtigte Anmeldung for that month)
+  --zahltag JJJJ-MM-TT   payment date of the correction (default: zahltag)
 
-Amounts come from werkzeuge/lohnsteuer.py, nothing is computed here except
-sums. Everything stays local. Keep the input file and the output folder outside
-the repository, they contain personal data.
+Writes into ZIELORDNER:
+  stammdaten-JJJJ.csv           master data, one row per change (append only)
+  lohnjournal-JJJJ.csv          wage account bookings (append only, § 41 EStG,
+                                § 4 LStDV); corrections as differences
+  lohnkonto-JJJJ.md             readable wage account, rebuilt from the two
+  <zeitraum>_ausfuellhilfe.md   values for the Lohnsteuer-Anmeldung in Mein ELSTER
+  JJJJ-MM_verdienstabrechnung.md pay slip in text form
+  JJJJ-MM_korrektur-N.md        slip for a correction
+
+Without a payment date (zahltag) or with master data missing, only drafts are
+written and nothing is booked. Amounts come from werkzeuge/lohnsteuer.py.
+Keep the input file and the output folder outside the repository.
 """
 
 from __future__ import annotations
 
-import csv
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -27,23 +38,10 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
+import lohnkonto as lk  # noqa: E402
 from lohnsteuer import InputError, Result, compute  # noqa: E402
 
-LOHNKONTO_FIELDS = [
-    "monat",
-    "zahltag",
-    "steuerklasse",
-    "kinderfreibetraege",
-    "kirchensteuermerkmal",
-    "pkv_basisbeitrag_monat",
-    "steuerpflichtiger_arbeitslohn",
-    "steuerfreie_sachbezuege",
-    "lohnsteuer",
-    "solidaritaetszuschlag",
-    "kirchensteuer",
-    "auszahlung",
-    "pap",
-]
+D0 = Decimal("0.00")
 
 
 def fmt(value: Decimal) -> str:
@@ -52,53 +50,68 @@ def fmt(value: Decimal) -> str:
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def taxable_wage(data: dict) -> Decimal:
-    return Decimal(str(data["bruttolohn_monat"])) + Decimal(
-        str(data.get("steuerpflichtiger_kv_zuschuss_monat", 0))
-    )
-
-
-def payout(data: dict, r: Result) -> Decimal:
-    return taxable_wage(data) - r.wage_tax - r.solidarity - r.church_tax
-
-
 def pap_label(r: Result) -> str:
     return "PAP 2026, vorläufig" if r.notes else "PAP 2026"
 
 
-def fill_aid(data: dict, results: list[Result]) -> str:
+def address(block: dict) -> str:
+    if block.get("strasse"):
+        return (
+            f"{block['strasse']}, {block.get('plz', '')} {block.get('ort', '')}".strip()
+        )
+    return block.get("anschrift", "")
+
+
+def person(block: dict) -> str:
+    if block.get("nachname"):
+        return f"{block.get('vorname', '')} {block['nachname']}".strip()
+    return block.get("name", "")
+
+
+DRAFT_NOTE = (
+    "> **Entwurf.** Nichts ist im Lohnkonto gebucht, weil {why}. "
+    "Nach dem Ergänzen in der Eingabedatei neu aufrufen."
+)
+
+
+def fill_aid(
+    data: dict, label: str, sums: dict, amended: bool, notes: list[str], draft: str
+) -> str:
     employer = data.get("arbeitgeber", {})
-    tax = sum((r.wage_tax for r in results), Decimal("0.00"))
-    soli = sum((r.solidarity for r in results), Decimal("0.00"))
-    church = sum((r.church_tax for r in results), Decimal("0.00"))
-    kirche = data.get("kirchensteuer", "keine")
-    period = (
-        results[0].month
-        if len(results) == 1
-        else f"{results[0].month} bis {results[-1].month}"
-    )
-    lines = [
-        f"# Ausfüllhilfe Lohnsteuer-Anmeldung {period}",
-        "",
-        "Vorbereitet aus dem Rechner, nicht übermittelt. Übertragen und absenden macht die Person selbst in Mein ELSTER:",
+    tax, soli = sums["9000"], sums["9010"]
+    ev, rk = sums["9020"], sums["9021"]
+    total = tax + soli + ev + rk
+    lines = [f"# Ausfüllhilfe Lohnsteuer-Anmeldung {label}", ""]
+    if draft:
+        lines += [DRAFT_NOTE.format(why=draft), ""]
+    lines += [
+        "Vorbereitet aus dem Lohnjournal, nicht übermittelt. Übertragen und absenden macht die Person selbst in Mein ELSTER:",
         "Formulare & Leistungen → Alle Formulare, dort nach „Lohnsteuer-Anmeldung“ suchen und das Jahr des Anmeldezeitraums wählen.",
         "",
         "| Feld im Formular | Kennzahl | Wert |",
         "|---|---|---|",
         f"| Steuernummer | | {employer.get('steuernummer', '(eintragen)')} |",
         f"| Finanzamt | | {employer.get('finanzamt', '(wird aus der Steuernummer ermittelt)')} |",
-        f"| Anmeldungszeitraum | | {period} |",
-        "| Berichtigte Anmeldung | 10 | nein (leer lassen) |",
+        f"| Anmeldungszeitraum | | {label} |",
+        f"| Berichtigte Anmeldung | 10 | {'ja (1 eintragen)' if amended else 'nein (leer lassen)'} |",
         "| Zahl der Arbeitnehmer | 86 | 1 |",
         f"| Summe der einzubehaltenden Lohnsteuer | 42 | {fmt(tax)} |",
         "| Summe der pauschalen Lohnsteuer | 41 | leer |",
         f"| Verbleiben | 48 | {fmt(tax)} (rechnet ELSTER) |",
         f"| Solidaritätszuschlag | 49 | {fmt(soli) if soli else 'leer'} |",
-        f"| Evangelische Kirchensteuer | 61 | {fmt(church) if kirche == 'ev' else 'leer'} |",
-        f"| Römisch-katholische Kirchensteuer | 62 | {fmt(church) if kirche == 'rk' else 'leer'} |",
-        f"| Gesamtbetrag | 83 | {fmt(tax + soli + church)} (rechnet ELSTER) |",
+        f"| Evangelische Kirchensteuer | 61 | {fmt(ev) if ev else 'leer'} |",
+        f"| Römisch-katholische Kirchensteuer | 62 | {fmt(rk) if rk else 'leer'} |",
+        f"| Gesamtbetrag | 83 | {fmt(total)} (rechnet ELSTER) |",
         "",
-        f"**Fällig:** Abgabe und Zahlung bis zum 10. des Monats nach dem Anmeldezeitraum. Zu zahlen: **{fmt(tax + soli + church)} €**.",
+    ]
+    if amended:
+        lines += [
+            "Berichtigte Anmeldung: Die Werte oben sind die **vollständigen neuen Summen** des Zeitraums, nicht nur die Differenz. "
+            "Nachzahlen oder erstattet bekommen wird die Differenz zur ersten Anmeldung.",
+            "",
+        ]
+    lines += [
+        f"**Fällig:** Abgabe und Zahlung bis zum 10. des Monats nach dem Anmeldezeitraum. Zu zahlen: **{fmt(total)} €**.",
         "",
         "Vor dem Absenden prüfen:",
         "",
@@ -106,8 +119,7 @@ def fill_aid(data: dict, results: list[Result]) -> str:
         "- Zeigt ELSTER bei Kennzahl 83 denselben Betrag wie hier?",
         "- Nach dem Absenden das Übertragungsprotokoll speichern und zum Lohnkonto legen.",
     ]
-    notes = dict.fromkeys(n for r in results for n in r.notes)
-    for n in notes:
+    for n in dict.fromkeys(notes):
         lines += ["", f"Hinweis: {n}"]
     lines += [
         "",
@@ -116,116 +128,358 @@ def fill_aid(data: dict, results: list[Result]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def pay_slip(data: dict, r: Result) -> str:
+def pay_slip(data: dict, r: Result, amounts: dict, draft: str) -> str:
     employer = data.get("arbeitgeber", {})
     employee = data.get("arbeitnehmer", {})
-    sachbezug = Decimal(str(data.get("steuerfreier_sachbezug_monat", 0)))
-    taxable = taxable_wage(data)
-    zuschuss = Decimal(str(data.get("steuerpflichtiger_kv_zuschuss_monat", 0)))
-    rows = [
-        ("Gehalt", fmt(Decimal(str(data["bruttolohn_monat"])))),
-    ]
-    if zuschuss:
-        rows.append(("Zuschuss Krankenversicherung, steuerpflichtig", fmt(zuschuss)))
-    if sachbezug:
-        rows.append(("Sachbezug, steuerfrei (§ 8 Abs. 2 Satz 11 EStG)", fmt(sachbezug)))
-    lines = [
-        f"# Verdienstabrechnung {r.month}",
-        "",
-        f"**Arbeitgeber:** {employer.get('name', '')}, {employer.get('anschrift', '')}  ",
-        f"**Beschäftigte Person:** {employee.get('name', '')}, {employee.get('anschrift', '')}  ",
+    sb = data.get("sachbezug", {}) or {}
+    rows = [("Gehalt", amounts["1000"])]
+    if amounts["1010"]:
+        rows.append(("Zuschuss Krankenversicherung, steuerpflichtig", amounts["1010"]))
+    if amounts["1100"]:
+        what = sb.get("bezeichnung", "Sachbezug")
+        rows.append((f"{what}, steuerfrei (§ 8 Abs. 2 Satz 11 EStG)", amounts["1100"]))
+    taxable = amounts["1000"] + amounts["1010"]
+    lines = [f"# Verdienstabrechnung {r.month}", ""]
+    if draft:
+        lines += [DRAFT_NOTE.format(why=draft), ""]
+    lines += [
+        f"**Arbeitgeber:** {employer.get('name', '')}, {address(employer)}  ",
+        f"**Beschäftigte Person:** {person(employee)}, {address(employee)}  ",
         f"**Steuer-ID:** {employee.get('steuer_id', '')} · **Steuerklasse:** {data['steuerklasse']} · "
         f"**Kinderfreibeträge:** {data.get('kinderfreibetraege', 0)} · **Kirche:** {data.get('kirchensteuer', 'keine')}  ",
+        f"**Zahltag:** {data.get('zahltag', 'offen')}  ",
         "**Sozialversicherung:** keine (beherrschender Gesellschafter-Geschäftsführer)",
         "",
         "| Bezüge | Euro |",
         "|---|---:|",
-        *[f"| {a} | {b} |" for a, b in rows],
-        f"| **Gesamtbrutto** | **{fmt(taxable + sachbezug)}** |",
+        *[f"| {a} | {fmt(b)} |" for a, b in rows],
+        f"| **Gesamtbrutto** | **{fmt(taxable + amounts['1100'])}** |",
         f"| davon steuerpflichtig | {fmt(taxable)} |",
         "",
         "| Abzüge | Euro |",
         "|---|---:|",
-        f"| Lohnsteuer | {fmt(r.wage_tax)} |",
-        f"| Solidaritätszuschlag | {fmt(r.solidarity)} |",
-        f"| Kirchensteuer | {fmt(r.church_tax)} |",
+        f"| Lohnsteuer | {fmt(amounts['9000'])} |",
+        f"| Solidaritätszuschlag | {fmt(amounts['9010'])} |",
+        f"| Kirchensteuer | {fmt(amounts['9020'] + amounts['9021'])} |",
+    ]
+    if amounts["9100"]:
+        lines.append(f"| Sachbezug, nicht ausgezahlt | {fmt(amounts['9100'])} |")
+    lines += [
         "",
-        f"**Auszahlung:** {fmt(payout(data, r))} €"
-        + (
-            f" (der Sachbezug von {fmt(sachbezug)} € wird nicht ausgezahlt)"
-            if sachbezug
-            else ""
-        ),
+        f"**Auszahlung:** {fmt(amounts['9900'])} €",
         "",
         f"Berechnet nach dem amtlichen Programmablaufplan ({pap_label(r)}) mit werkzeuge/lohnsteuer.py.",
     ]
     return "\n".join(lines) + "\n"
 
 
-def update_wage_account(path: Path, data: dict, results: list[Result]) -> None:
-    rows: dict[str, dict] = {}
-    if path.exists():
-        with path.open(newline="") as f:
-            rows = {row["monat"]: row for row in csv.DictReader(f)}
-    for r in results:
-        rows[r.month] = {
-            "monat": r.month,
-            "zahltag": str(
-                data.get("zahltag", {}).get(r.month, "")
-                if isinstance(data.get("zahltag"), dict)
-                else data.get("zahltag", "")
+def correction_slip(
+    data: dict, month: str, count: int, rows: list[dict], filing_label: str
+) -> str:
+    employee = data.get("arbeitnehmer", {})
+    lines = [
+        f"# Korrekturabrechnung {month} (Abrechnung Nr. {count})",
+        "",
+        f"**Beschäftigte Person:** {person(employee)}  ",
+        f"**Gebucht in der Lohnsteuer-Anmeldung:** {filing_label}  ",
+        f"**Zahltag der Korrektur:** {rows[0]['zahl_datum']}",
+        "",
+        "Nur die Änderung gegenüber der bisherigen Abrechnung (positiv: mehr, negativ: weniger).",
+        "",
+        "| Lohnart | Differenz in Euro |",
+        "|---|---:|",
+        *[f"| {r['la_bez']} | {fmt(Decimal(r['betrag']))} |" for r in rows],
+        "",
+    ]
+    payout = sum((Decimal(r["betrag"]) for r in rows if r["la_nr"] == "9900"), D0)
+    if payout:
+        what = (
+            "nachzuzahlen"
+            if payout > 0
+            else "zu viel ausgezahlt, wird verrechnet oder zurückgezahlt"
+        )
+        lines.append(f"**Auszahlung:** {fmt(payout)} € ({what})")
+    return "\n".join(lines) + "\n"
+
+
+def wage_account_view(
+    year: str, master_rows: list[dict], journal: list[dict], problems: list[str]
+) -> str:
+    m = master_rows[-1]
+    de = lambda iso: ".".join(reversed(iso.split("-"))) if iso else "–"  # noqa: E731
+    lines = [
+        f"# Lohnkonto {year}",
+        "",
+        "Lesefassung, erzeugt aus `stammdaten-"
+        + year
+        + ".csv` und `lohnjournal-"
+        + year
+        + ".csv`. "
+        "Maßgeblich sind die beiden CSV-Dateien; diese Datei wird bei jedem Lauf neu geschrieben.",
+        "",
+        "Prüfsummenkette: "
+        + ("intakt" if not problems else "**beschädigt**: " + "; ".join(problems)),
+        "",
+        "## Stammdaten (§ 4 Abs. 1 LStDV)",
+        "",
+        "| | |",
+        "|---|---|",
+        f"| Arbeitgeber | {m['ag_name']}, {m['ag_strasse']}, {m['ag_plz']} {m['ag_ort']} |",
+        f"| Steuernummer, Betriebsstättenfinanzamt | {m['ag_steuernummer']}, {m['ag_finanzamt'] or '–'} |",
+        f"| Beschäftigte Person | {m['an_vorname']} {m['an_nachname']}, Personalnummer {m['an_personalnummer']} |",
+        f"| Geburtstag | {de(m['an_geburtsdatum'])} |",
+        f"| Wohnung | {m['an_strasse']}, {m['an_plz']} {m['an_ort']} |",
+        f"| Identifikationsnummer | {m['an_steuer_id']} |",
+        f"| Beschäftigt seit | {de(m['an_eintritt'])} |",
+        f"| Steuerklasse, Kinderfreibeträge, Kirche | {m['steuerklasse']}, {m['kinderfreibetraege']}, {m['konfession']} |",
+        f"| Freibetrag, Hinzurechnung je Monat | {m['freibetrag_monat']}, {m['hinzurechnung_monat']} |",
+        f"| PKV-Basisbeitrag je Monat | {m['pkv_basisbeitrag_monat']} |",
+        f"| Letzter ELStAM-Abruf | {de(m['elstam_abruf'])} |",
+        "",
+    ]
+    if len(master_rows) > 1:
+        lines += ["Änderungen der Stammdaten:", ""]
+        for prev, cur in zip(master_rows, master_rows[1:]):
+            changed = [f for f in lk.MASTER_FIELDS if prev[f] != cur[f]]
+            lines.append(
+                f"- Nr. {cur['aend_zahl']} ab {cur['ab_monat']}, erfasst {cur['erfasst']}: {', '.join(changed)}"
+            )
+        lines.append("")
+    if m["sachbezug_bezeichnung"]:
+        lines += [
+            "## Sachbezug (§ 4 Abs. 2 Nr. 3 LStDV)",
+            "",
+            f"{m['sachbezug_bezeichnung']}, Abgabeort {m['sachbezug_abgabeort'] or '–'}, "
+            f"Entgelt der beschäftigten Person {m['sachbezug_entgelt']} €. Abgabezeitraum: der jeweilige Monat, Wert siehe Spalte Sachbezug.",
+            "",
+        ]
+    groups: dict[tuple, dict] = {}
+    for r in journal:
+        key = (int(r["abr_mon"]), int(r["abr_zahl"]))
+        g = groups.setdefault(key, {"rows": [], "r": r})
+        g["rows"].append(r)
+    lines += [
+        "## Buchungen",
+        "",
+        "| Monat | Abr. | Anmeldung | Zahltag | Steuerbrutto | Sachbezug stfr. | Lohnsteuer | Soli | Kirchensteuer | Auszahlung | erfasst |",
+        "|---|---:|---|---|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    total = {k: D0 for k in ("st", "sb", "lst", "soli", "kist", "aus")}
+    for (mon, count), g in sorted(groups.items()):
+        vals = {
+            "st": sum(
+                (
+                    Decimal(x["betrag"])
+                    for x in g["rows"]
+                    if lk.WAGE_TYPES[x["la_nr"]].taxable
+                ),
+                D0,
             ),
-            "steuerklasse": data["steuerklasse"],
-            "kinderfreibetraege": data.get("kinderfreibetraege", 0),
-            "kirchensteuermerkmal": data.get("kirchensteuer", "keine"),
-            "pkv_basisbeitrag_monat": data.get("pkv_basisbeitrag_monat", ""),
-            "steuerpflichtiger_arbeitslohn": f"{taxable_wage(data):.2f}",
-            "steuerfreie_sachbezuege": f"{Decimal(str(data.get('steuerfreier_sachbezug_monat', 0))):.2f}",
-            "lohnsteuer": f"{r.wage_tax:.2f}",
-            "solidaritaetszuschlag": f"{r.solidarity:.2f}",
-            "kirchensteuer": f"{r.church_tax:.2f}",
-            "auszahlung": f"{payout(data, r):.2f}",
-            "pap": pap_label(r),
+            "sb": lk.total(g["rows"], "1100"),
+            "lst": lk.total(g["rows"], "9000"),
+            "soli": lk.total(g["rows"], "9010"),
+            "kist": lk.total(g["rows"], "9020", "9021"),
+            "aus": lk.total(g["rows"], "9900"),
         }
-    with path.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=LOHNKONTO_FIELDS)
-        writer.writeheader()
-        for month in sorted(rows):
-            writer.writerow(rows[month])
+        for k in total:
+            total[k] += vals[k]
+        r = g["r"]
+        lines.append(
+            f"| {year}-{mon:02d} | {count} | {lk.period_label(int(r['anm_jahr']), int(r['anm_ztr']))} | {r['zahl_datum']} | "
+            + " | ".join(
+                fmt(vals[k]) for k in ("st", "sb", "lst", "soli", "kist", "aus")
+            )
+            + f" | {r['erfasst'][:10]} |"
+        )
+    lines += [
+        "| **Summe** | | | | "
+        + " | ".join(
+            f"**{fmt(total[k])}**" for k in ("st", "sb", "lst", "soli", "kist", "aus")
+        )
+        + " | |",
+        "",
+        "Die Summen sind die Werte für die Lohnsteuerbescheinigung: Nr. 3 Steuerbrutto, Nr. 4 Lohnsteuer, "
+        "Nr. 5 Solidaritätszuschlag, Nr. 6 Kirchensteuer. Korrekturen (Abr. 2 und höher) stehen als Differenz in eigener Zeile.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def verify_folder(folder: Path) -> int:
+    files = sorted(folder.glob("stammdaten-*.csv")) + sorted(
+        folder.glob("lohnjournal-*.csv")
+    )
+    if not files:
+        print(f"Keine Stammdaten oder Lohnjournale in {folder}")
+        return 1
+    bad = 0
+    for f in files:
+        cols = (
+            lk.MASTER_COLUMNS if f.name.startswith("stammdaten") else lk.JOURNAL_COLUMNS
+        )
+        problems = lk.verify(f, cols)
+        print(
+            f"{f.name}: {'intakt' if not problems else 'BESCHÄDIGT'} ({len(lk.read(f))} Zeilen)"
+        )
+        for p in problems:
+            print("  " + p)
+        bad += bool(problems)
+    return 1 if bad else 0
+
+
+def parse_args(argv: list[str]) -> dict:
+    opts = {"korrektur": False, "anmeldung": None, "zahltag": None, "pos": []}
+    it = iter(argv)
+    for a in it:
+        if a == "--korrektur":
+            opts["korrektur"] = True
+        elif a in ("--anmeldung", "--zahltag"):
+            opts[a[2:]] = next(it, None)
+        elif a == "--pruefen":
+            opts["pruefen"] = next(it, None)
+        else:
+            opts["pos"].append(a)
+    return opts
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
+    opts = parse_args(argv)
+    if opts.get("pruefen"):
+        return verify_folder(Path(opts["pruefen"]))
+    if len(opts["pos"]) != 2:
         print(__doc__)
         return 2
-    source, target = Path(argv[0]), Path(argv[1])
+    source, target = Path(opts["pos"][0]), Path(opts["pos"][1])
     data = yaml.safe_load(source.read_text())
     data = data.get("abrechnung", data)
     try:
         results = compute(data)
-    except InputError as exc:
+        rec = lk.master_record(data)
+        zahltag = opts["zahltag"] or data.get("zahltag")
+        pay_date = (
+            lk.iso_date(zahltag, "zahltag")
+            if str(zahltag or "offen") != "offen"
+            else ""
+        )
+        rhythm = data.get("anmeldezeitraum", "monat")
+    except (InputError, lk.LedgerError) as exc:
         print(f"Fehler: {exc}")
         return 1
+    missing = lk.missing_master(rec, data)
+    why = []
+    if not pay_date:
+        why.append("der Zahltag fehlt")
+    if missing:
+        why.append("Stammdaten fehlen: " + ", ".join(missing))
+    draft = " und ".join(why)
+
     target.mkdir(parents=True, exist_ok=True)
-    period = (
-        results[0].month
-        if len(results) == 1
-        else f"{results[0].month}_bis_{results[-1].month}"
-    )
-    written = [target / f"{period}_ausfuellhilfe.md"]
-    written[0].write_text(fill_aid(data, results))
-    for r in results:
-        slip = target / f"{r.month}_verdienstabrechnung.md"
-        slip.write_text(pay_slip(data, r))
-        written.append(slip)
-    by_year: dict[str, list[Result]] = {}
-    for r in results:
-        by_year.setdefault(r.month[:4], []).append(r)
-    for year, items in by_year.items():
-        account = target / f"lohnkonto-{year}.csv"
-        update_wage_account(account, data, items)
-        written.append(account)
-    for p in written:
+    written: list[Path] = []
+    filings: dict[tuple[int, int], list[str]] = {}
+    years = sorted({r.month[:4] for r in results})
+    journals = {y: lk.read(target / f"lohnjournal-{y}.csv") for y in years}
+    try:
+        for y in years:
+            old = target / f"lohnkonto-{y}.csv"
+            if old.exists():
+                print(
+                    f"Hinweis: {old.name} hat das alte Format und wird nicht mehr fortgeschrieben. Maßgeblich ist lohnjournal-{y}.csv."
+                )
+            mpath = target / f"stammdaten-{y}.csv"
+            current = lk.current_master(mpath)
+            first_month = min(r.month for r in results if r.month[:4] == y)
+            if current and all(current[f] == rec[f] for f in lk.MASTER_FIELDS):
+                change = int(current["aend_zahl"])
+            else:
+                change = int(current["aend_zahl"]) + 1 if current else 1
+                if not draft:
+                    lk.append(
+                        mpath,
+                        lk.MASTER_COLUMNS,
+                        [{**rec, "aend_zahl": str(change), "ab_monat": first_month}],
+                    )
+                    written.append(mpath)
+            for r in (r for r in results if r.month[:4] == y):
+                amounts = lk.amounts_for_month(
+                    data, r.wage_tax, r.solidarity, r.church_tax
+                )
+                if opts["anmeldung"]:
+                    filing = lk.filing_period(opts["anmeldung"], rhythm)
+                else:
+                    filing = lk.filing_period(r.month, rhythm)
+                rows, count = lk.plan_booking(
+                    journals[y],
+                    r.month,
+                    amounts,
+                    pay_date or "offen",
+                    filing,
+                    change,
+                    opts["korrektur"],
+                    note=pap_label(r),
+                )
+                if not rows:
+                    print(f"{r.month}: schon so gebucht, unverändert")
+                    continue
+                if not draft:
+                    lk.append(target / f"lohnjournal-{y}.csv", lk.JOURNAL_COLUMNS, rows)
+                    journals[y] = lk.read(target / f"lohnjournal-{y}.csv")
+                else:
+                    journals[y] = journals[y] + [
+                        {**x, "erfasst": "", "nr": ""} for x in rows
+                    ]
+                filings.setdefault(filing, []).extend(r.notes)
+                if count == 1:
+                    slip = target / f"{r.month}_verdienstabrechnung.md"
+                    slip.write_text(pay_slip(data, r, amounts, draft))
+                else:
+                    if draft:
+                        raise lk.LedgerError(
+                            "Eine Korrektur braucht Zahltag und vollständige Stammdaten."
+                        )
+                    slip = target / f"{r.month}_korrektur-{count}.md"
+                    slip.write_text(
+                        correction_slip(
+                            data, r.month, count, rows, lk.period_label(*filing)
+                        )
+                    )
+                written.append(slip)
+    except lk.LedgerError as exc:
+        print(f"Fehler: {exc}")
+        return 1
+
+    all_rows = [row for rows in journals.values() for row in rows]
+    for filing, notes in filings.items():
+        label = lk.period_label(*filing)
+        name = label.replace(", ", "-").replace(". Quartal", "Q").replace(" (Jahr)", "")
+        aid = target / f"{name}_ausfuellhilfe.md"
+        aid.write_text(
+            fill_aid(
+                data,
+                label,
+                lk.filed_sums(all_rows, filing),
+                lk.is_amended(all_rows, filing),
+                notes,
+                draft,
+            )
+        )
+        written.append(aid)
+    if not draft:
+        for y in years:
+            mpath, jpath = (
+                target / f"stammdaten-{y}.csv",
+                target / f"lohnjournal-{y}.csv",
+            )
+            if jpath.exists():
+                problems = lk.verify(mpath, lk.MASTER_COLUMNS) + lk.verify(
+                    jpath, lk.JOURNAL_COLUMNS
+                )
+                view = target / f"lohnkonto-{y}.md"
+                view.write_text(
+                    wage_account_view(y, lk.read(mpath), lk.read(jpath), problems)
+                )
+                written.append(view)
+    else:
+        print(f"Entwurf: nichts gebucht, weil {draft}.")
+    for p in dict.fromkeys(written):
         print(p)
     return 0
 

@@ -45,21 +45,65 @@ geburtsjahr: 1985
 | `freibetrag_monat`, `hinzurechnung_monat` | nein | Freibetrag oder Hinzurechnung laut ELStAM |
 | `kv_zusatzbeitrag_prozent`, `pv_kinderlos_zuschlag`, `pv_kinderabschlaege` | bei gesetzlich | für die Vorsorgepauschale freiwillig gesetzlich Versicherter, noch ungeprüft |
 
-## Belege für den Monat
+## Belege und Lohnkonto für den Monat
 
 ```bash
-uv run werkzeuge/lohnbelege.py ../akten/lohnsteuer-anmeldung/<kurzname>/angaben/2027-01.yaml ../akten/lohnsteuer-anmeldung/<kurzname>/belege/2027
+uv run werkzeuge/lohnbelege.py <akte>/angaben/2027-01.yaml <akte>/belege/2027
 ```
 
-Das Skript nimmt die Beträge aus dem Rechner und schreibt, was sonst ein Lohnprogramm erzeugt:
+Das Skript nimmt die Beträge aus dem Rechner, bucht den Monat ins Lohnkonto und schreibt, was sonst ein Lohnprogramm erzeugt:
 
 | Datei | Wofür |
 |---|---|
-| `JJJJ-MM_ausfuellhilfe.md` | jedes Feld der Lohnsteuer-Anmeldung mit Kennzahl und Wert, dazu Fälligkeit und Prüfpunkte vor dem Absenden |
-| `JJJJ-MM_verdienstabrechnung.md` | Abrechnung in Textform für die beschäftigte Person (§ 108 GewO) |
-| `lohnkonto-JJJJ.csv` | Lohnkonto mit einer Zeile je Monat (§ 41 EStG, § 4 LStDV), ein zweiter Lauf für denselben Monat überschreibt die Zeile |
+| `lohnjournal-JJJJ.csv` | das Lohnkonto (§ 41 EStG, § 4 LStDV): eine Zeile je Lohnart und Abrechnung mit Zahltag, Anmeldezeitraum, Abrechnungszähler, Erfassungszeit und Programmversion. Es wird nur angehängt |
+| `stammdaten-JJJJ.csv` | Stammdaten von Arbeitgeber und beschäftigter Person, eine Zeile je Änderung mit Änderungszähler. Ebenfalls nur angehängt |
+| `lohnkonto-JJJJ.md` | Lesefassung des Lohnkontos mit Stammdatenkopf, Sachbezug, allen Buchungen und den Jahressummen für die Lohnsteuerbescheinigung. Wird bei jedem Lauf neu erzeugt |
+| `<zeitraum>_ausfuellhilfe.md` | jedes Feld der Lohnsteuer-Anmeldung mit Kennzahl und Wert, dazu Fälligkeit und Prüfpunkte vor dem Absenden |
+| `JJJJ-MM_verdienstabrechnung.md` | Abrechnung in Textform für die beschäftigte Person |
+| `JJJJ-MM_korrektur-N.md` | Korrekturabrechnung, nur bei `--korrektur` |
 
-Zusätzlich zu den Feldern unten liest es `zahltag`, `steuerfreier_sachbezug_monat` und die Blöcke `arbeitgeber` (name, anschrift, steuernummer) und `arbeitnehmer` (name, anschrift, steuer_id). Ein ausgedachtes Beispiel liegt in [beispiel-abrechnung.yaml](beispiel-abrechnung.yaml).
+Neben den Feldern für den Rechner liest es:
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `zahltag` | zum Buchen | Tag der Gehaltszahlung, JJJJ-MM-TT. Fehlt er oder steht `offen` da, entstehen nur Entwürfe |
+| `arbeitnehmer.vorname`, `nachname`, `geburtsdatum`, `strasse`, `plz`, `ort`, `steuer_id` | zum Buchen | Kopf des Lohnkontos (§ 4 Abs. 1 Nr. 1 LStDV) |
+| `arbeitnehmer.personalnummer`, `eintritt`, `berufsbezeichnung` | nein | Standard `1`, leer, `Geschäftsführer` |
+| `arbeitgeber.name`, `steuernummer` | zum Buchen | |
+| `arbeitgeber.strasse`, `plz`, `ort`, `finanzamt`, `bufa_nr` | nein | für Abrechnung und DLS |
+| `sachbezug.bezeichnung`, `abgabeort`, `entgelt` | bei Sachbezug | einzelne Angabe zum Sachbezug (§ 4 Abs. 2 Nr. 3 LStDV) |
+| `elstam_abruf` | nein | Datum des letzten ELStAM-Abrufs |
+| `anmeldezeitraum` | nein | `monat` (Standard), `quartal` oder `jahr` |
+
+Ein ausgedachtes Beispiel liegt in [beispiel-abrechnung.yaml](beispiel-abrechnung.yaml).
+
+### Abgeschlossene Monate und Korrekturen
+
+Ein zweiter Lauf für einen gebuchten Monat ändert nichts, wenn dieselben Beträge herauskommen. Weicht die neue Rechnung ab (zum Beispiel weil der PAP 2027 erscheint), bricht das Skript ab, statt zu überschreiben. Mit `--korrektur` hängt es die Differenz als neue Abrechnung an, mit Abrechnungszähler 2, 3 und so weiter:
+
+```bash
+uv run werkzeuge/lohnbelege.py <akte>/angaben/2027-01.yaml <akte>/belege/2027 --korrektur --zahltag 2027-02-26
+```
+
+Ohne `--anmeldung` gehört die Korrektur in den korrigierten Monat selbst. Die Ausfüllhilfe zeigt dann eine berichtigte Anmeldung (Kennzahl 10) mit den neuen Gesamtsummen. Mit `--anmeldung 2027-03` landet die Differenz stattdessen in der Anmeldung für März.
+
+### Prüfsummen
+
+Jede Zeile in Journal und Stammdaten trägt eine Prüfsumme über ihren Inhalt und die Prüfsumme der Zeile davor. Wird eine Zeile nachträglich geändert oder gelöscht, meldet das
+
+```bash
+uv run werkzeuge/lohnbelege.py --pruefen <akte>/belege/2027
+```
+
+Das ersetzt keine Sicherung. Die Akte gehört nach jedem Lauf in ein Versionsarchiv (Git) und zusätzlich an einen zweiten Ort im Inland oder in der EU (siehe Verfahrensdokumentation in der Akte).
+
+### Export für die Lohnsteuer-Außenprüfung
+
+```bash
+uv run werkzeuge/lohn_dls.py <akte>/belege/2027 2027 <akte>/dls
+```
+
+schreibt den Datenbestand des Jahres im Format der Digitalen LohnSchnittstelle (§ 4 Abs. 2a LStDV) nach `<akte>/dls/2027/`: `index.xml`, DTD und sieben CSV-Dateien nach der Datensatzbeschreibung 2027.1 des BZSt ([werkzeuge/dls/](../../werkzeuge/dls/README.md)). Den Export braucht erst ein Prüfer. Ihn einmal im Jahr zu erzeugen und mit abzulegen schadet nicht. Eine Testmöglichkeit der Finanzverwaltung gibt es nicht.
 
 Übermittelt wird nichts. Mein ELSTER hat keine Testumgebung, und die maschinelle Übermittlung ginge nur über die geschlossene ERiC-Bibliothek. Deshalb überträgt die Person die Werte aus der Ausfüllhilfe selbst.
 
@@ -103,3 +147,9 @@ uv run werkzeuge/lohnsteuer.py --bmf module/lohnsteuer-anmeldung/rechenfaelle/<f
 ```
 
 Die Schnittstelle ist laut BMF nur für Programmtests freigegeben. Deshalb ruft sie der Rechner im normalen Betrieb nie auf, und echte Gehaltsdaten gehen dort nicht hin.
+
+Lohnjournal, Korrekturen, Prüfsummen und DLS-Export testet
+
+```bash
+uv run --with pytest --with pyyaml pytest werkzeuge/tests
+```
