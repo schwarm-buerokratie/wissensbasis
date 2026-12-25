@@ -33,6 +33,7 @@ Formularvarianten, Stolpersteine und Testfälle zu bestehenden Modulen brauchen 
 | Rolle | Wie viele | Aufgabe |
 |---|---|---|
 | **Modulpatin oder Modulpate** | genau eine Person je Modul, immer ein Mensch | baut das Modul entlang eines echten Vorgangs auf, am besten des eigenen, plant die Meilensteine, gibt Änderungen frei, steht in den `CODEOWNERS`, reagiert auf Gesetzes- und Formularänderungen |
+| **Bereichspatin oder Bereichspate** | optional, eine Person je Bereich | betreut in einem Modul den Ordner für ein weiteres Rechtsgebiet, etwa die Sozialabgaben im Lohnmodul, mit denselben Pflichten wie die Patin, beschränkt auf diesen Ordner |
 | **Contributor** | beliebig viele | arbeiten in Absprache mit der Patin mit, etwa an einer Formularvariante, einem Bundesland oder einer Fallkonstellation |
 | **Testerinnen und Tester** | beliebig viele | gehen ihren eigenen Vorgang mit dem Modul durch und melden, wo es hakt |
 | **Fachbegleiterin oder Fachbegleiter** | optional, auch mehrere | Personen aus Beratungsstellen, Verbänden oder Verwaltung. Die Patin kann sich mit Fachfragen an sie wenden, sie bewerten das Modul gemeinsam mit ihr. Sie arbeiten nicht im Repository. Eine Organisation wird bei der Person genannt, ist aber selbst keine Rolle |
@@ -81,6 +82,20 @@ Testerinnen und Tester arbeiten mit ihren echten Angaben, genau das macht sie we
 
 Die echten Angaben gehören in die eigene Fallakte, die der Agent zu Beginn des Vorgangs anlegt (`werkzeuge/akte.py`, [Entscheidung 0003](entscheidungen/0003-modul-und-fallakte.md)). Was sich daraus für alle lohnt, kommt verallgemeinert ins Modul: als Stolperstein, Regel, Quelle oder ausgedachter Testfall mit `ausgedacht: true`. Das Prüfskript schlägt an, wenn etwas nach einer echten Steuer-ID, IBAN, Steuer- oder Versicherungsnummer aussieht.
 
+## Module erweitern und Patenschaft abgeben
+
+Ein Modul deckt ein Rechtsgebiet ab, etwa die Lohnsteuer. Wie jemand beschäftigt ist oder in welcher Lage er steckt, ist eine Fallkonstellation darin. Jede Regel steht in dem Modul, zu dessen Rechtsgebiet ihre Rechtsgrundlage gehört, andere Module verweisen darauf ([Entscheidung 0004](entscheidungen/0004-rechtsgebiet-und-patenschaft.md)).
+
+| Erweiterung | Weg |
+|---|---|
+| neuer Fall im selben Rechtsgebiet | Contributor, die Patin gibt frei |
+| neues Rechtsgebiet im selben Vorgang | Bereichspatenschaft für einen eigenen Ordner im Modul |
+| der Bereich lebt eigenständig | eigenes Modul, die Bereichspatin wird Patin |
+
+Eine Änderung, die mehrere Module oder ein gemeinsames Werkzeug berührt, braucht die Freigabe aller betroffenen Patinnen. Aufgeteilt wird erst, wenn eine zweite Person mit einem echten Vorgang dazukommt, nicht vorab.
+
+Wer die Patenschaft abgeben will, schlägt eine Nachfolge vor. Das Kernteam stimmt zu, eine kurze Übergabenotiz im Konzept hält offene Punkte, Fristen und den Stand der Testfälle fest, und `patin` in `modul.yaml` sowie `CODEOWNERS` werden im selben Pull Request umgestellt. Wer abgibt, kann als Contributor bleiben.
+
 ## Wie diese Regeln weiterentwickelt werden
 
-Fristen, parallele Arbeit und Patenwechsel probieren wir mit den ersten Modulen aus. Was sich ändert, halten wir wie andere Entscheidungen schriftlich mit Begründung fest.
+Fristen und parallele Arbeit probieren wir mit den ersten Modulen aus. Was sich ändert, halten wir wie andere Entscheidungen schriftlich mit Begründung fest.
