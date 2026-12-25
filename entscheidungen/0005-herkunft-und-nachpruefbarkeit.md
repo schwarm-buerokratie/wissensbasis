@@ -160,7 +160,7 @@ Daraus folgt für das Projekt:
 - Keine Bezeichnungen wie „KI-Steuerberater“ und keine Zusagen wie „rechtssicher“ oder „geprüft“.
 - In Issues und Discussions werden keine Einzelfälle beantwortet.
 - Das Projekt betreibt keinen gehosteten Agenten, der Fälle anderer bearbeitet. Wer einen Fork als solchen Dienst betreibt, verantwortet die Zulässigkeit selbst.
-- Seit 09.12.2026 gilt das neue Produkthaftungsgesetz, das Software als Produkt erfasst. Freie Software ist nur ausgenommen, wenn sie außerhalb einer Geschäftstätigkeit bereitgestellt wird. Wie sich das auf ein Projekt auswirkt, das neben einer Gesellschaft betrieben wird, klären wir mit einer Fachperson, ebenso die Übertragbarkeit der Smartlaw-Entscheidung auf frei antwortende Agenten.
+- Seit 09.12.2026 gilt das neue Produkthaftungsgesetz, das Software als Produkt erfasst. Freie Software ist ausgenommen, solange sie außerhalb einer Geschäftstätigkeit bereitgestellt wird. Reine Vermögensschäden wie eine falsch berechnete Steuer ersetzt es nicht, ebenso wenig beruflich genutzte Daten. Was das für spätere Ausbaustufen und einen gemeinnützigen Träger bedeutet, steht im Konzept [Träger und Haftung](../konzepte/traeger-und-haftung.md). Die Übertragbarkeit der Smartlaw-Entscheidung auf frei antwortende Agenten klären wir mit einer Fachperson.
 
 ## Übergang
 
@@ -171,5 +171,5 @@ Daraus folgt für das Projekt:
 ## Offen
 
 - Ein Wächter, der Zitate automatisch gegen die verlinkte und die aktuelle Fassung prüft.
-- Klärung mit einer Fachperson für Berufsrecht: Smartlaw und frei antwortende Agenten, Betrieb neben einer Gesellschaft (StBerG, ProdHaftG), Antworten von Maintainern in der Community.
+- Klärung mit einer Fachperson für Berufsrecht: Smartlaw und frei antwortende Agenten, Betrieb neben einer Gesellschaft (StBerG), Träger und Rechtsform (siehe Konzept Träger und Haftung), Antworten von Maintainern in der Community.
 - Ob Prüfvermerke eine Mindestanzahl brauchen, damit ein Modul einen Reifegrad erreicht.
