@@ -8,6 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Herkunft und Nachprüfbarkeit: Regeln mit Status und Begründung als Baum, Quellen in fester Fassung mit Schnappschuss, benannte Lücken, Prüfvermerk, Herkunftsvermerk auf Belegen, Abschnitt „Was wir zusagen und was nicht“ im README (Entscheidung 0005).
 - Module nach Rechtsgebiet, Zuständigkeit nach Rechtsgrundlage, Bereichspatenschaft und Übergabe einer Patenschaft (Entscheidung 0004, MODULWEG.md).
 - Konzept „Welche Daten sieht der Agent?“: Schutzstufen zur Wahl, Pseudonymisierung mit ihren Grenzen, Prüfung am Lohnmodul. Grundsatz: sensibilisieren, nicht erzwingen.
 - Lohnkonto als Journal, das nur angehängt wird, mit Prüfsummenkette, Stammdaten mit Änderungszähler und Korrekturen als Differenz (`werkzeuge/lohnbelege.py`, `werkzeuge/lohnkonto.py`).

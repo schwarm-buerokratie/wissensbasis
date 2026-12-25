@@ -37,6 +37,14 @@ Wissen über Vorgänge veraltet, sobald niemand es pflegt. Deshalb sind diese We
 - Tests und ein Prüf-Agent prüfen Beiträge vor, Patinnen und Paten eines Vorgangs geben sie frei.
 - Wächter melden, wenn sich Gesetze oder Formulare ändern.
 
+## Was wir zusagen und was nicht
+
+Die Schwarm-Bürokratie stellt allgemeine Informationen, Quellen und Rechner bereit. Sie ist weder Rechts- noch Steuerberatung und prüft keinen Einzelfall. Du nutzt sie für deine eigenen Angelegenheiten, prüfst die Ergebnisse selbst und reichst selbst ein. Verantwortlich für eine Einreichung bist du. Bitte beschreib in Issues und Discussions keine persönlichen Fälle, wir beantworten sie nicht.
+
+Wir sagen nicht zu, dass jede Regel richtig und aktuell ist. Die Bereitstellung ist unentgeltlich und ohne Gewährleistung nach Maßgabe der Lizenzen. Gesetzlich zwingende Haftung bleibt unberührt.
+
+Wir sagen zu, dass jede Regel ihre Quelle in einer bestimmten Fassung nennt, dass Auslegungen und Vermutungen als solche gekennzeichnet sind, dass bekannte Lücken benannt werden und dass sich jede erzeugte Zahl bis zur Quelle zurückverfolgen lässt. Der Reifegrad zeigt, wie erprobt ein Modul ist. Wie das umgesetzt ist, steht in [Entscheidung 0005](entscheidungen/0005-herkunft-und-nachpruefbarkeit.md).
+
 ## Zum Weiterlesen
 
 | Dokument | Inhalt |
