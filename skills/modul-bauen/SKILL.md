@@ -134,7 +134,7 @@ Auch Discussions, Issues und Commit-Nachrichten sind öffentlich. Ein Update im 
 ## 9. Abschließen und veröffentlichen
 
 1. `pruefen.py` meldet OK. Die Hinweise zur Herkunft (`--hinweise`) sind abgearbeitet oder im PR begründet.
-2. Ein Mensch, der die Regeln nicht geschrieben hat, liest sie gegen den abgelegten Wortlaut und trägt sich unter `geprueft` ein: `{von: <github-name>, am: <datum>, gegen: <quelle-id>, schnappschuss: <erste zwölf Zeichen des sha256>}`. Ändert sich der Wortlaut, meldet `pruefen.py` den Vermerk als veraltet.
+2. Ein Mensch, der die Regeln nicht geschrieben hat, liest sie gegen den abgelegten Wortlaut, am besten in der Lesefassung: `uv run werkzeuge/lesefassung.py module/<modul-id>` erzeugt `lesefassung.html` mit jeder Regel, ihrer Begründung und den Zitaten samt markierter Stelle im Wortlaut. Er trägt sich danach unter `geprueft` ein: `{von: <github-name>, am: <datum>, gegen: <quelle-id>, schnappschuss: <erste zwölf Zeichen des sha256>}`. Ändert sich der Wortlaut, meldet `pruefen.py` den Vermerk als veraltet.
 3. Statuszeile im `README.md` des Moduls und Zeile in `module/README.md` mit Reifegrad und Stand.
 4. Eintrag in `CHANGELOG.md` unter „Unveröffentlicht“.
 5. Pull Request mit einem Modul je PR. Änderungen am Kern (`werkzeuge/`, Format) gehen getrennt. Schreib hinein, wofür KI-Werkzeuge genutzt wurden ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
