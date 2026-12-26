@@ -43,6 +43,7 @@ wenn_nein: Dieser Fall geht über das Modul hinaus. Weitere Beschäftigte brauch
 
 ```yaml schwarm:regel
 id: anmeldung_monatlich
+titel: Monatlich anmelden
 wenn:
   alle:
     - lohnsteuer_vorjahr > 5000
@@ -56,6 +57,7 @@ wenn_ja: Anmeldung jeden Monat bis zum 10. des Folgemonats.
 
 ```yaml schwarm:regel
 id: anmeldung_vierteljaehrlich
+titel: Vierteljährlich anmelden
 wenn:
   alle:
     - lohnsteuer_vorjahr > 1080
@@ -69,6 +71,7 @@ wenn_ja: Anmeldung einmal im Quartal, bis 10. April, 10. Juli, 10. Oktober und 1
 
 ```yaml schwarm:regel
 id: anmeldung_jaehrlich
+titel: Jährlich anmelden
 wenn:
   alle:
     - lohnsteuer_vorjahr <= 1080
@@ -84,6 +87,7 @@ wenn_ja: Anmeldung einmal im Jahr bis zum 10. Januar des Folgejahres. Hat die Ge
 
 ```yaml schwarm:regel
 id: zertifikat_beantragen
+titel: Organisationszertifikat beantragen
 wenn:
   alle:
     - elster_zertifikat == nein
@@ -95,6 +99,7 @@ wenn_ja: Zuerst das Organisationszertifikat für die Gesellschaft beantragen. De
 
 ```yaml schwarm:regel
 id: elstam_anmelden
+titel: Für den ELStAM-Abruf anmelden
 wenn:
   eine:
     - elstam_angemeldet == nein
@@ -109,6 +114,7 @@ wenn_ja: Die Gesellschaft meldet sich in Mein ELSTER für deinen ELStAM-Abruf an
 
 ```yaml schwarm:regel
 id: zuschuss_steuerpflichtig
+titel: Zuschuss zur Krankenversicherung ist steuerpflichtig
 wenn:
   alle:
     - beherrschend == ja
@@ -121,6 +127,7 @@ wenn_ja: Der Zuschuss zur Kranken- oder Pflegeversicherung ist bei dir steuerpfl
 
 ```yaml schwarm:regel
 id: pkv_aus_elstam
+titel: PKV-Beiträge kommen aus den ELStAM
 wenn:
   alle:
     - krankenversicherung == privat
