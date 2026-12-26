@@ -151,7 +151,7 @@ class Renderer:
         self.reasonings = self.module.blocks["begruendung"]
         self.rule_heading = headings(module_dir, "regeln.md")
         self.reason_heading = headings(module_dir, "begruendungen.md")
-        self.used_sources: list[str] = []
+        self.shown_reasonings: set[str] = set()
         self.missing_quotes = 0
 
     # building blocks
@@ -160,17 +160,6 @@ class Renderer:
         status = status or "ohne Status"
         css = status if status in STATUS_TEXT else "ohne"
         return f'<span class="badge {css}" title="{esc(STATUS_TEXT.get(status, "kein Status angegeben"))}">{esc(status)}</span>'
-
-    def review_note(self, block: dict) -> str:
-        entries = block.get("geprueft") or []
-        if not entries:
-            return '<p class="review none">Noch von keinem Menschen gegen die Quellen geprüft.</p>'
-        items = ", ".join(
-            f"{esc(e.get('von', '?'))} am {esc(e.get('am', '?'))}"
-            for e in entries
-            if isinstance(e, dict)
-        )
-        return f'<p class="review done">Geprüft von {items}.</p>'
 
     def condition(self, cond: str) -> str:
         m = CONDITION.match(cond.strip())
@@ -224,25 +213,46 @@ class Renderer:
         words = rid.replace("_", " ")
         return words[:1].upper() + words[1:]
 
+    def source_facts(self, src: dict, sid: str) -> str:
+        """Version, retrieval and hash of a source, for the folded details."""
+        version = src.get("veroeffentlichung") or src.get("fassung", "")
+        snap = src.get("schnappschuss") or {}
+        if snap.get("pfad"):
+            kept = f'Wortlaut abgelegt in <a href="{esc(snap["pfad"])}">{esc(snap["pfad"])}</a>.'
+            digest = snap.get("sha256", "")
+        elif src.get("abruf_sha256"):
+            kept = "Wortlaut nicht abgelegt, weil nicht sicher gemeinfrei, nur der Hash des Abrufs."
+            digest = src["abruf_sha256"]
+        else:
+            kept = "Wortlaut nicht abgelegt."
+            digest = ""
+        page = f' <a href="{esc(src["url"])}">Quelle online</a>' if src.get("url") else ""
+        return (
+            f'<p class="facts">{esc(src.get("titel", sid))}. Fassung: {esc(version) or "nicht angegeben"}. '
+            f"Abgerufen: {esc(src.get('abgerufen', 'nicht angegeben'))}. {kept}{page}</p>"
+            + (f'<p class="facts">SHA-256 <code>{esc(digest)}</code>, Quellen-ID <code>{esc(sid)}</code></p>' if digest else f'<p class="facts">Quellen-ID <code>{esc(sid)}</code></p>')
+        )
+
     def quote(self, beleg: dict) -> str:
         sid = beleg.get("quelle", "?")
-        self.used_sources.append(sid)
         src = self.sources.get(sid, {})
-        cite = f'<a href="#quelle-{esc(sid)}">{esc(source_name(src, sid))}</a>, {esc(beleg.get("fundstelle", ""))}'
+        name = esc(source_name(src, sid))
+        cite = f"{name}, {esc(beleg.get('fundstelle', ''))}"
+        version = src.get("veroeffentlichung") or ""
+        pending = version.split("noch nicht eingearbeitet:", 1)
+        stale = (
+            f'<p class="stale">Im abgelegten Wortlaut noch nicht eingearbeitet: {esc(pending[1].strip())}</p>'
+            if len(pending) == 2
+            else ""
+        )
+        facts = self.source_facts(src, sid)
         quote = beleg.get("zitat")
         if not quote:
-            reason = (
-                "Wortlaut nicht abgelegt, nur der Hash des Abrufs"
-                if src.get("abruf_sha256")
-                else "ohne Zitat"
+            reason = "nur der Hash des Abrufs ist festgehalten" if src.get("abruf_sha256") else "ohne Zitat"
+            return (
+                f'<div class="cite noquote"><p class="source">{cite} ({reason})</p>{stale}'
+                f'<details class="ctx"><summary>Fassung und Abruf</summary>{facts}</details></div>'
             )
-            link = (
-                f' <a href="{esc(src["url"])}">Seite öffnen</a>'
-                if src.get("url")
-                else ""
-            )
-            return f'<div class="cite noquote"><p class="source">{cite}</p><p class="hint">{reason}.{link}</p></div>'
-        found = ""
         snap = src.get("schnappschuss") or {}
         file = self.dir / snap["pfad"] if snap.get("pfad") else None
         if file and file.is_file():
@@ -251,16 +261,63 @@ class Renderer:
             if spot:
                 found = (
                     f'<details class="ctx"><summary>Im Wortlaut lesen</summary>'
-                    f'<p class="passage">{context(text, *spot)}</p>'
-                    f'<p class="hint">Aus dem abgelegten Wortlaut <a href="{esc(snap["pfad"])}">{esc(snap["pfad"])}</a>, abgerufen {esc(src.get("abgerufen", "?"))}.</p>'
-                    f"</details>"
+                    f'<p class="passage">{context(text, *spot)}</p>{facts}</details>'
                 )
             else:
                 self.missing_quotes += 1
-                found = '<p class="warn">Dieses Zitat steht nicht im abgelegten Wortlaut. <code>pruefen.py</code> meldet das als Fehler.</p>'
+                found = (
+                    '<p class="warn">Dieses Zitat steht nicht im abgelegten Wortlaut. <code>pruefen.py</code> meldet das als Fehler.</p>'
+                    f'<details class="ctx"><summary>Fassung und Abruf</summary>{facts}</details>'
+                )
         else:
-            found = '<p class="hint">Kein Wortlaut abgelegt, das Zitat ist nicht maschinell geprüft.</p>'
-        return f'<div class="cite"><blockquote>„{esc(quote)}“</blockquote><p class="source">{cite}</p>{found}</div>'
+            found = (
+                '<p class="hint">Kein Wortlaut abgelegt, das Zitat ist nicht maschinell geprüft.</p>'
+                f'<details class="ctx"><summary>Fassung und Abruf</summary>{facts}</details>'
+            )
+        return f'<div class="cite"><blockquote>„{esc(quote)}“</blockquote><p class="source">{cite}</p>{stale}{found}</div>'
+
+    def carrier(self, bid: str) -> str | None:
+        """The rule that a reasoning belongs to, if any."""
+        for rid, r in self.module.rules.items():
+            if r.get("begruendung") == bid:
+                return rid
+        return None
+
+    def steps(self, block: dict) -> str:
+        items = []
+        for step in block.get("schritte") or []:
+            if not isinstance(step, dict):
+                continue
+            body = f"<p>{esc(step.get('aussage', ''))}</p>"
+            css = "step"
+            if isinstance(step.get("beleg"), dict):
+                body += self.quote(step["beleg"])
+            elif step.get("verweis"):
+                ref = step["verweis"]
+                rid = self.carrier(ref)
+                target = (
+                    f'bei der Regel <a href="#regel-{esc(rid)}">{esc(self.rule_title(rid))}</a>'
+                    if rid
+                    else f'in <a href="#begruendung-{esc(ref)}">{esc(self.reason_heading.get(ref) or ref)}</a>'
+                )
+                body += f'<p class="ref">Begründet {target}.</p>'
+            elif step.get("schluss"):
+                css = "step conclusion"
+                body = f'<p><span class="label">Daraus folgt:</span> {esc(step.get("aussage", ""))}</p>'
+            items.append(f'<li class="{css}">{body}</li>')
+        return f'<ol class="steps">{"".join(items)}</ol>'
+
+    def open_box(self, block: dict) -> str:
+        if not block.get("offen"):
+            return ""
+        return f'<aside class="open"><h4>Offen</h4><p>{esc(block["offen"])}</p></aside>'
+
+    def review_line(self, *blocks: dict) -> str:
+        entries = [e for b in blocks for e in (b.get("geprueft") or []) if isinstance(e, dict)]
+        if not entries:
+            return '<p class="review none">Noch von keinem Menschen gegen die Quellen geprüft.</p>'
+        items = ", ".join(f"{esc(e.get('von', '?'))} am {esc(e.get('am', '?'))}" for e in entries)
+        return f'<p class="review done">Geprüft von {items}.</p>'
 
     # sections
 
@@ -272,143 +329,56 @@ class Renderer:
             f'<div class="when"><h4>Wenn</h4>{self.conditions(rule.get("wenn"))}</div>',
         ]
         if rule.get("wenn_ja"):
-            parts.append(
-                f'<div class="then"><h4>Dann</h4><p>{esc(rule["wenn_ja"])}</p></div>'
-            )
+            parts.append(f'<div class="then"><h4>Dann</h4><p>{esc(rule["wenn_ja"])}</p></div>')
         if rule.get("wenn_nein"):
-            parts.append(
-                f'<div class="else"><h4>Sonst</h4><p>{esc(rule["wenn_nein"])}</p></div>'
-            )
-        why = []
+            parts.append(f'<div class="else"><h4>Sonst</h4><p>{esc(rule["wenn_nein"])}</p></div>')
+        reasoning = {}
+        tech = f"Regel-ID <code>{esc(rid)}</code> in <code>regeln.md</code>."
         if rule.get("belege"):
-            why.append("".join(self.quote(b) for b in rule["belege"]))
-        if rule.get("begruendung"):
-            bid = rule["begruendung"]
-            title = self.reason_heading.get(bid) or bid
-            these = self.reasonings.get(bid, {}).get("these", "")
-            why.append(
-                f'<p>Das steht so nicht wörtlich in einer Quelle. Die Ableitung: <a href="#begruendung-{esc(bid)}">{esc(title)}</a>.</p>'
-                + (f'<p class="these">{esc(these)}</p>' if these else "")
-            )
-        if not why and rule.get("quellen"):
-            names = ", ".join(
-                f'<a href="#quelle-{esc(s)}">{esc(source_name(self.sources.get(s, {}), s))}</a>'
-                for s in rule["quellen"]
-            )
-            why.append(f"<p>Quellen: {names}. Fundstelle und Zitat fehlen noch.</p>")
-        self.used_sources += list(rule.get("quellen") or [])
-        if why:
-            parts.append(f'<div class="why"><h4>Warum</h4>{"".join(why)}</div>')
-        parts.append(self.review_note(rule))
-        parts.append(
-            f'<details class="tech"><summary>Technische Angaben</summary><p>Regel-ID <code>{esc(rid)}</code> in <code>regeln.md</code>.'
-            + (
-                f' Begründung <code>{esc(rule["begruendung"])}</code>.'
-                if rule.get("begruendung")
-                else ""
-            )
-            + "</p></details>"
-        )
-        parts.append("</article>")
-        return "\n".join(parts)
-
-    def reasoning(self, bid: str, block: dict) -> str:
-        used_by = [
-            rid for rid, r in self.module.rules.items() if r.get("begruendung") == bid
-        ]
-        cited_by = [
-            other
-            for other, b in self.reasonings.items()
-            if any(
-                isinstance(s, dict) and s.get("verweis") == bid
-                for s in b.get("schritte") or []
-            )
-        ]
-        steps = []
-        for step in block.get("schritte") or []:
-            if not isinstance(step, dict):
-                continue
-            body = f"<p>{esc(step.get('aussage', ''))}</p>"
-            css = "step"
-            if isinstance(step.get("beleg"), dict):
-                body += self.quote(step["beleg"])
-            elif step.get("verweis"):
-                ref = step["verweis"]
-                body += f'<p class="ref">Begründet in <a href="#begruendung-{esc(ref)}">{esc(self.reason_heading.get(ref) or ref)}</a>.</p>'
-            elif step.get("schluss"):
-                css = "step conclusion"
-                body = f'<p><span class="label">Daraus folgt:</span> {esc(step.get("aussage", ""))}</p>'
-            steps.append(f'<li class="{css}">{body}</li>')
-        links = []
-        if used_by:
-            links.append(
-                "Trägt die Regel "
-                + ", ".join(
-                    f'<a href="#regel-{esc(r)}">{esc(self.rule_title(r))}</a>'
-                    for r in used_by
-                )
-                + "."
-            )
-        if cited_by:
-            links.append(
-                "Darauf stützt sich auch "
-                + ", ".join(
-                    f'<a href="#begruendung-{esc(c)}">{esc(self.reason_heading.get(c) or c)}</a>'
-                    for c in cited_by
-                )
-                + "."
-            )
-        parts = [
-            f'<article class="reasoning" id="begruendung-{esc(bid)}">',
-            f"<h3>{esc(self.reason_heading.get(bid) or bid)}</h3>",
-            f'<p class="these">{esc(block.get("these", ""))}</p>',
-            f'<p class="links">{" ".join(links)}</p>' if links else "",
-            f'<ol class="steps">{"".join(steps)}</ol>',
-        ]
-        if block.get("offen"):
             parts.append(
-                f'<aside class="open"><h4>Offen</h4><p>{esc(block["offen"])}</p></aside>'
+                '<div class="why"><h4>Warum: steht so in der Quelle</h4>'
+                + "".join(self.quote(b) for b in rule["belege"])
+                + "</div>"
             )
-        parts.append(self.review_note(block))
-        parts.append(
-            f'<details class="tech"><summary>Technische Angaben</summary><p>Begründungs-ID <code>{esc(bid)}</code> in <code>begruendungen.md</code>.</p></details>'
-        )
+        elif rule.get("begruendung"):
+            bid = rule["begruendung"]
+            reasoning = self.reasonings.get(bid, {})
+            self.shown_reasonings.add(bid)
+            tech += f" Begründung <code>{esc(bid)}</code> in <code>begruendungen.md</code>."
+            parts.append(
+                f'<div class="why" id="begruendung-{esc(bid)}"><h4>Warum: abgeleitet in {len([s for s in reasoning.get("schritte") or [] if isinstance(s, dict)])} Schritten</h4>'
+                + (f'<p class="these">{esc(reasoning.get("these", ""))}</p>' if reasoning.get("these") else "")
+                + self.steps(reasoning)
+                + self.open_box(reasoning)
+                + "</div>"
+            )
+        elif rule.get("quellen"):
+            names = ", ".join(esc(source_name(self.sources.get(s, {}), s)) for s in rule["quellen"])
+            parts.append(f'<div class="why"><h4>Warum</h4><p>Quellen: {names}. Fundstelle und Zitat fehlen noch.</p></div>')
+        parts.append(self.review_line(rule, reasoning))
+        parts.append(f'<details class="tech"><summary>Technische Angaben</summary><p>{tech}</p></details>')
         parts.append("</article>")
         return "\n".join(parts)
 
-    def source_row(self, sid: str, src: dict) -> str:
-        version = src.get("veroeffentlichung") or src.get("fassung", "")
-        snap = src.get("schnappschuss") or {}
-        if snap.get("pfad"):
-            kept = f'Wortlaut abgelegt: <a href="{esc(snap["pfad"])}">{esc(snap["pfad"])}</a>'
-            digest = snap.get("sha256", "")
-        elif src.get("abruf_sha256"):
-            kept = "Nur der Hash des Abrufs, der Wortlaut ist nicht sicher gemeinfrei."
-            digest = src["abruf_sha256"]
-        else:
-            kept = "Nicht abgelegt."
-            digest = ""
-        url = (
-            f'<a href="{esc(src["url"])}">{esc(source_name(src, sid))}</a>'
-            if src.get("url")
-            else esc(source_name(src, sid))
-        )
-        return (
-            f'<li id="quelle-{esc(sid)}"><p class="srctitle">{url} <span class="kind">{esc(src.get("art", ""))}</span></p>'
-            f'<p class="srcfull">{esc(src.get("titel", sid))}</p>'
-            f"<details class=\"tech\"><summary>Fassung und Abruf</summary><p>{esc(version)}</p>"
-            f"<p>Abgerufen: {esc(src.get('abgerufen', 'nicht angegeben'))}. {kept}</p>"
-            + (f"<p>SHA-256 <code>{esc(digest)}</code></p>" if digest else "")
-            + f"<p>Quellen-ID <code>{esc(sid)}</code></p></details></li>"
+    def orphan(self, bid: str, block: dict) -> str:
+        """A reasoning no rule points to, shown on its own."""
+        return "\n".join(
+            [
+                f'<article class="reasoning" id="begruendung-{esc(bid)}">',
+                f"<h3>{esc(self.reason_heading.get(bid) or bid)}</h3>",
+                f'<p class="these">{esc(block.get("these", ""))}</p>',
+                self.steps(block),
+                self.open_box(block),
+                self.review_line(block),
+                f'<details class="tech"><summary>Technische Angaben</summary><p>Begründungs-ID <code>{esc(bid)}</code> in <code>begruendungen.md</code>.</p></details>',
+                "</article>",
+            ]
         )
 
     def page(self) -> str:
         meta = self.module.meta
         rules = self.module.rules
-        counts = {
-            s: sum(1 for r in rules.values() if r.get("status") == s)
-            for s in STATUS_TEXT
-        }
+        counts = {s: sum(1 for r in rules.values() if r.get("status") == s) for s in STATUS_TEXT}
         no_status = sum(1 for r in rules.values() if r.get("status") not in STATUS_TEXT)
         reviewed = sum(1 for r in rules.values() if r.get("geprueft"))
 
@@ -420,11 +390,7 @@ class Renderer:
             if heading and len(rids) > 1:
                 rule_html.append(f'<h3 class="group">{esc(heading)}</h3>')
             rule_html += [self.rule(rid, rules[rid]) for rid in rids]
-        reason_html = [self.reasoning(bid, b) for bid, b in self.reasonings.items()]
-        used = [s for s in dict.fromkeys(self.used_sources) if s in self.sources]
-        other = [s for s in self.sources if s not in used]
-        source_html = [self.source_row(s, self.sources[s]) for s in used]
-        other_html = [self.source_row(s, self.sources[s]) for s in other]
+        orphans = [self.orphan(b, blk) for b, blk in self.reasonings.items() if b not in self.shown_reasonings]
 
         level = int(meta.get("reifegrad", 0))
         summary = " · ".join(
@@ -450,17 +416,11 @@ class Renderer:
             version=esc(program_version()),
             summary=esc(summary),
             n_rules=len(rules),
-            n_reasonings=len(self.reasonings),
-            n_sources=len(used),
             reviewed=esc(reviewed_text),
             warn=warn,
             rules="\n".join(rule_html),
-            reasonings="\n".join(reason_html),
-            sources="\n".join(source_html),
-            other_sources=(
-                f'<details class="more"><summary>Weitere {len(other)} Quellen des Moduls</summary><ul class="sources">{"".join(other_html)}</ul></details>'
-                if other
-                else ""
+            orphans=(
+                '<h2 id="begruendungen">Begründungen ohne Regel</h2>\n' + "\n".join(orphans) if orphans else ""
             ),
         )
 
@@ -523,6 +483,8 @@ ul.conds {{ margin: .2rem 0; padding-left: 1.2rem; }}
 blockquote {{ margin: 0; padding: .55rem .9rem; background: var(--quote); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; }}
 .source {{ font-size: .9rem; color: var(--muted); margin: .25rem 0 0 .9rem !important; }}
 .noquote .source {{ margin-left: 0 !important; }}
+.facts {{ font-size: .8rem; color: var(--muted); margin: .3rem 0 0 !important; word-break: break-word; }}
+.stale {{ font-family: system-ui, sans-serif; font-size: .8rem; color: var(--mid); margin: .2rem 0 0 .9rem !important; }}
 .hint {{ font-size: .85rem; color: var(--muted); }}
 .warn {{ font-family: system-ui, sans-serif; font-size: .9rem; color: var(--bad); background: var(--bad-bg); padding: .4rem .7rem; border-radius: 4px; }}
 details {{ margin: .4rem 0 0; }}
@@ -562,24 +524,15 @@ footer {{ margin-top: 3rem; font-size: .82rem; color: var(--muted); }}
 <p>{reviewed}</p>
 {warn}
 <p class="legend"><span class="badge belegt">belegt</span> steht so in der Quelle.
-<span class="badge ausgelegt">ausgelegt</span> aus Quellen abgeleitet, die Ableitung steht unter Begründungen.
+<span class="badge ausgelegt">ausgelegt</span> aus Quellen abgeleitet, die Ableitung steht bei der Regel.
 <span class="badge vermutet">vermutet</span> plausibel, aber nicht belegt.</p>
-<nav><a href="#regeln">Regeln</a><a href="#begruendungen">Begründungen ({n_reasonings})</a><a href="#quellen">Quellen ({n_sources})</a></nav>
 </section>
 
 <h2 id="regeln">Regeln</h2>
+<p>Jede Regel mit ihrer Grundlage: bei belegten Regeln das Zitat, bei ausgelegten die Ableitung Schritt für Schritt. Prüfe eine Regel samt Grundlage in einem Zug, und lies dabei vor allem den Kasten „Offen“.</p>
 {rules}
 
-<h2 id="begruendungen">Begründungen</h2>
-<p>Für jede ausgelegte Regel steht hier der Weg von der Quelle zur Regel, Schritt für Schritt. Lies vor allem den Kasten „Offen“: Dort steht, was nicht belegt ist.</p>
-{reasonings}
-
-<h2 id="quellen">Quellen</h2>
-<p>Die Quellen, auf die sich Regeln und Begründungen stützen, in der Fassung, in der sie abgelegt sind.</p>
-<ul class="sources">
-{sources}
-</ul>
-{other_sources}
+{orphans}
 
 <footer>
 <p>Erzeugt mit {version} aus <code>regeln.md</code>, <code>begruendungen.md</code> und <code>quellen.md</code>.
