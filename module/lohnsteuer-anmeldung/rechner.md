@@ -89,6 +89,8 @@ Das Skript nimmt die Beträge aus dem Rechner, bucht den Monat ins Lohnkonto und
 | `JJJJ-MM_verdienstabrechnung.md` | Abrechnung in Textform für die beschäftigte Person |
 | `JJJJ-MM_korrektur-N.md` | Korrekturabrechnung, nur bei `--korrektur` |
 
+Jede dieser Dateien außer den CSV-Dateien endet mit einem Abschnitt **Herkunft**: Stand der Wissensbasis und des Moduls, die angewendeten Regeln mit Status und Fundstellen und die Quellen in ihrer Fassung mit Abrufdatum und Hash des Wortlauts ([Entscheidung 0006](../../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md), Abschnitt 6). So lässt sich jede Zahl bis zur Vorschrift zurückverfolgen.
+
 Meldet der Rechner unbekannte Felder, legt das Skript nichts an und nennt die Felder. Spielen sie für die Lohnsteuer keine Rolle, bestätigt man mit `--trotz-warnung`. Dann tragen Abrechnung, Ausfüllhilfe und die Bemerkung im Lohnjournal den Vermerk „mit Warnungen erstellt“ samt Liste der Felder.
 
 Neben den Feldern für den Rechner liest es:

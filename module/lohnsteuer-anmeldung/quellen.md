@@ -10,6 +10,9 @@ titel: § 41a EStG (Anmeldung und Abführung der Lohnsteuer)
 url: https://www.gesetze-im-internet.de/estg/__41a.html
 fassung: Stand Dezember 2026, Grenzen 1.080 € und 5.000 €
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-41a.txt, sha256: eb874ab7cb71b021f8c871af5e442b477dd583b24fd219c878ce6f42b478f0a9}
 ```
 
 ```yaml schwarm:quelle
@@ -18,6 +21,9 @@ titel: § 41b EStG (Abschluss des Lohnsteuerabzugs, Lohnsteuerbescheinigung)
 url: https://www.gesetze-im-internet.de/estg/__41b.html
 fassung: Stand Dezember 2026
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-41b.txt, sha256: fd73565c33cb350a862a7a0bf31f48ae120651b284e0501be8944346d93ff915}
 ```
 
 ```yaml schwarm:quelle
@@ -26,6 +32,9 @@ titel: § 39 EStG (Lohnsteuerabzugsmerkmale, Abs. 4 Nr. 4 und Abs. 4a zu PKV-Bei
 url: https://www.gesetze-im-internet.de/estg/__39.html
 fassung: seit 01.01.2026 mit Datenaustausch der PKV-Beiträge
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-39.txt, sha256: dabb4a6fed361b1780e07bd9787dd2762a1208dae01767b89d847c1d6d5c3b12}
 ```
 
 ```yaml schwarm:quelle
@@ -34,6 +43,9 @@ titel: § 39e EStG (Verfahren zur Bildung und Anwendung der elektronischen Lohns
 url: https://www.gesetze-im-internet.de/estg/__39e.html
 fassung: Stand Dezember 2026
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-39e.txt, sha256: 70c7220caa7651a7311ed1b8665b057b01caf5fb7c19de0b67d64dbfce710e9f}
 ```
 
 ```yaml schwarm:quelle
@@ -42,6 +54,9 @@ titel: § 3 Nr. 62 EStG (steuerfreie Zukunftssicherungsleistungen nur bei gesetz
 url: https://www.gesetze-im-internet.de/estg/__3.html
 fassung: Stand Dezember 2026
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-3-62.txt, sha256: 94e9d12fcd91a16dd2b82e0c0aa146bb82c39f4f9981a069cc1a7e321d3410f2}
 ```
 
 ```yaml schwarm:quelle
@@ -50,14 +65,20 @@ titel: § 257 SGB V (Beitragszuschüsse für Beschäftigte)
 url: https://www.gesetze-im-internet.de/sgb_5/__257.html
 fassung: Stand Dezember 2026
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'Stand unbekannt; noch nicht eingearbeitet: G v. 14.12.2026 (BGBl. I Nr. 383), G v. 21.12.2026 (BGBl. I Nr. 411)'
+schnappschuss: {pfad: quellen/sgb5-257.txt, sha256: 11f6f0f9dd16144e47498d2fde93bccde6acbbfd276faf735e04b3444f98d40b}
 ```
 
 ```yaml schwarm:quelle
 id: lstdv-1
-titel: § 1 LStDV (Arbeitnehmer, Arbeitgeber), auch Geschäftsführer einer GmbH beziehen Arbeitslohn
+titel: § 1 LStDV (Arbeitnehmer, Arbeitgeber)
 url: https://www.gesetze-im-internet.de/lstdv/__1.html
 fassung: Stand Dezember 2026
 art: verordnung
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 V v. 19.12.2025 I Nr. 372; noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408)'
+schnappschuss: {pfad: quellen/lstdv-1.txt, sha256: c2358ac715ae8a7604c855b7a22c75ce9e06f7b3e7ec52067f5cc48b0eeb1f9e}
 ```
 
 ```yaml schwarm:quelle
@@ -66,6 +87,9 @@ titel: § 2 StBerG (Hilfeleistung in Steuersachen), Vorbehalt nur für fremde St
 url: https://www.gesetze-im-internet.de/stberg/__2.html
 fassung: Stand Dezember 2026
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: zuletzt geändert durch Art. 1 G v. 29.6.2026 (BGBl. I Nr. 197)
+schnappschuss: {pfad: quellen/stberg-2.txt, sha256: 8274986141c13fb181639f4763b5bd0e55db7bad649e03f36526cfbfb58bf8b3}
 ```
 
 ```yaml schwarm:quelle
@@ -74,6 +98,9 @@ titel: § 240 AO (Säumniszuschläge)
 url: https://www.gesetze-im-internet.de/ao_1977/__240.html
 fassung: Stand Dezember 2026
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 6 G v. 22.10.2026 (BGBl. I Nr. 320); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/ao-240.txt, sha256: 0477c9a949a686f49e5920b1fb4eaa605b4de6e5aabba1d462e70fa1f8611147}
 ```
 
 ## Verwaltung
@@ -84,6 +111,8 @@ titel: Programmablaufplan für die maschinelle Berechnung der Lohnsteuer 2026 (B
 url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2025-11-12-PAP-2026-anlage-1.pdf?__blob=publicationFile&v=2
 fassung: PAP 2026, XML-Fassung 1.0 unter werkzeuge/pap/Lohnsteuer2026.xml
 art: verwaltungsanweisung
+abgerufen: '2026-12-26'
+schnappschuss: {pfad: quellen/pap-2026.txt, sha256: fa1f14abfdbd160e5e63625c2e23e8c4fe3523e8bd511986c77b4a960505ec6a}
 ```
 
 ```yaml schwarm:quelle
@@ -92,6 +121,8 @@ titel: BMF-Schreiben vom 04.12.2026, Berechnung der Lohnsteuer ab Januar 2027
 url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2026-12-04-berechnung-ermittlung-LSt-ab-Januar-2027.pdf?__blob=publicationFile&v=3
 fassung: IV C 5 - S 2361/00025/017/034
 art: verwaltungsanweisung
+abgerufen: '2026-12-26'
+schnappschuss: {pfad: quellen/bmf-2026-12-04.txt, sha256: 7babc59c2abe07e6baf16870f94a3a99c0397f4f6e4fd18cfbeb92b0f9f88e5e}
 ```
 
 ```yaml schwarm:quelle
@@ -100,6 +131,8 @@ titel: BMF-Schreiben vom 14.08.2025, Vorsorgepauschale im Lohnsteuerabzugsverfah
 url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Lohnsteuer/2025-08-14-vorsorgepau-lohnsteuerabzugsverfahren.pdf?__blob=publicationFile&v=2
 fassung: Rn. 11 (beherrschende Gesellschafter-Geschäftsführer), Rn. 25 (Wegfall der Mindestvorsorgepauschale); Änderung vom 24.06.2026 zu Rn. 14 nicht gelesen
 art: verwaltungsanweisung
+abgerufen: '2026-12-26'
+schnappschuss: {pfad: quellen/bmf-vorsorgepauschale-2025.txt, sha256: fa23a3cf264d3b53b85f419353244a1e37a1da79b9bb3a5f5432b19482e820fa}
 ```
 
 ```yaml schwarm:quelle
@@ -108,6 +141,8 @@ titel: BMF-Schreiben vom 03.06.2025, Datenaustausch zu Beiträgen der privaten K
 url: https://www.elster.de/elsterweb/attachments/elstam_(arbeitgeber)/2025-06-03-dataustausch-priv-kv-pv-finw-arbeitg-1.pdf
 fassung: Rn. 34 (Aufrundung), Rn. 56 bis 60 (Widerspruch), Rn. 107 und 108 (Ersatzbescheinigung 2026 und 2027)
 art: verwaltungsanweisung
+abgerufen: '2026-12-26'
+schnappschuss: {pfad: quellen/bmf-pkv-datenaustausch.txt, sha256: 2d26f7876691a8bdf8bc1385d87ad41311943dc64bfb4461b3c280212dc8db7d}
 ```
 
 ```yaml schwarm:quelle
@@ -116,6 +151,7 @@ titel: Externe Schnittstelle des Lohn- und Einkommensteuerrechners (nur für Pro
 url: https://www.bmf-steuerrechner.de/interface/einganginterface.xhtml
 fassung: 2026Version1, für die Erwartungswerte in rechenfaelle/ genutzt
 art: werkzeug
+abgerufen: '2026-12-26'
 ```
 
 ```yaml schwarm:quelle
@@ -124,6 +160,8 @@ titel: ELSTER, Registrierung mit Organisationszertifikat
 url: https://www.elster.de/eportal/registrierung-auswahl
 fassung: Stand Dezember 2026
 art: behoerdenseite
+abgerufen: '2026-12-26'
+abruf_sha256: 062f49586ab45a7bd039d3cf5a37363bbe85e390708f27a65ef2f98a5ddf7660
 ```
 
 ```yaml schwarm:quelle
@@ -132,6 +170,8 @@ titel: ELSTER, ELStAM für Arbeitgeber
 url: https://www.elster.de/elsterweb/infoseite/elstam_(arbeitgeber)
 fassung: Stand Dezember 2026
 art: behoerdenseite
+abgerufen: '2026-12-26'
+abruf_sha256: 18369b06bcdcf4574e56caded200b7ec31f8f36c86586bacb2b760c1062f915e
 ```
 
 ## Rechtsprechung
@@ -142,6 +182,8 @@ titel: BSG, Urteile vom 14.03.2018 (B 12 KR 13/17 R u. a.), Status von Gesellsch
 url: https://www.bsg.bund.de/SharedDocs/Pressemitteilungen/DE/2018/2018_14.html
 fassung: Pressemitteilung
 art: rechtsprechung
+abgerufen: '2026-12-26'
+schnappschuss: {pfad: quellen/bsg-2018-ggf.txt, sha256: 5f984e17faf94d3eec5bdda6d5d70da73c9879b70c2621f4a67ab2de71744b83}
 ```
 
 ## Zweitquellen
@@ -150,8 +192,9 @@ art: rechtsprechung
 id: haufe-kennziffern
 titel: Haufe, Lohnsteuer-Anmeldung, auszufüllende Kennziffern
 url: https://www.haufe.de/id/beitrag/lohnsteuer-anmeldung-und-beitragsnachweis-verfahren-21-auszufuellende-kennziffern-HI2581618.html
-fassung: abgerufen 24.12.2026; Kennzahlen vor der Abgabe am ELSTER-Formular des Jahres prüfen
+fassung: Kennzahlen vor der Abgabe am ELSTER-Formular des Jahres prüfen
 art: fachliteratur
+abgerufen: '2026-12-24'
 ```
 
 ## Aufbewahrung und Datenzugriff
@@ -162,6 +205,9 @@ titel: § 41 EStG (Aufzeichnungspflichten beim Lohnsteuerabzug), Lohnkonto und A
 url: https://www.gesetze-im-internet.de/estg/__41.html
 fassung: Stand Dezember 2026
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-41.txt, sha256: 317b5f03455b69a60cfcb2d8dd57987b5b5c4f3e688e9c9e08281accf9ae9f43}
 ```
 
 ```yaml schwarm:quelle
@@ -170,6 +216,9 @@ titel: § 4 LStDV (Lohnkonto), Pflichtinhalte und Abs. 2a Digitale LohnSchnittst
 url: https://www.gesetze-im-internet.de/lstdv/__4.html
 fassung: Stand Dezember 2026
 art: verordnung
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 V v. 19.12.2025 I Nr. 372; noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408)'
+schnappschuss: {pfad: quellen/lstdv-4.txt, sha256: 93944d5a6412858d1785619c0ddd7b96530243aa8aa09ee6554395ee56f5e4fe}
 ```
 
 ```yaml schwarm:quelle
@@ -178,6 +227,9 @@ titel: § 147 AO (Ordnungsvorschriften für die Aufbewahrung von Unterlagen), Fr
 url: https://www.gesetze-im-internet.de/ao_1977/__147.html
 fassung: Buchungsbelege 8 Jahre seit 01.01.2025 (Bürokratieentlastungsgesetz IV, Art. 97 § 19a EGAO)
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 6 G v. 22.10.2026 (BGBl. I Nr. 320); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/ao-147.txt, sha256: 1219fd71d585e3b4f29df80b98393bbbf05403b8eabe46d34477e97958a91a8b}
 ```
 
 ```yaml schwarm:quelle
@@ -186,6 +238,9 @@ titel: § 146 AO (Ordnungsvorschriften für die Buchführung), Unveränderbarkei
 url: https://www.gesetze-im-internet.de/ao_1977/__146.html
 fassung: Stand Dezember 2026
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 6 G v. 22.10.2026 (BGBl. I Nr. 320); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/ao-146.txt, sha256: ee303b7e41c6ea57509439290aaa28ee740151df3c405b1eda880fa64933420a}
 ```
 
 ```yaml schwarm:quelle
@@ -194,6 +249,8 @@ titel: GoBD, BMF-Schreiben vom 28.11.2019, geändert am 11.03.2024 und 14.07.202
 url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Weitere_Steuerthemen/Abgabenordnung/2025-07-14-GoBD-2-aenderung.pdf?__blob=publicationFile&v=4
 fassung: zweite Änderung vom 14.07.2025
 art: verwaltungsanweisung
+abgerufen: '2026-12-26'
+schnappschuss: {pfad: quellen/gobd.txt, sha256: c9e31aa5e4559641c5908b779c6850e219e7573b6276c4d220b952edd58843fb}
 ```
 
 ```yaml schwarm:quelle
@@ -202,6 +259,8 @@ titel: BMF-Schreiben zur Digitalen LohnSchnittstelle vom 26.05.2017, anzuwenden 
 url: https://www.bzst.de/SharedDocs/BMF/DE/Downloads/bmf_Schreiben_20170529_DLS.pdf?__blob=publicationFile&v=4
 fassung: IV C 5 - S 2386/07/0005:001
 art: verwaltungsanweisung
+abgerufen: '2026-12-26'
+schnappschuss: {pfad: quellen/bmf-dls-2017.txt, sha256: c4b86dbf970228604ddd640cc65a6f609039aa77988b7022b8d7cf5b4e432a8c}
 ```
 
 ```yaml schwarm:quelle
@@ -210,6 +269,8 @@ titel: Digitale LohnSchnittstelle beim BZSt, Datensatzbeschreibung und Beispiel-
 url: https://www.bzst.de/DE/Unternehmen/Aussenpruefungen/DigitaleLohnschnittstelle/digitalelohnschnittstelle.html
 fassung: Version 2027.1 vom 03.11.2026
 art: amtliche-vorgabe
+abgerufen: '2026-12-26'
+abruf_sha256: 1c7726d261952682f21b890a1c89c224c44b248e5a2ee6d0b09a5e23f2848017
 ```
 
 ```yaml schwarm:quelle
@@ -218,4 +279,7 @@ titel: § 2 SGB VI (Versicherungspflicht selbständig Tätiger), Satz 1 Nr. 9 Se
 url: https://www.gesetze-im-internet.de/sgb_6/__2.html
 fassung: Stand Dezember 2026
 art: gesetz
+abgerufen: '2026-12-26'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 15.10.2026 (BGBl. I Nr. 307); noch nicht eingearbeitet: G v. 14.12.2026 (BGBl. I Nr. 383)'
+schnappschuss: {pfad: quellen/sgb6-2.txt, sha256: 99b05bc6e4ea2bcb4ba27f87016be171ef2bfe86986b6cfe6194bd6eb94b576d}
 ```

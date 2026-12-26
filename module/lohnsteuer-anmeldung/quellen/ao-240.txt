@@ -1,0 +1,12 @@
+Quelle: ao-240, § 240 AO (Säumniszuschläge)
+Abgerufen: 2026-12-26 von https://www.gesetze-im-internet.de/ao_1977/__240.html
+Stand: Neuf Neugefasst durch Bek. v. 23.1.2025 I Nr. 24;; Stand zuletzt geändert durch Art. 6 G v. 22.10.2026 I Nr. 320; Hinweis Änderung durch Art. 20 G v. 21.12.2026 I Nr. 408 mWv 23.12.2026 noch nicht berücksichtigt; Hinweis Änderung durch Art. 21 G v. 21.12.2026 I Nr. 408 mWv 1.1.2027 noch nicht berücksichtigt; Hinweis Änderung durch Art. 1 G v. 21.12.2026 I Nr. 412 mWv 1.1.2027 noch nicht berücksichtigt; Hinweis Änderung durch Art. 2 G v. 21.12.2026 I Nr. 412 mWv 1.1.2027 noch nicht berücksichtigt; Hinweis Änderung durch Art. 3 G v. 21.12.2026 I Nr. 412 mWv 1.1.2028 noch nicht berücksichtigt; Hinweis Änderung durch Art. 4 G v. 21.12.2026 I Nr. 412 mWv 1.1.2029 noch nicht berücksichtigt
+SHA-256 des Abrufs: ae9d1da2ccce16e16579b5dec815f755d96390987ad7accab65edef77b7b172c
+Satznummern stehen als [1], [2] vor dem Satz.
+
+§ 240 Säumniszuschläge
+
+(1) Wird eine Steuer nicht bis zum Ablauf des Fälligkeitstages entrichtet, so ist für jeden angefangenen Monat der Säumnis ein Säumniszuschlag von 1 Prozent des abgerundeten rückständigen Steuerbetrags zu entrichten; abzurunden ist auf den nächsten durch 50 Euro teilbaren Betrag. Das Gleiche gilt für zurückzuzahlende Steuervergütungen und Haftungsschulden, soweit sich die Haftung auf Steuern und zurückzuzahlende Steuervergütungen erstreckt. Die Säumnis nach Satz 1 tritt nicht ein, bevor die Steuer festgesetzt oder angemeldet worden ist. Wird die Festsetzung einer Steuer oder Steuervergütung aufgehoben, geändert oder nach § 129 berichtigt, so bleiben die bis dahin verwirkten Säumniszuschläge unberührt; das Gleiche gilt, wenn ein Haftungsbescheid zurückgenommen, widerrufen oder nach § 129 berichtigt wird. Erlischt der Anspruch durch Aufrechnung, bleiben Säumniszuschläge unberührt, die bis zur Fälligkeit der Schuld des Aufrechnenden entstanden sind.
+(2) Säumniszuschläge entstehen nicht bei steuerlichen Nebenleistungen.
+(3) Ein Säumniszuschlag wird bei einer Säumnis bis zu drei Tagen nicht erhoben. Dies gilt nicht bei Zahlung nach § 224 Absatz 2 Nummer 1.
+(4) In den Fällen der Gesamtschuld entstehen Säumniszuschläge gegenüber jedem säumigen Gesamtschuldner. Insgesamt ist jedoch kein höherer Säumniszuschlag zu entrichten als verwirkt worden wäre, wenn die Säumnis nur bei einem Gesamtschuldner eingetreten wäre.

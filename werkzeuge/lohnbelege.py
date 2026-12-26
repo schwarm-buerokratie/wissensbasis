@@ -43,9 +43,28 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import lohnkonto as lk  # noqa: E402
+from herkunft import provenance  # noqa: E402
 from lohnsteuer import InputError, Result, compute, warning_block  # noqa: E402
 
 D0 = Decimal("0.00")
+MODULE_DIR = Path(__file__).resolve().parent.parent / "module" / "lohnsteuer-anmeldung"
+RHYTHM_RULE = {
+    "monat": "anmeldung_monatlich",
+    "quartal": "anmeldung_vierteljaehrlich",
+    "jahr": "anmeldung_jaehrlich",
+}
+
+
+def provenance_note(data: dict, results: list[Result]) -> str:
+    """Provenance section for every document (entscheidungen/0006, section 6)."""
+    rules = ["beherrschend", "modul_passt", RHYTHM_RULE.get(data.get("anmeldezeitraum", "monat"), "")]
+    if data.get("steuerpflichtiger_kv_zuschuss_monat"):
+        rules.append("zuschuss_steuerpflichtig")
+    if data.get("krankenversicherung") == "privat":
+        rules.append("pkv_aus_elstam")
+    if any(r.notes for r in results):
+        rules.append("korrektur_2027")
+    return "\n" + "\n".join(provenance(MODULE_DIR, rules, ["pap-2026"])) + "\n"
 
 
 def fmt(value: Decimal) -> str:
@@ -409,6 +428,7 @@ def main(argv: list[str]) -> int:
             "wenn sie für die Lohnsteuer keine Rolle spielen, mit --trotz-warnung bestätigen."
         )
         return 1
+    origin = provenance_note(data, results)
     missing = lk.missing_master(rec, data)
     why = []
     if not pay_date:
@@ -474,7 +494,7 @@ def main(argv: list[str]) -> int:
                 filings.setdefault(filing, []).extend(r.notes)
                 if count == 1:
                     slip = target / f"{r.month}_verdienstabrechnung.md"
-                    slip.write_text(pay_slip(data, r, amounts, draft, warnings))
+                    slip.write_text(pay_slip(data, r, amounts, draft, warnings) + origin)
                 else:
                     if draft:
                         raise lk.LedgerError(
@@ -490,6 +510,7 @@ def main(argv: list[str]) -> int:
                             lk.period_label(*filing),
                             warnings,
                         )
+                        + origin
                     )
                 written.append(slip)
     except lk.LedgerError as exc:
@@ -511,6 +532,7 @@ def main(argv: list[str]) -> int:
                 draft,
                 warnings,
             )
+            + origin
         )
         written.append(aid)
     if not draft:
@@ -526,6 +548,7 @@ def main(argv: list[str]) -> int:
                 view = target / f"lohnkonto-{y}.md"
                 view.write_text(
                     wage_account_view(y, lk.read(mpath), lk.read(jpath), problems)
+                    + origin
                 )
                 written.append(view)
     else:

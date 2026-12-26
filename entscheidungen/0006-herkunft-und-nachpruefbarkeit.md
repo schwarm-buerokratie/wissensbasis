@@ -1,6 +1,6 @@
 # 0006 Herkunft und Nachprüfbarkeit
 
-- **Stand:** Entwurf, 25.12.2026
+- **Stand:** Entwurf, 25.12.2026, umgesetzt am 26.12.2026 (Werkzeuge und Modul `lohnsteuer-anmeldung`)
 - **Anlass:** Das Projekt kann nicht zusagen, dass jede Regel richtig und aktuell ist. Verantwortlich für eine Einreichung bleibt die Person, die sie abgibt. Was das Projekt zusagen kann, ist Transparenz: Jede Aussage lässt sich bis zur Quelle zurückverfolgen, und es ist sichtbar, was belegt, was ausgelegt und was nur vermutet ist. Am Modul `lohnsteuer-anmeldung` zeigten sich dabei vier Lücken: Quellen verweisen auf ganze Paragrafen in der jeweils aktuellen Fassung, Auslegungen sind nicht als solche erkennbar, die Herkunft endet beim Modul statt beim erzeugten Beleg, und es steht nirgends, wer eine Regel gegen die Quelle gelesen hat.
 
 ## Ausgangslage
@@ -104,10 +104,11 @@ Regeln und Begründungen können einen Prüfvermerk tragen:
 geprueft:
   - von: <github-name>
     am: 2026-12-25
-    gegen: estg-41a       # Quelle in der Fassung, gegen die gelesen wurde
+    gegen: estg-41a            # Quelle, gegen die gelesen wurde
+    schnappschuss: eb874ab7cb71  # Anfang des sha256 des Wortlauts, der gelesen wurde
 ```
 
-Wer die Regel geschrieben hat, prüft nicht selbst. Wird die Fassung einer Quelle geändert, meldet `pruefen.py` die Prüfvermerke, die sich auf die alte Fassung beziehen, als veraltet. Der Agent sagt, ob eine Regel von einem Menschen gegen die Quelle gelesen wurde.
+Wer die Regel geschrieben hat, prüft nicht selbst. Wird der Wortlaut einer Quelle neu abgelegt und ändert sich dabei, passt `schnappschuss` nicht mehr, und `pruefen.py` meldet den Prüfvermerk als veraltet. Der Agent sagt, ob eine Regel von einem Menschen gegen die Quelle gelesen wurde.
 
 ### 6. Die Herkunft reicht bis zum erzeugten Beleg
 
@@ -164,12 +165,14 @@ Daraus folgt für das Projekt:
 
 ## Übergang
 
-- `pruefen.py` verlangt die neuen Felder zunächst als Warnung, nicht als Fehler. Nach der Umstellung des Moduls `lohnsteuer-anmeldung` werden sie Pflicht.
+- `pruefen.py` meldet fehlende Felder als Hinweise, die die Prüfung bestehen lassen, falsche Angaben als Fehler: unbekannter Status, `belegt` ohne Fundstelle oder nur aus Fachliteratur, fehlende Begründung, ein Zitat, das nicht im Schnappschuss steht, ein Schnappschuss, dessen Hash nicht passt, Kreise zwischen Begründungen. Das Modul `lohnsteuer-anmeldung` ist umgestellt (26.12.2026). Pflicht werden die Felder, sobald ein zweites Modul sie trägt.
+- `werkzeuge/quelle_sichern.py` legt den Wortlaut ab. Gesetze und Verordnungen kommen aus der XML-Fassung von gesetze-im-internet.de, mit dem Stand des Gesetzes als `veroeffentlichung`. Behördenseiten, Formulare und Merkblätter bekommen nur `abruf_sha256`, weil ihr Wortlaut nicht sicher gemeinfrei ist. Fachliteratur wird nur zitiert.
+- `werkzeuge/herkunft.py` schreibt den Herkunftsvermerk, `werkzeuge/lohnbelege.py` hängt ihn an alle Belege.
 - Das Feld `quellen` an Regeln bleibt als Kurzform erlaubt und bedeutet: belegt durch diese Quellen ohne genaue Fundstelle. Solche Regeln gelten bis zur Umstellung als `ausgelegt`.
 - Die Vorlage im Skill `modul-bauen` wird angepasst.
 
 ## Offen
 
-- Ein Wächter, der Zitate automatisch gegen die verlinkte und die aktuelle Fassung prüft.
+- Ein Wächter, der die Quellen regelmäßig neu abruft und meldet, wenn sich der Wortlaut geändert hat. Gegen den abgelegten Wortlaut prüft `pruefen.py` die Zitate schon.
 - Klärung mit einer Fachperson für Berufsrecht: Smartlaw und frei antwortende Agenten, Betrieb neben einer Gesellschaft (StBerG), Träger und Rechtsform (siehe Konzept Träger und Haftung), Antworten von Maintainern in der Community.
 - Ob Prüfvermerke eine Mindestanzahl brauchen, damit ein Modul einen Reifegrad erreicht.

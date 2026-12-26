@@ -44,7 +44,8 @@ Was ein Sprachmodell über Recht sagt, ist eine Vermutung, bis es mit Fundstelle
 | 5 | Fachportale und Kommentare | Haufe, DATEV, Fachverlage | nur Zweitquelle, zum Finden und Gegenlesen |
 | 6 | Anbieterseiten, Foren, Blogs | | nur Hinweis, nie Beleg |
 
-- Jede Quelle kommt als `schwarm:quelle`-Block nach `quellen.md`, mit `fassung` und Abrufdatum. Jede Regel und jede Frist nennt ihre Quellen.
+- Jede Quelle kommt als `schwarm:quelle`-Block nach `quellen.md`, mit `art` aus der Rangfolge und einer festen Fassung. Jede Regel und jede Frist nennt ihre Quellen.
+- Den Wortlaut legst du ab: `uv run werkzeuge/quelle_sichern.py module/<modul-id> --alle`. Gesetze kommen aus der XML-Fassung von gesetze-im-internet.de mit dem letzten eingearbeiteten Änderungsgesetz, BMF-Schreiben und Urteile als Text, Behördenseiten nur als Hash, Fachliteratur gar nicht ([Entscheidung 0006](../../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md), Zitierform). Zitate in Regeln und Begründungen prüft `pruefen.py` gegen diesen Wortlaut.
 - Öffne jede URL selbst, bevor du sie einträgst. Suchergebnisse liefern oft veraltete Pfade (beim Programmablaufplan führte die gefundene Adresse ins Leere, die gültige stand erst auf der Seite des BMF).
 - Steht eine Änderung bevor (neues Jahr, Gesetz im Verfahren), trag die Seite unter `beobachten` in `modul.yaml` ein und schreib in die Stolpersteine, was bis dahin gilt.
 - Recherche darf parallel laufen, etwa mit Hilfsagenten. Das Urteil, welche Quelle trägt, fällst du selbst und legst es der Patin vor.
@@ -66,12 +67,14 @@ Dann in allen Dateien `neues-modul` durch die id ersetzen und die Platzhalter f�
 | `modul.yaml` | Steckbrief, `reifegrad: 1`, `patin`, `konzept`, `diskussion`, `grenzen`, `beobachten` |
 | `README.md` | für Menschen, einfache Sprache: worum es geht, für wen, was das Modul tut, Statuszeile mit Reifegrad |
 | `fragen.md` | erst die Ausschlussfragen („Passt der Fall?“), dann die Angaben. Je Frage ein Feld, mit `erklaerung` in einfacher Sprache und dem Ort, wo die Person den Wert findet |
-| `regeln.md` | Regeln mit `wenn`, `quellen`, `wenn_ja`, `wenn_nein`. Die erste Regel heißt `modul_passt` und fasst die Ausschlussfragen zusammen |
+| `regeln.md` | Regeln mit `wenn`, `status`, `belege` oder `begruendung`, `wenn_ja`, `wenn_nein`. `belegt` nur, wenn der Satz so in der Quelle steht, mit Fundstelle und Zitat. Die erste Regel heißt `modul_passt` und fasst die Ausschlussfragen zusammen |
+| `begruendungen.md` | je ausgelegter oder vermuteter Regel eine Begründung in Schritten, jeder mit Beleg, Verweis oder als Schluss, Ungeprüftes unter `offen` |
 | `fristen-nachweise.md` | Fristen mit Folge bei Versäumnis, Nachweise mit Aufbewahrungsfrist |
 | `quellen.md` | siehe Schritt 2 |
 | `stolpersteine.md` | siehe Schritt 7 |
 | `abdeckung.md` | anfangs leer bis auf die Einleitung. Dazu in `modul.yaml` die Liste `abdeckung_merkmale`: welche Merkmale eines echten Falls ohne Beträge zurückfließen dürfen und mit welchen groben Werten ([Entscheidung 0007](../../entscheidungen/0007-abdeckung-aus-echten-faellen.md)). Der eigene Praxisabgleich ist meist der erste Eintrag |
 | `luecken.md` | je Eintrag aus `grenzen` und je ungeprüftem Weg ein Block `schwarm:luecke` mit `art` (bekannt oder vermutet), `wann` als Bedingung über die Felder aus `fragen.md` (oder `immer`), `was` und `folge` ([Entscheidung 0006](../../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md)). Testfälle nennen unter `luecken`, welche zutreffen |
+| `rechner.md` | nur wenn das Modul Beträge braucht, siehe Schritt 5 |
 | `SKILL.md` | Ablauf für den Agenten der Nutzenden, Schritt 0 ist immer die Fallakte. Wer den Vorgang bisher anders erledigt hat, bekommt vor dem ersten echten Lauf die Vorjahresprobe angeboten |
 | `testfaelle/` | siehe Schritt 6 |
 | `akte-vorlage/` | Aufbau der Fallakte: `akte.yaml` mit Status, nächster Frist und Abschnitt `sicherung:`, `verlauf.md`, Unterordner für Angaben, Belege (aufbewahrungspflichtig) und Notizen (löschbar). Erzeugt der Vorgang aufbewahrungspflichtige Unterlagen, gehört eine Verfahrensdokumentation mit Abschnitt Sicherung dazu ([Entscheidung 0005](../../entscheidungen/0005-akte-sichern.md)) |
@@ -86,6 +89,8 @@ Regeln ergeben nur ja oder nein. Sobald ein Vorgang Beträge braucht (Steuer, Le
 2. **Rechner in `werkzeuge/`,** eingetragen unter `rechner` in `modul.yaml`. Er liest eine YAML-Datei aus der Akte und gibt die Werte so aus, wie sie ins Formular gehören.
 3. **Rechenfälle in `rechenfaelle/`,** ausgedacht, mit erwarteten Beträgen auf den Cent. Gegenprüfen an einer amtlichen Stelle, wenn es eine gibt (Lohnsteuer: Schnittstelle des BMF-Steuerrechners). Dorthin gehen nur ausgedachte Werte.
 4. **Praxisabgleich.** Rechne einen echten Fall nach, am besten frühere Bescheide oder Abrechnungen der Patin, etwa die eines Steuerbüros. Das passiert in der Akte. Ins Modul kommt nur das Ergebnis ohne Zahlen: „Zwölf Monate einer Kanzlei-Abrechnung auf den Cent nachgerechnet.“ Jede Abweichung wird erklärt oder als offen gemeldet, nie weggerechnet. Das ist die erste **Vorjahresprobe** des Moduls: Akte und Angaben aus den heutigen Unterlagen anlegen, ohne auf die alten Ergebnisse zu schauen, dann vergleichen. Ablauf, Ursachen einer Abweichung und was als Abdeckung ins Modul zurückfließt: [Validierung mit Altfällen](../../konzepte/validierung-mit-altfaellen.md). Vorbild ist `werkzeuge/vorjahresprobe.py`: alte Unterlagen erst über strukturierte Quellen oder eine Layout-Vorlage lesen, ein Sprachmodell nur für Dokumente ohne Vorlage.
+5. **Programmumfang und Freigabe.** Kopiere [`vorlage/rechner.md`](vorlage/rechner.md) ins Modul. Der Abschnitt „Programmumfang und Grenzen“ sagt an hervorgehobener Stelle, was der Rechner nicht verarbeitet (§ 87c Abs. 2 AO). Unbekannte Felder der Eingabe lösen eine Warnung aus. Vor jeder Freigabe läuft `pruefen.py --protokoll`, das Protokoll wird committet (§ 87c Abs. 3 AO).
+6. **Herkunft auf den Belegen.** Erzeugt ein Werkzeug Belege, hängt es den Vermerk aus `werkzeuge/herkunft.py` an. Vorbild ist `werkzeuge/lohnbelege.py`.
 
 Der Agent der Nutzenden rechnet nie selbst und schätzt keine Beträge. Das steht so in der `SKILL.md` des Moduls.
 
@@ -128,10 +133,11 @@ Auch Discussions, Issues und Commit-Nachrichten sind öffentlich. Ein Update im 
 
 ## 9. Abschließen und veröffentlichen
 
-1. `pruefen.py` meldet OK.
-2. Statuszeile im `README.md` des Moduls und Zeile in `module/README.md` mit Reifegrad und Stand.
-3. Eintrag in `CHANGELOG.md` unter „Unveröffentlicht“.
-4. Pull Request mit einem Modul je PR. Änderungen am Kern (`werkzeuge/`, Format) gehen getrennt. Schreib hinein, wofür KI-Werkzeuge genutzt wurden ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
-5. Update im Thread des Moduls bei jedem Meilenstein, spätestens alle 30 Tage. Die Patin postet es selbst oder gibt deinen Entwurf frei.
+1. `pruefen.py` meldet OK. Die Hinweise zur Herkunft (`--hinweise`) sind abgearbeitet oder im PR begründet.
+2. Ein Mensch, der die Regeln nicht geschrieben hat, liest sie gegen den abgelegten Wortlaut und trägt sich unter `geprueft` ein: `{von: <github-name>, am: <datum>, gegen: <quelle-id>, schnappschuss: <erste zwölf Zeichen des sha256>}`. Ändert sich der Wortlaut, meldet `pruefen.py` den Vermerk als veraltet.
+3. Statuszeile im `README.md` des Moduls und Zeile in `module/README.md` mit Reifegrad und Stand.
+4. Eintrag in `CHANGELOG.md` unter „Unveröffentlicht“.
+5. Pull Request mit einem Modul je PR. Änderungen am Kern (`werkzeuge/`, Format) gehen getrennt. Schreib hinein, wofür KI-Werkzeuge genutzt wurden ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
+6. Update im Thread des Moduls bei jedem Meilenstein, spätestens alle 30 Tage. Die Patin postet es selbst oder gibt deinen Entwurf frei.
 
 **Reifegrad 2** ist erreicht, wenn Regeln mit Testfällen und eine Formularausgabe stehen, eine Patin eingetragen ist und mindestens ein echter Vorgang damit vorbereitet wurde. **Reifegrad 3,** wenn ein Vorgang bis zum Bescheid oder zur Bestätigung durchlaufen ist und die Erfahrungen eingearbeitet sind ([KONZEPT.md](../../KONZEPT.md#reifegrade)).
