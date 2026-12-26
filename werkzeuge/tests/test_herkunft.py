@@ -6,6 +6,7 @@ Run: uv run --with pytest --with pyyaml pytest werkzeuge/tests
 from __future__ import annotations
 
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -152,4 +153,5 @@ def test_documents_carry_provenance(tmp_path):
         text = (out / name).read_text()
         assert "## Herkunft" in text
         assert "| `anmeldung_monatlich` | belegt | § 41a EStG: Abs. 2 Satz 1" in text
-        assert "Kein Mensch hat diese Regeln bisher" in text
+        # the note always says whether a human checked the rules, whatever the current state
+        assert re.search(r"Kein Mensch hat diese Regeln bisher|\d+ von \d+ Regeln hat ein Mensch", text)

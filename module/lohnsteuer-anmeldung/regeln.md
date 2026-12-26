@@ -19,6 +19,9 @@ begruendung: ggf-status
 quellen: [bsg-2018-ggf, bmf-vorsorgepauschale-2025]
 wenn_ja: Du kannst als Gesellschafter alle Beschlüsse verhindern, die dir nicht passen. Nach der Rechtsprechung des Bundessozialgerichts bist du damit selbständig und nicht über die Gesellschaft sozialversichert.
 wenn_nein: Mit weniger als 50 % und ohne echte Sperrminorität bist du in der Regel abhängig beschäftigt und sozialversicherungspflichtig. Das Modul endet hier. Dafür braucht es Meldungen an die Krankenkasse und ein systemgeprüftes Programm.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: bsg-2018-ggf, schnappschuss: '5f984e17faf9'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: bmf-vorsorgepauschale-2025, schnappschuss: 'fa23a3cf264d'}
 ```
 
 ## Passt das Modul?
@@ -37,6 +40,9 @@ begruendung: fall-a-umfang
 quellen: [stberg-2, lstdv-1]
 wenn_ja: Fall A. Die Gesellschaft meldet nur Lohnsteuer an, alles geht kostenlos über Mein ELSTER. Du darfst das als Geschäftsführer in eigener Sache selbst machen.
 wenn_nein: Dieser Fall geht über das Modul hinaus. Weitere Beschäftigte brauchen Meldungen an die Sozialversicherung, Sonderbestandteile wie Dienstwagen oder Pensionszusage brauchen eigene Regeln. Bis es dafür Module gibt, ein Steuerbüro oder ein Lohnprogramm nutzen.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: lstdv-1, schnappschuss: 'c2358ac715ae'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: stberg-2, schnappschuss: '8274986141c1'}
 ```
 
 ## Wie oft wird angemeldet?
@@ -53,6 +59,8 @@ belege:
   - {quelle: estg-41a, fundstelle: "Abs. 1 Satz 1", zitat: "spätestens am zehnten Tag nach Ablauf eines jeden Lohnsteuer-Anmeldungszeitraums"}
 quellen: [estg-41a]
 wenn_ja: Anmeldung jeden Monat bis zum 10. des Folgemonats.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-41a, schnappschuss: 'eb874ab7cb71'}
 ```
 
 ```yaml schwarm:regel
@@ -67,6 +75,8 @@ belege:
   - {quelle: estg-41a, fundstelle: "Abs. 2 Satz 2 Halbsatz 1", zitat: "Lohnsteuer-Anmeldungszeitraum ist das Kalendervierteljahr, wenn die abzuführende Lohnsteuer für das vorangegangene Kalenderjahr mehr als 1 080 Euro, aber nicht mehr als 5 000 Euro betragen hat"}
 quellen: [estg-41a]
 wenn_ja: Anmeldung einmal im Quartal, bis 10. April, 10. Juli, 10. Oktober und 10. Januar. Der Rechner rechnet trotzdem jeden Monat einzeln, die Anmeldung enthält die Summe der drei Monate.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-41a, schnappschuss: 'eb874ab7cb71'}
 ```
 
 ```yaml schwarm:regel
@@ -81,6 +91,8 @@ belege:
   - {quelle: estg-41a, fundstelle: "Abs. 2 Satz 3", zitat: "auf einen Jahresbetrag umzurechnen"}
 quellen: [estg-41a]
 wenn_ja: Anmeldung einmal im Jahr bis zum 10. Januar des Folgejahres. Hat die Gesellschaft im Vorjahr erst angefangen, rechnet das Finanzamt die Lohnsteuer auf ein volles Jahr hoch.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-41a, schnappschuss: 'eb874ab7cb71'}
 ```
 
 ## Vorbereitung in ELSTER
@@ -95,6 +107,9 @@ status: ausgelegt
 begruendung: elster-zugang
 quellen: [elster-registrierung]
 wenn_ja: Zuerst das Organisationszertifikat für die Gesellschaft beantragen. Der Aktivierungscode kommt per Post, rechne mit etwa zwei Wochen. Bis dahin rechnet weiter das Steuerbüro ab.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-41a, schnappschuss: 'eb874ab7cb71'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: elster-registrierung, schnappschuss: '062f49586ab4'}
 ```
 
 ```yaml schwarm:regel
@@ -108,6 +123,9 @@ status: ausgelegt
 begruendung: elstam-wechsel
 quellen: [estg-39e, elster-elstam]
 wenn_ja: Die Gesellschaft meldet sich in Mein ELSTER für deinen ELStAM-Abruf an (Formular „Anmeldung von Arbeitnehmern“, mit Steuer-ID und Geburtsdatum, Hauptarbeitgeber). Hat bisher das Steuerbüro abgerufen, übernimmt die neue Anmeldung ab dem angegebenen Monat. Mit dem Steuerbüro absprechen, ab wann.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-39e, schnappschuss: '70c7220caa76'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: elster-elstam, schnappschuss: '18369b06bcdc'}
 ```
 
 ## Krankenversicherung
@@ -123,6 +141,9 @@ status: ausgelegt
 begruendung: kv-zuschuss-ggf
 quellen: [estg-3-62, sgb5-257, bmf-vorsorgepauschale-2025]
 wenn_ja: Der Zuschuss zur Kranken- oder Pflegeversicherung ist bei dir steuerpflichtiger Arbeitslohn, weil die Gesellschaft ihn nicht gesetzlich zahlen muss. Er gehört in den steuerpflichtigen Arbeitslohn, der Rechner zählt ihn dazu. Ist der Zuschuss nicht im Geschäftsführervertrag vereinbart, kann er eine verdeckte Gewinnausschüttung sein. Das mit dem Steuerbüro klären.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-3-62, schnappschuss: '94e9d12fcd91'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: sgb5-257, schnappschuss: '11f6f0f9dd16'}
 ```
 
 ```yaml schwarm:regel
@@ -138,6 +159,9 @@ belege:
   - {quelle: bmf-pkv-datenaustausch, fundstelle: "Rn. 107", zitat: "aus technischen Gründen nicht bzw. nur fehlerhaft als Lohnsteuerabzugsmerkmale gebildet werden"}
 quellen: [estg-39, bmf-pkv-datenaustausch]
 wenn_ja: Seit 2026 kommen die PKV-Beiträge für die Vorsorgepauschale aus den ELStAM, die Versicherung meldet sie selbst. Fehlt der Wert dort, rechnet der Programmablaufplan ohne Beiträge und die Lohnsteuer fällt zu hoch aus. Dann bei der Versicherung nachfragen. Eine Papierbescheinigung ist nur noch als Ersatz in technischen Ausnahmefällen zulässig.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-39, schnappschuss: 'dabb4a6fed36'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: bmf-pkv-datenaustausch, schnappschuss: '2d26f7876691'}
 ```
 
 ## Jahreswechsel 2027
@@ -153,4 +177,6 @@ belege:
   - {quelle: bmf-2026-12-04, fundstelle: "Abs. 3", zitat: "Nach Ablauf der Übergangsregelungen ist der Lohnsteuerabzug in der Regel zu korrigieren"}
 quellen: [bmf-2026-12-04]
 wenn_ja: Ab Januar 2027 wird vorläufig nach dem Programmablaufplan 2026 gerechnet, weil das Einkommensteuerreformgesetz 2027 noch im Verfahren ist. Sobald das BMF die Pläne für 2027 bekannt gibt, rechnest du die Monate ab Januar neu und korrigierst den Lohnsteuerabzug. Den Termin gibt das BMF dann bekannt.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: bmf-2026-12-04, schnappschuss: '7babc59c2abe'}
 ```

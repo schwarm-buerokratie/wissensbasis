@@ -2,7 +2,7 @@
 
 Hier steht, warum eine Regel gilt, wenn sie nicht wörtlich in einer Quelle steht ([Entscheidung 0006](../../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md)). Jeder Schritt hat einen Beleg mit Fundstelle, einen Verweis auf eine andere Begründung oder ist der Schluss daraus. Die Zitate prüft `werkzeuge/pruefen.py` gegen den abgelegten Wortlaut unter `quellen/`. Was nicht belegt ist, steht unter `offen`.
 
-Gelesen hat diese Begründungen bisher kein Mensch gegen die Quellen. Sie sind Auslegungen des Modulautors.
+Die Begründungen sind Auslegungen des Modulautors. Der Modulpate hat sie am 26.12.2026 gegen den abgelegten Wortlaut gelesen und keinen Fehler gefunden, vermerkt unter `geprueft`. Was unter `offen` steht, bleibt trotzdem offen.
 
 ## Status des Geschäftsführers
 
@@ -19,6 +19,9 @@ schritte:
   - aussage: Daher prüft die Regel `beherrschend` Beteiligung ab 50 % oder Sperrminorität.
     schluss: true
 offen: Gelesen ist nur die Pressemitteilung, nicht die Urteilsgründe. Stimmbindungen, Treuhand und Sonderrechte bewertet das Modul nicht; im Zweifel das Statusfeststellungsverfahren der Deutschen Rentenversicherung.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: bsg-2018-ggf, schnappschuss: '5f984e17faf9'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: bmf-vorsorgepauschale-2025, schnappschuss: 'fa23a3cf264d'}
 ```
 
 ## Umfang von Fall A
@@ -36,6 +39,9 @@ schritte:
   - aussage: Weitere Beschäftigte, Rentenversicherungspflicht und Sonderbestandteile wie Dienstwagen brauchen Meldungen oder Regeln, die das Modul nicht hat. Deshalb endet es dort.
     schluss: true
 offen: Dass der Geschäftsführer bei der Anmeldung für die Gesellschaft keine fremde Angelegenheit besorgt, ist unsere Auslegung (siehe Entscheidung 0006, Abgrenzung zu RDG und StBerG).
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: lstdv-1, schnappschuss: 'c2358ac715ae'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: stberg-2, schnappschuss: '8274986141c1'}
 ```
 
 ## Zugang zu Mein ELSTER
@@ -51,6 +57,9 @@ schritte:
   - aussage: Also zuerst das Zertifikat beantragen und bis dahin beim bisherigen Weg bleiben.
     schluss: true
 offen: Die Dauer von etwa zwei Wochen ist ein Erfahrungswert, keine amtliche Angabe. Die ELSTER-Seite ist nur mit dem Hash des Abrufs festgehalten.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-41a, schnappschuss: 'eb874ab7cb71'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: elster-registrierung, schnappschuss: '062f49586ab4'}
 ```
 
 ## ELStAM-Abruf beim Wechsel vom Steuerbüro
@@ -68,6 +77,9 @@ schritte:
   - aussage: Wechselt der Abruf vom Steuerbüro zur Gesellschaft, braucht es also eine eigene Anmeldung ab einem abgesprochenen Monat.
     schluss: true
 offen: Ob das Steuerbüro den Arbeitnehmer vorher abmelden muss oder die neue Anmeldung die alte ablöst, ist nicht an einer amtlichen Stelle geprüft.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-39e, schnappschuss: '70c7220caa76'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: elster-elstam, schnappschuss: '18369b06bcdc'}
 ```
 
 ## Zuschuss zur Krankenversicherung
@@ -85,4 +97,7 @@ schritte:
   - aussage: Also zahlt die Gesellschaft freiwillig, und der Zuschuss ist steuerpflichtig.
     schluss: true
 offen: Ob ein Zuschuss ohne Vereinbarung im Geschäftsführervertrag eine verdeckte Gewinnausschüttung ist, prüft das Modul nicht.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-26, gegen: estg-3-62, schnappschuss: '94e9d12fcd91'}
+  - {von: jakobwowy, am: 2026-12-26, gegen: sgb5-257, schnappschuss: '11f6f0f9dd16'}
 ```
