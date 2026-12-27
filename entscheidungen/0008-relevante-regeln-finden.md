@@ -1,6 +1,6 @@
 # 0008 Relevante Regeln finden
 
-- **Stand:** Entwurf, 27.12.2026
+- **Stand:** Angenommen am 27.12.2026, umgesetzt am selben Tag (`pruefen.py`, `regeln_fuer_fall.py`, Lesefassung, Modul `lohnsteuer-anmeldung`)
 - **Anlass:** Beim Prüfen des Lohnmoduls (26.12.2026) fiel auf, dass manche Regeln sehr fallbezogen wirken, etwa `beherrschend`. Je mehr Menschen an einem Modul mitarbeiten, desto mehr solcher Regeln entstehen. Ein Agent kann nicht beliebig viel lesen. Er muss die Regeln finden, die für seinen Fall gelten, und darf die entscheidenden dabei nie übersehen.
 - **Ergänzt:** [Entscheidung 0001](0001-modulformat-erster-entwurf.md) (Format von Regeln und Bedingungen), [Entscheidung 0006](0006-herkunft-und-nachpruefbarkeit.md) (Lücken mit `wann`), [Entscheidung 0007](0007-abdeckung-aus-echten-faellen.md) (Abdeckung).
 

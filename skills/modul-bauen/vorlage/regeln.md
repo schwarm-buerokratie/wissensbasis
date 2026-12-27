@@ -4,10 +4,13 @@ Jede Regel ergibt ja oder nein. Format und Operatoren: [Entscheidung 0001](../..
 
 Jede Regel trägt einen Status ([Entscheidung 0006](../../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md)): `belegt` mit `belege` (Quelle, Fundstelle, Zitat aus dem abgelegten Wortlaut), `ausgelegt` mit einer `begruendung` aus [begruendungen.md](begruendungen.md), `vermutet` mit einer Begründung, die unter `offen` sagt, was fehlt.
 
+`rolle: weiche` steht bei Regeln, die über den Zweig entscheiden: Ergibt eine nein, endet das Modul ([Entscheidung 0008](../../entscheidungen/0008-relevante-regeln-finden.md)). Eine Weiche braucht `wenn_nein` und Testfälle mit ja und mit nein.
+
 ## Passt das Modul?
 
 ```yaml schwarm:regel
 id: modul_passt
+rolle: weiche
 wenn:
   alle:
     - beispiel_voraussetzung == ja

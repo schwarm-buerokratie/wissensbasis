@@ -63,6 +63,8 @@ REQUIRED_KEYS = {
     "begruendung": ["id", "these", "schritte"],
 }
 RULE_STATUS = {"belegt", "ausgelegt", "vermutet"}
+# A switch decides the branch; checked more strictly (entscheidungen/0008)
+RULE_ROLES = {"weiche"}
 # Kinds of sources, ranked as in entscheidungen/0006 section 2, plus technical ones
 SOURCE_KINDS = {
     "gesetz", "verordnung", "aenderungsgesetz", "rechtsprechung", "verwaltungsanweisung",
@@ -263,6 +265,25 @@ class Module:
         elif status == "vermutet" and reasoning and not self.blocks["begruendung"][reasoning].get("offen"):
             self.errors.append(f"{where}: vermutet braucht eine Begründung mit offen")
         self._check_review(where, rule)
+        self._check_role(where, rule)
+
+    def _check_role(self, where: str, rule: dict) -> None:
+        role = rule.get("rolle")
+        if role is None:
+            return
+        if role not in RULE_ROLES:
+            self.errors.append(f"{where}: rolle '{role}' nicht in {sorted(RULE_ROLES)}")
+            return
+        if not rule.get("wenn_nein"):
+            self.errors.append(f"{where}: Weiche braucht wenn_nein")
+        if rule.get("status") == "vermutet":
+            self.errors.append(f"{where}: Weiche darf nicht vermutet sein")
+        if int(self.meta.get("reifegrad", 0)) >= 2 and not rule.get("geprueft"):
+            self.errors.append(f"{where}: ab Reifegrad 2 muss ein Mensch die Weiche geprüft haben")
+
+    @property
+    def switches(self) -> list[str]:
+        return [rid for rid, rule in self.rules.items() if rule.get("rolle") == "weiche"]
 
     def _check_reasonings(self) -> None:
         reasonings = self.blocks["begruendung"]
@@ -360,6 +381,44 @@ class Module:
             lambda n: self._value(n, answers, seen + (rule_id,)),
         )
 
+    def state(self, rule_id: str, answers: dict, seen: tuple = ()) -> bool | None:
+        """Three-valued evaluation while a case is still being asked (entscheidungen/0008).
+
+        True or False if the known answers decide the rule, None if it depends on
+        a field that is still missing. A field whose question falls away through
+        nur_wenn counts as answered and empty, as in evaluate().
+        """
+        if rule_id in seen:
+            raise ValueError(f"Zirkelbezug: {' -> '.join(seen + (rule_id,))}")
+        return eval_node3(
+            self.rules[rule_id]["wenn"],
+            lambda n: self._value3(n, answers, seen + (rule_id,)),
+        )
+
+    def _value3(self, name: str, answers: dict, seen: tuple = ()):
+        if name in self.rules:
+            result = self.state(name, answers, seen)
+            return UNKNOWN if result is None else ("ja" if result else "nein")
+        if name in answers:
+            return answers[name]
+        condition = self.fields.get(name, {}).get("nur_wenn")
+        if condition is None:
+            return UNKNOWN
+        asked = eval_node3(condition, lambda n: self._value3(n, answers, seen))
+        return UNKNOWN if asked is not False else None
+
+    def missing_fields(self, node, answers: dict, seen: tuple = ()) -> list[str]:
+        """Fields still missing below a condition, through referenced rules."""
+        found: list[str] = []
+        for cond in iter_conditions(node):
+            name = CONDITION.match(str(cond)).group(1)
+            if name in self.rules:
+                if name not in seen and self.state(name, answers) is None:
+                    found += self.missing_fields(self.rules[name]["wenn"], answers, seen + (name,))
+            elif self._value3(name, answers) is UNKNOWN:
+                found.append(name)
+        return list(dict.fromkeys(found))
+
     def _value(self, name: str, answers: dict, seen: tuple):
         if name in self.rules:
             return "ja" if self.evaluate(name, answers, seen) else "nein"
@@ -376,6 +435,7 @@ class Module:
 
     def run_tests(self) -> tuple[int, int]:
         passed = failed = 0
+        outcomes: dict[str, set] = {}
         for case_file in sorted((self.path / "testfaelle").glob("*.yaml")):
             case = yaml.safe_load(case_file.read_text())
             name = case_file.stem
@@ -406,6 +466,14 @@ class Module:
                     self.errors.append(
                         f"testfall {name}: Lücken erwartet {sorted(case['luecken'])}, ergibt {got_gaps}"
                     )
+            for rid, expected in case.get("erwartet", {}).items():
+                outcomes.setdefault(rid, set()).add(expected)
+        for rid in self.switches:
+            missing = {"ja", "nein"} - outcomes.get(rid, set())
+            if missing:
+                self.errors.append(
+                    f"regel {rid}: Weiche ohne Testfall mit Ergebnis {' und '.join(sorted(missing))}"
+                )
         return passed, failed
 
 
@@ -484,18 +552,31 @@ def iter_conditions(node):
         yield node
 
 
+# Returned by a lookup for a field that is still missing (entscheidungen/0008)
+UNKNOWN = object()
+
+
 def eval_node(node, lookup) -> bool:
+    return eval_node3(node, lookup) is True
+
+
+def eval_node3(node, lookup) -> bool | None:
+    """Kleene logic: None if the result depends on a field the lookup marks UNKNOWN."""
     if isinstance(node, dict):
         if "alle" in node:
-            return all(eval_node(c, lookup) for c in node["alle"])
+            results = [eval_node3(c, lookup) for c in node["alle"]]
+            return False if False in results else (None if None in results else True)
         if "eine" in node:
-            return any(eval_node(c, lookup) for c in node["eine"])
+            results = [eval_node3(c, lookup) for c in node["eine"]]
+            return True if True in results else (None if None in results else False)
         raise ValueError(f"Knoten ohne alle/eine: {node}")
     match = CONDITION.match(str(node))
     if match is None:
         raise ValueError(f"Bedingung nicht lesbar: {node}")
     name, op, raw = match.groups()
     actual = lookup(name)
+    if actual is UNKNOWN:
+        return None
     if actual is None:
         return False  # unasked field: condition not met
     expected = yaml.safe_load(raw)

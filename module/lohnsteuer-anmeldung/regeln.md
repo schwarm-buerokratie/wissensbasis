@@ -6,10 +6,13 @@ Die Beträge selbst ermittelt keine Regel, sondern der Rechner nach dem amtliche
 
 Jede Regel trägt einen Status ([Entscheidung 0006](../../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md)): `belegt` heißt, sie steht so in der Quelle, die Belege nennen Fundstelle und Zitat. `ausgelegt` heißt, sie ist aus Quellen abgeleitet, der Weg steht in [begruendungen.md](begruendungen.md). `vermutet` heißt, sie ist plausibel, aber nicht belegt. Wendest du eine Regel an, die nicht `belegt` ist, sag das der Person.
 
+`rolle: weiche` steht bei Regeln, die über den Zweig entscheiden ([Entscheidung 0008](../../entscheidungen/0008-relevante-regeln-finden.md)). Hier sind es `beherrschend` und `modul_passt`: Ergibt eine nein, endet das Modul. Werte sie vor allen anderen Regeln aus.
+
 ## Ist der Geschäftsführer beherrschend?
 
 ```yaml schwarm:regel
 id: beherrschend
+rolle: weiche
 wenn:
   eine:
     - beteiligung_prozent >= 50
@@ -28,6 +31,7 @@ geprueft:
 
 ```yaml schwarm:regel
 id: modul_passt
+rolle: weiche
 wenn:
   alle:
     - rechtsform in [gmbh, ug]

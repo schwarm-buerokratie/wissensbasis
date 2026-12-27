@@ -325,7 +325,7 @@ class Renderer:
         status = rule.get("status")
         parts = [
             f'<article class="rule" id="regel-{esc(rid)}">',
-            f"<header><h3>{esc(self.rule_title(rid))}</h3>{self.status_badge(status)}</header>",
+            f"<header><h3>{esc(self.rule_title(rid))}</h3>{self.role_badge(rule)}{self.status_badge(status)}</header>",
             f'<div class="when"><h4>Wenn</h4>{self.conditions(rule.get("wenn"))}</div>',
         ]
         if rule.get("wenn_ja"):
@@ -360,6 +360,12 @@ class Renderer:
         parts.append("</article>")
         return "\n".join(parts)
 
+    @staticmethod
+    def role_badge(rule: dict) -> str:
+        if rule.get("rolle") != "weiche":
+            return ""
+        return '<span class="badge weiche" title="Entscheidet, ob das Modul passt. Immer zuerst prüfen.">Weiche</span>'
+
     def orphan(self, bid: str, block: dict) -> str:
         """A reasoning no rule points to, shown on its own."""
         return "\n".join(
@@ -382,10 +388,16 @@ class Renderer:
         no_status = sum(1 for r in rules.values() if r.get("status") not in STATUS_TEXT)
         reviewed = sum(1 for r in rules.values() if r.get("geprueft"))
 
+        switches = self.module.switches
+        rule_html = []
+        if switches:
+            rule_html.append('<h3 class="group">Weichen: entscheiden, ob das Modul passt</h3>')
+            rule_html += [self.rule(rid, rules[rid]) for rid in switches]
+            rule_html.append('<h3 class="group">Regeln im Zweig</h3>')
         groups: dict[str, list[str]] = {}
         for rid in rules:
-            groups.setdefault(self.rule_heading.get(rid, ""), []).append(rid)
-        rule_html = []
+            if rid not in switches:
+                groups.setdefault(self.rule_heading.get(rid, ""), []).append(rid)
         for heading, rids in groups.items():
             if heading and len(rids) > 1:
                 rule_html.append(f'<h3 class="group">{esc(heading)}</h3>')
@@ -471,6 +483,7 @@ article header {{ display: flex; justify-content: space-between; align-items: ba
 .badge {{ font-size: .75rem; font-weight: 600; padding: .15rem .55rem; border-radius: 999px; white-space: nowrap; }}
 .badge.belegt {{ color: var(--ok); background: var(--ok-bg); }}
 .badge.ausgelegt {{ color: var(--mid); background: var(--mid-bg); }}
+.badge.weiche {{ color: var(--paper); background: var(--ink); margin-right: .3rem; }}
 .badge.vermutet, .badge.ohne {{ color: var(--bad); background: var(--bad-bg); }}
 article p {{ margin: .35rem 0; }}
 .intro {{ margin-bottom: 0; }}
@@ -525,7 +538,8 @@ footer {{ margin-top: 3rem; font-size: .82rem; color: var(--muted); }}
 {warn}
 <p class="legend"><span class="badge belegt">belegt</span> steht so in der Quelle.
 <span class="badge ausgelegt">ausgelegt</span> aus Quellen abgeleitet, die Ableitung steht bei der Regel.
-<span class="badge vermutet">vermutet</span> plausibel, aber nicht belegt.</p>
+<span class="badge vermutet">vermutet</span> plausibel, aber nicht belegt.
+<span class="badge weiche">Weiche</span> entscheidet, ob das Modul passt, und wird immer zuerst geprüft.</p>
 </section>
 
 <h2 id="regeln">Regeln</h2>

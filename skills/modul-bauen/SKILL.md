@@ -67,7 +67,7 @@ Dann in allen Dateien `neues-modul` durch die id ersetzen und die Platzhalter f�
 | `modul.yaml` | Steckbrief, `reifegrad: 1`, `patin`, `konzept`, `diskussion`, `grenzen`, `beobachten` |
 | `README.md` | für Menschen, einfache Sprache: worum es geht, für wen, was das Modul tut, Statuszeile mit Reifegrad |
 | `fragen.md` | erst die Ausschlussfragen („Passt der Fall?“), dann die Angaben. Je Frage ein Feld, mit `erklaerung` in einfacher Sprache und dem Ort, wo die Person den Wert findet |
-| `regeln.md` | Regeln mit `wenn`, `status`, `belege` oder `begruendung`, `wenn_ja`, `wenn_nein`. `belegt` nur, wenn der Satz so in der Quelle steht, mit Fundstelle und Zitat. Die erste Regel heißt `modul_passt` und fasst die Ausschlussfragen zusammen |
+| `regeln.md` | Regeln mit `wenn`, `status`, `belege` oder `begruendung`, `wenn_ja`, `wenn_nein`. `belegt` nur, wenn der Satz so in der Quelle steht, mit Fundstelle und Zitat. Die erste Regel heißt `modul_passt` und fasst die Ausschlussfragen zusammen. Regeln, die über den Zweig entscheiden, tragen `rolle: weiche`, brauchen `wenn_nein`, dürfen nicht `vermutet` sein und brauchen Testfälle mit ja und mit nein ([Entscheidung 0008](../../entscheidungen/0008-relevante-regeln-finden.md)). Eine Priorität vergibst du nicht |
 | `begruendungen.md` | je ausgelegter oder vermuteter Regel eine Begründung in Schritten, jeder mit Beleg, Verweis oder als Schluss, Ungeprüftes unter `offen` |
 | `fristen-nachweise.md` | Fristen mit Folge bei Versäumnis, Nachweise mit Aufbewahrungsfrist |
 | `quellen.md` | siehe Schritt 2 |
