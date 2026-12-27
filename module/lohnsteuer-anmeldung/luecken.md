@@ -20,7 +20,7 @@ folge: Für die weiteren Beschäftigten an ein Lohnprogramm oder ein Steuerbüro
 id: sonderverguetungen
 art: bekannt
 wann: sonderverguetungen == ja
-was: Dienstwagen, Sachbezüge über den steuerfreien Betrag von 50 € im Monat hinaus, Tantiemen, Einmalzahlungen, betriebliche Altersversorgung und Pensionszusagen rechnet das Modul nicht. Tantiemen und Einmalzahlungen sind sonstige Bezüge und werden nach einem eigenen Verfahren besteuert.
+was: Dienstwagen, Sachbezüge über den steuerfreien Betrag von 50 € im Monat hinaus, Einmalzahlungen wie Weihnachts- oder Urlaubsgeld, betriebliche Altersversorgung und Pensionszusagen rechnet das Modul nicht. Einmalzahlungen sind wie die Tantieme sonstige Bezüge; der Rechner könnte sie rechnen, die Regeln zu ihrem Zufluss stehen aber nicht im Modul.
 folge: An ein Lohnprogramm oder ein Steuerbüro verweisen. Selbst recherchierte Ergebnisse als nicht im Modul und nicht geprüft kennzeichnen.
 ```
 
@@ -45,7 +45,23 @@ was: Die Fragen erfassen keinen Faktor. Bei Steuerklasse IV mit Faktor rechnet d
 folge: Nachfragen, ob in den ELStAM ein Faktor steht. Wenn ja, an ein Lohnprogramm oder ein Steuerbüro verweisen.
 ```
 
+```yaml schwarm:luecke
+id: tantieme-koerperschaftsteuer
+art: bekannt
+wann: tantieme == ja
+was: Wie hoch die Tantieme ist und ob die Gesellschaft sie als Betriebsausgabe abziehen darf, prüft das Modul nicht. Dafür muss die Vereinbarung zivilrechtlich wirksam, klar und im Voraus geschlossen sein und tatsächlich durchgeführt werden. Die Finanzverwaltung sieht Gewinntantiemen über 50 % des Jahresüberschusses vor Tantieme und Ertragsteuern und einen Anteil über 25 % der Gesamtbezüge kritisch, Verlustvorträge sind mitzurechnen. Sonst droht eine verdeckte Gewinnausschüttung.
+folge: Den Betrag aus dem festgestellten Jahresabschluss übernehmen. Berechnung und Grenzen beim Jahresabschluss prüfen oder prüfen lassen. Lässt die Vertragsklausel zwei Lesarten zu, etwa ob die Tantieme selbst zu den Gesamtbezügen zählt, sie für künftige Jahre klarstellen.
+```
+
 ## Noch nicht an einem Fall geprüft
+
+```yaml schwarm:luecke
+id: sonstiger-bezug-ungeprueft
+art: vermutet
+wann: tantieme == ja
+was: Den sonstigen Bezug rechnet der Rechner nach dem amtlichen Programmablaufplan. Geprüft ist er an zwei erfundenen Rechenfällen gegen die BMF-Testschnittstelle, noch nicht an einer echten Abrechnung. Ohne Angabe nimmt er als voraussichtlichen Jahresarbeitslohn das Zwölffache des Monatslohns. Die Vorjahresprobe berücksichtigt sonstige Bezüge nicht.
+folge: Ändert sich das Gehalt im Jahr oder begann die Beschäftigung im Lauf des Jahres, `jahresarbeitslohn` angeben. Die erste Abrechnung mit Tantieme als nicht an einem echten Fall geprüft kennzeichnen.
+```
 
 ```yaml schwarm:luecke
 id: freiwillig-gesetzlich-versichert

@@ -39,7 +39,7 @@ class WageType:
     lstb_nr: str  # Nummer der Lohnsteuerbescheinigung, 0 = keine
     gross: bool  # im Gesamtbrutto
     taxable: bool  # im Steuerbrutto
-    tax_key: str  # St_Schl: 0 nicht zuzuordnen, 1 steuerfrei, 2 laufender Arbeitslohn
+    tax_key: str  # St_Schl: 0 nicht zuzuordnen, 1 steuerfrei, 2 laufender Arbeitslohn, 3 sonstiger Bezug
     legal_basis: str = ""  # pausch_stfr_Grund, for tax-free parts
 
 
@@ -56,6 +56,16 @@ WAGE_TYPES = {
             True,
             True,
             "2",
+        ),
+        WageType(
+            "1200",
+            "Tantieme (sonstiger Bezug)",
+            "0",
+            "0",
+            "3",
+            True,
+            True,
+            "3",
         ),
         WageType(
             "1100",
@@ -361,9 +371,18 @@ def period_label(year: int, code: int) -> str:
 
 
 def amounts_for_month(
-    data: dict, wage_tax: Decimal, soli: Decimal, church: Decimal
+    data: dict,
+    wage_tax: Decimal,
+    soli: Decimal,
+    church: Decimal,
+    bonus: Decimal = Decimal("0"),
 ) -> dict[str, Decimal]:
-    """Wage types and amounts of one regular monthly payroll."""
+    """Wage types and amounts of one monthly payroll.
+
+    Taxes are the totals of the month, including the tax on a sonstiger Bezug
+    (bonus, wage type 1200). The wage account keeps the bonus as its own wage
+    type; the Lohnsteuer-Anmeldung only knows the total tax.
+    """
     d = lambda k: Decimal(str(data.get(k, 0) or 0))  # noqa: E731
     gross = d("bruttolohn_monat")
     supplement = d("steuerpflichtiger_kv_zuschuss_monat")
@@ -373,6 +392,7 @@ def amounts_for_month(
         "1000": gross,
         "1010": supplement,
         "1100": benefit,
+        "1200": bonus,
         "8000": d("pkv_basisbeitrag_monat")
         if data.get("krankenversicherung") == "privat"
         else Decimal("0"),
@@ -382,7 +402,7 @@ def amounts_for_month(
         "9021": church if kirche == "rk" else Decimal("0"),
         "9100": benefit,
     }
-    out["9900"] = gross + supplement - wage_tax - soli - church
+    out["9900"] = gross + supplement + bonus - wage_tax - soli - church
     return {k: v.quantize(Decimal("0.01")) for k, v in out.items()}
 
 

@@ -21,6 +21,7 @@ FULL = {
     "weitere_beschaeftigte": "nein",
     "rentenversicherungspflichtig": "nein",
     "sonderverguetungen": "nein",
+    "tantieme": "nein",
     "lohnsteuer_vorjahr": 4200,
     "elster_zertifikat": "ja",
     "elstam_angemeldet": "ja",
@@ -119,3 +120,12 @@ def test_unknown_role_is_an_error(tmp_path):
         tmp_path, "id: korrektur_2027\n", "id: korrektur_2027\nrolle: wichtig\n"
     )
     assert any("rolle 'wichtig'" in e for e in module.errors)
+
+
+def test_tantieme_asks_whether_it_is_in_the_accounts():
+    answers = {**FULL, "tantieme": "ja"}
+    result = regeln_fuer_fall.select(Module(MODULE_DIR), answers)
+    applies = {e["id"] for e in result["zutreffend"]}
+    assert {"tantieme_sonstiger_bezug", "tantieme_jahresablauf"} <= applies
+    assert result["naechste_frage"]["id"] == "tantieme_im_abschluss"
+

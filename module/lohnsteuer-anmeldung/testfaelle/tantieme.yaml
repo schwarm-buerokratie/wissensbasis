@@ -1,0 +1,22 @@
+ausgedacht: true
+beschreibung: Alleingesellschafter einer UG mit Tantieme laut Vertrag, im festgestellten Jahresabschluss als Rückstellung ausgewiesen
+angaben:
+  rechtsform: ug
+  beteiligung_prozent: 100
+  weitere_beschaeftigte: nein
+  rentenversicherungspflichtig: nein
+  sonderverguetungen: nein
+  tantieme: ja
+  tantieme_im_abschluss: ja
+  lohnsteuer_vorjahr: 7000
+  krankenversicherung: privat
+  kv_zuschuss_monat: 0
+erwartet:
+  beherrschend: ja
+  modul_passt: ja
+  anmeldung_monatlich: ja
+  tantieme_zufluss: ja
+  tantieme_ohne_ausweis: nein
+  tantieme_sonstiger_bezug: ja
+  tantieme_jahresablauf: ja
+luecken: [tantieme-koerperschaftsteuer, sonstiger-bezug-ungeprueft]

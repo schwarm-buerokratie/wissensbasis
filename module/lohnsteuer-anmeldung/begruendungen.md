@@ -101,3 +101,44 @@ geprueft:
   - {von: jakobwowy, am: 2026-12-26, gegen: estg-3-62, schnappschuss: '94e9d12fcd91'}
   - {von: jakobwowy, am: 2026-12-26, gegen: sgb5-257, schnappschuss: '11f6f0f9dd16'}
 ```
+
+## Tantieme
+
+```yaml schwarm:begruendung
+id: tantieme-zufluss
+these: Beim beherrschenden Gesellschafter-Geschäftsführer fließt eine Tantieme, die im festgestellten Jahresabschluss ausgewiesen ist, an ihrem vertraglichen Fälligkeitstag zu, auch ohne Zahlung, solange die Gesellschaft zahlen kann. Ist sie dort nicht ausgewiesen, fließt sie erst mit der Zahlung oder einem Verzicht zu.
+schritte:
+  - aussage: Die Lohnsteuer entsteht mit dem Zufluss des Arbeitslohns.
+    beleg: {quelle: estg-38, fundstelle: "Abs. 2 Satz 2", zitat: "Die Lohnsteuer entsteht in dem Zeitpunkt, in dem der Arbeitslohn dem Arbeitnehmer zufließt."}
+  - aussage: Einem beherrschenden Gesellschafter fließt eine eindeutige, unbestrittene und fällige Forderung gegen seine Gesellschaft schon bei Fälligkeit zu, weil er über die Auszahlung selbst bestimmen kann. Das gilt nur für Beträge, die sich beim Einkommen der Gesellschaft ausgewirkt haben.
+    beleg: {quelle: bfh-vi-r-20-22, fundstelle: "Leitsatz 1, Rz. 11 und 12"}
+  - aussage: Fällig ist die Tantieme nach dem Vertrag. Eine Fälligkeit einen Monat nach Feststellung des Abschlusses ist fremdüblich und wird anerkannt. Verzögert sich die Feststellung, verschieben sich Fälligkeit und Zufluss mit; ein fiktiver Zufluss zum gesetzlichen Fristende tritt nicht ein.
+    beleg: {quelle: bfh-vi-r-44-17, fundstelle: "Leitsatz, Rz. 28 bis 39"}
+  - aussage: Ist die Gesellschaft bei Fälligkeit zahlungsunfähig, fließt nichts zu. Steht die Fälligkeit im Belieben des Gesellschafters, fließt die Tantieme schon mit der Feststellung zu.
+    beleg: {quelle: bfh-vi-r-3-19, fundstelle: "Leitsatz 3, Rz. 17 und 18"}
+  - aussage: Ist die Tantieme im festgestellten Abschluss nicht als Verbindlichkeit oder Rückstellung ausgewiesen, greift die Zuflussfiktion nicht, auch wenn sie hätte gebucht werden müssen. Ein Verzicht auf den schon entstandenen Anspruch ist dagegen eine verdeckte Einlage und führt zum Zufluss.
+    beleg: {quelle: bfh-vi-r-20-22, fundstelle: "Leitsatz 3, Rz. 19 und 24"}
+  - aussage: Die Finanzverwaltung hat ihre abweichende Auffassung von 2014 aufgehoben.
+    beleg: {quelle: bmf-2026-05-11, fundstelle: "Satz 1", zitat: "12. Mai 2014 - IV C 2-S 2743/12/10001 - (BStBl I 2014, 860) aufgehoben"}
+  - aussage: Daher prüft `tantieme_zufluss` den Fälligkeitstag, wenn die Tantieme ausgewiesen ist oder es noch nicht feststeht, und `tantieme_ohne_ausweis` den Fall ohne Ausweis.
+    schluss: true
+offen: Der Wortlaut der drei BFH-Urteile ist noch nicht abgelegt, weil die Seite des BFH am 27.12.2026 im Wartungsmodus war. Die Aussagen stützen sich auf eine Recherche im Volltext vom selben Tag; die Zitate werden nachgetragen. VI R 3/19 ist nicht amtlich veröffentlicht. Ob § 42 AO greift, wenn die Feststellung gezielt hinausgezögert wird, hat der BFH offengelassen (VI R 44/17 Rz. 40). Das amtliche Lohnsteuer-Handbuch 2026 zeigt in H 38.2 noch das aufgehobene Schreiben.
+```
+
+```yaml schwarm:begruendung
+id: tantieme-jahresablauf
+these: Die Tantieme für ein Geschäftsjahr wird im Folgejahr fällig und dort mit der Lohnabrechnung des Fälligkeitsmonats versteuert. Der Jahresabschluss legt Betrag und Feststellungstag fest, die Lohnabrechnung den Steuerabzug.
+schritte:
+  - aussage: Die Gesellschafter einer kleinen Gesellschaft beschließen spätestens elf Monate nach Ende des Geschäftsjahres über die Feststellung.
+    beleg: {quelle: gmbhg-42a, fundstelle: "Abs. 2 Satz 1", zitat: "bis zum Ablauf der ersten elf Monate des Geschäftsjahrs über die Feststellung des Jahresabschlusses und über die Ergebnisverwendung zu beschließen"}
+  - aussage: Mit der Feststellung beginnt die vertragliche Frist bis zur Fälligkeit, und bei Fälligkeit fließt die Tantieme zu.
+    verweis: tantieme-zufluss
+  - aussage: Als sonstiger Bezug gehört sie in das Kalenderjahr des Zuflusses, nicht in das Jahr, für das sie gezahlt wird.
+    beleg: {quelle: estg-38a, fundstelle: "Abs. 1 Satz 3", zitat: "wird in dem Kalenderjahr bezogen, in dem er dem Arbeitnehmer zufließt"}
+  - aussage: Angemeldet und abgeführt wird sie mit dem Anmeldungszeitraum, in den der Zufluss fällt.
+    beleg: {quelle: estg-41a, fundstelle: "Abs. 1 Satz 1", zitat: "spätestens am zehnten Tag nach Ablauf eines jeden Lohnsteuer-Anmeldungszeitraums"}
+  - aussage: Der Ablauf braucht also beides, den festgestellten Abschluss und die Lohnabrechnung im Fälligkeitsmonat.
+    schluss: true
+offen: Dass die Tantieme als Rückstellung in den Abschluss des Leistungsjahres gehört (§ 249 HGB), ist Bilanzrecht und hier nicht abgelegt. Dass der Alleingesellschafter den Feststellungsbeschluss in einer unterschriebenen Niederschrift festhält, folgt aus § 48 Abs. 3 GmbHG, auch nicht abgelegt.
+```
+

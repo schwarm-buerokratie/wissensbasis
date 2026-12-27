@@ -62,8 +62,10 @@ def provenance_note(data: dict, results: list[Result]) -> str:
         rules.append("zuschuss_steuerpflichtig")
     if data.get("krankenversicherung") == "privat":
         rules.append("pkv_aus_elstam")
-    if any(r.notes for r in results):
+    if any(r.month >= "2027" for r in results):
         rules.append("korrektur_2027")
+    if any(r.bonus for r in results):
+        rules += ["tantieme_zufluss", "tantieme_sonstiger_bezug"]
     return "\n" + "\n".join(provenance(MODULE_DIR, rules, ["pap-2026"])) + "\n"
 
 
@@ -176,10 +178,12 @@ def pay_slip(data: dict, r: Result, amounts: dict, draft: str, warnings=()) -> s
     rows = [("Gehalt", amounts["1000"])]
     if amounts["1010"]:
         rows.append(("Zuschuss Krankenversicherung, steuerpflichtig", amounts["1010"]))
+    if amounts["1200"]:
+        rows.append((f"{r.bonus_label}, sonstiger Bezug", amounts["1200"]))
     if amounts["1100"]:
         what = sb.get("bezeichnung", "Sachbezug")
         rows.append((f"{what}, steuerfrei (§ 8 Abs. 2 Satz 11 EStG)", amounts["1100"]))
-    taxable = amounts["1000"] + amounts["1010"]
+    taxable = amounts["1000"] + amounts["1010"] + amounts["1200"]
     lines = [f"# Verdienstabrechnung {r.month}", ""]
     if draft:
         lines += [DRAFT_NOTE.format(why=draft), ""]
@@ -206,6 +210,13 @@ def pay_slip(data: dict, r: Result, amounts: dict, draft: str, warnings=()) -> s
     ]
     if amounts["9100"]:
         lines.append(f"| Sachbezug, nicht ausgezahlt | {fmt(amounts['9100'])} |")
+    if r.bonus:
+        lines += [
+            "",
+            f"Davon auf den sonstigen Bezug ({r.bonus_label}): Lohnsteuer {fmt(r.bonus_wage_tax)} €, "
+            f"Solidaritätszuschlag {fmt(r.bonus_solidarity)} €, Kirchensteuer {fmt(r.bonus_church_tax)} €. "
+            "Gerechnet nach § 39b Abs. 3 EStG mit dem voraussichtlichen Jahresarbeitslohn.",
+        ]
     lines += [
         "",
         f"**Auszahlung:** {fmt(amounts['9900'])} €",
@@ -349,6 +360,17 @@ def wage_account_view(
         "Die Summen sind die Werte für die Lohnsteuerbescheinigung: Nr. 3 Steuerbrutto, Nr. 4 Lohnsteuer, "
         "Nr. 5 Solidaritätszuschlag, Nr. 6 Kirchensteuer. Korrekturen (Abr. 2 und höher) stehen als Differenz in eigener Zeile.",
     ]
+    bonus_rows = [x for x in journal if x["la_nr"] == "1200"]
+    if bonus_rows:
+        lines += [
+            "",
+            "Sonstige Bezüge (im Steuerbrutto enthalten, Lohnart 1200): "
+            + "; ".join(
+                f"{year}-{int(x['abr_mon']):02d} {fmt(Decimal(x['betrag']))} €"
+                for x in bonus_rows
+            )
+            + ".",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -465,7 +487,11 @@ def main(argv: list[str]) -> int:
                     written.append(mpath)
             for r in (r for r in results if r.month[:4] == y):
                 amounts = lk.amounts_for_month(
-                    data, r.wage_tax, r.solidarity, r.church_tax
+                    data,
+                    r.total_wage_tax,
+                    r.total_solidarity,
+                    r.total_church_tax,
+                    r.bonus,
                 )
                 if opts["anmeldung"]:
                     filing = lk.filing_period(opts["anmeldung"], rhythm)
@@ -479,7 +505,9 @@ def main(argv: list[str]) -> int:
                     filing,
                     change,
                     opts["korrektur"],
-                    note=pap_label(r) + ("; mit Warnungen erstellt" if warnings else ""),
+                    note=pap_label(r)
+                    + (f"; sonstiger Bezug: {r.bonus_label}" if r.bonus else "")
+                    + ("; mit Warnungen erstellt" if warnings else ""),
                 )
                 if not rows:
                     print(f"{r.month}: schon so gebucht, unverändert")

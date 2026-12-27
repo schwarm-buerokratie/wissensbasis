@@ -1,0 +1,20 @@
+ausgedacht: true
+beschreibung: Gesellschafter-Geschäftsführer mit 100 %, privat versichert, ohne Kirche, Tantieme als sonstiger Bezug im Monat der Fälligkeit
+abrechnung:
+  monat: 2026-11
+  bruttolohn_monat: 4000.00
+  steuerklasse: 1
+  kirchensteuer: keine
+  krankenversicherung: privat
+  pkv_basisbeitrag_monat: 500
+  sonstiger_bezug:
+    bezeichnung: Tantieme 2025
+    betrag: 6000.00
+# Lohnsteuer, Soli und Bemessungsgrundlagen: BMF-Testschnittstelle PAP 2026 mit SONSTB und JRE4, abgefragt am 27.12.2026.
+# Jahresarbeitslohn ohne Tantieme: 12 × 4.000 € (Vorgabe des Rechners bei gleichbleibendem Gehalt).
+erwartet:
+  lohnsteuer: 620.16
+  soli: 0.00
+  lohnsteuer_sonstiger_bezug: 1977.00
+  soli_sonstiger_bezug: 0.00
+  kirchensteuer_sonstiger_bezug: 0.00

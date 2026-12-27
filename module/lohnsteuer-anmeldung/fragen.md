@@ -50,8 +50,25 @@ erklaerung: Bei einem beherrschenden Gesellschafter-Geschäftsführer normalerwe
 id: sonderverguetungen
 typ: auswahl
 optionen: [ja, nein]
-frage: Bekommst du neben dem festen Monatsgehalt Dienstwagen, Sachbezüge, Tantiemen, Einmalzahlungen oder eine Pensionszusage?
-erklaerung: Diese Bestandteile rechnet das Modul noch nicht. Eine Direktversicherung oder Pensionszusage steht im Geschäftsführervertrag. Ein steuerfreier Sachbezug bis 50 € im Monat, etwa eine Guthabenkarte, zählt hier nicht. Er bleibt außerhalb des steuerpflichtigen Arbeitslohns und ändert die Lohnsteuer nicht.
+frage: Bekommst du neben dem festen Monatsgehalt Dienstwagen, Sachbezüge, Einmalzahlungen wie Weihnachts- oder Urlaubsgeld oder eine Pensionszusage?
+erklaerung: Diese Bestandteile rechnet das Modul noch nicht. Eine Tantieme gehört nicht hierher, nach ihr fragt die nächste Frage. Eine Direktversicherung oder Pensionszusage steht im Geschäftsführervertrag. Ein steuerfreier Sachbezug bis 50 € im Monat, etwa eine Guthabenkarte, zählt hier nicht. Er bleibt außerhalb des steuerpflichtigen Arbeitslohns und ändert die Lohnsteuer nicht.
+```
+
+```yaml schwarm:frage
+id: tantieme
+typ: auswahl
+optionen: [ja, nein]
+frage: Steht dir laut Geschäftsführervertrag eine Tantieme zu, also eine Beteiligung am Gewinn, die nach dem Jahresabschluss berechnet wird?
+erklaerung: Mit ja antworten, sobald der Vertrag eine Tantieme vorsieht, auch wenn sich für das letzte Jahr nichts errechnet hat. Die Höhe übernimmt das Modul aus dem Jahresabschluss, es rechnet sie nicht selbst aus.
+```
+
+```yaml schwarm:frage
+id: tantieme_im_abschluss
+typ: auswahl
+optionen: [ja, nein, unbekannt]
+frage: Steht die Tantieme im festgestellten Jahresabschluss als Rückstellung oder Verbindlichkeit?
+erklaerung: Steht in der Bilanz unter Rückstellungen oder Verbindlichkeiten, oft mit dem Wort Tantieme. Ist der Abschluss noch nicht festgestellt oder errechnet sich keine Tantieme, unbekannt wählen.
+nur_wenn: tantieme == ja
 ```
 
 ## Anmeldung beim Finanzamt

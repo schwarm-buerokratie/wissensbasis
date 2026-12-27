@@ -8,10 +8,11 @@ Er läuft lokal. Gehaltsdaten verlassen den Rechner nicht.
 
 > **Lies das vor der ersten Nutzung.** Wir geben diese Hinweise nach § 87c Abs. 2 AO. Ob die Vorschrift für einen Rechner ohne Übermittlung gilt, ist offen. Wir halten uns trotzdem daran ([Konzept](../../konzepte/open-source-werkzeuge-und-haftung.md)).
 >
-> **Was der Rechner kann:** Lohnsteuer, Solidaritätszuschlag und Kirchensteuer für eine Person mit laufendem Monatsgehalt nach dem amtlichen Programmablaufplan, Steuerklassen 1 bis 6, privat oder gesetzlich krankenversichert, ohne Renten- und Arbeitslosenversicherung. Gebaut und geprüft ist er für den beherrschenden Gesellschafter-Geschäftsführer, der als einzige Person Lohn aus seiner Gesellschaft bezieht. Er erzeugt Lohnkonto, Ausfüllhilfe und Verdienstabrechnung und übermittelt nichts.
+> **Was der Rechner kann:** Lohnsteuer, Solidaritätszuschlag und Kirchensteuer für eine Person mit laufendem Monatsgehalt und, wenn eine anfällt, einer Tantieme als sonstigem Bezug nach dem amtlichen Programmablaufplan, Steuerklassen 1 bis 6, privat oder gesetzlich krankenversichert, ohne Renten- und Arbeitslosenversicherung. Gebaut und geprüft ist er für den beherrschenden Gesellschafter-Geschäftsführer, der als einzige Person Lohn aus seiner Gesellschaft bezieht. Er erzeugt Lohnkonto, Ausfüllhilfe und Verdienstabrechnung und übermittelt nichts.
 >
 > **Was er nicht oder nicht richtig verarbeitet:**
-> - Sonstige Bezüge wie Tantiemen, Urlaubs- und Weihnachtsgeld, Einmalzahlungen und Abfindungen. Er rechnet nur laufenden Lohn.
+> - Sonstige Bezüge außer der Tantieme, also Urlaubs- und Weihnachtsgeld, andere Einmalzahlungen und Abfindungen. Rechnen könnte er sie wie die Tantieme, die Regeln dazu stehen aber nicht im Modul. Ermäßigt besteuerte Bezüge (Fünftelregelung, Entschädigungen) rechnet er nicht.
+> - Die Höhe der Tantieme. Sie kommt aus dem festgestellten Jahresabschluss.
 > - Dienstwagen und andere Sachbezüge außer steuerfreien bis 50 € im Monat, betriebliche Altersversorgung, Pensionszusagen, Faktorverfahren.
 > - Weitere Beschäftigte, Minijobs und alle Meldungen an die Sozialversicherung.
 > - Renten- und arbeitslosenversicherungspflichtige Beschäftigte. Die Felder gibt es, geprüft sind sie nicht.
@@ -19,7 +20,7 @@ Er läuft lokal. Gehaltsdaten verlassen den Rechner nicht.
 > - Kirchensteuer: Kappung und Mindestbeträge einzelner Länder fehlen.
 > - Monate ab Januar 2027 rechnet er vorläufig nach dem PAP 2026. Sobald der PAP 2027 vorliegt, sind sie neu zu rechnen und zu korrigieren.
 >
-> **Unbekannte Felder melden eine Warnung.** Steht in der Eingabedatei ein Feld, das er nicht kennt, rechnet er trotzdem, schreibt aber über und unter das Ergebnis „Ergebnis unter Vorbehalt“ mit allen Warnungen und endet mit Exit-Code 2 statt 0. Bei einem Tippfehler schlägt er den gemeinten Namen vor. Bei Dienstwagen, Tantiemen, Einmalzahlungen, Abfindungen, Altersversorgung und Faktorverfahren sagt er, dass er den Fall nicht abdeckt. Das Belegskript bucht mit Warnungen erst nach ausdrücklicher Bestätigung (`--trotz-warnung`). Eigene Anmerkungen gehören unter `notizen:`, das liest er nicht.
+> **Unbekannte Felder melden eine Warnung.** Steht in der Eingabedatei ein Feld, das er nicht kennt, rechnet er trotzdem, schreibt aber über und unter das Ergebnis „Ergebnis unter Vorbehalt“ mit allen Warnungen und endet mit Exit-Code 2 statt 0. Bei einem Tippfehler schlägt er den gemeinten Namen vor. Bei Dienstwagen, Abfindungen, Altersversorgung und Faktorverfahren sagt er, dass er den Fall nicht abdeckt. Bei Feldern wie `tantieme` oder `bonus` verweist er auf `sonstiger_bezug`. Das Belegskript bucht mit Warnungen erst nach ausdrücklicher Bestätigung (`--trotz-warnung`). Eigene Anmerkungen gehören unter `notizen:`, das liest er nicht.
 >
 > Die Grenzen des ganzen Moduls stehen in [`modul.yaml`](modul.yaml) unter `grenzen:`.
 
@@ -71,6 +72,31 @@ geburtsjahr: 1985
 | `arbeitslosenversichert` | nein | Standard `nein` |
 | `freibetrag_monat`, `hinzurechnung_monat` | nein | Freibetrag oder Hinzurechnung laut ELStAM |
 | `kv_zusatzbeitrag_prozent`, `pv_kinderlos_zuschlag`, `pv_kinderabschlaege` | bei gesetzlich | für die Vorsorgepauschale freiwillig gesetzlich Versicherter, noch ungeprüft |
+| `sonstiger_bezug` | nein | Tantieme in diesem Monat, siehe unten |
+
+### Sonstiger Bezug
+
+Fließt in einem Monat eine Tantieme zu (Regeln `tantieme_zufluss` und `tantieme_sonstiger_bezug`), kommt sie in die Eingabedatei dieses Monats. Die Datei enthält dann genau einen `monat`, nicht `monate`.
+
+```yaml
+monat: 2027-12
+bruttolohn_monat: 4000.00
+# … übrige Angaben wie oben
+sonstiger_bezug:
+  bezeichnung: Tantieme 2026
+  betrag: 3000.00
+  # jahresarbeitslohn: 48000.00         # nur wenn das Gehalt im Jahr wechselt
+  # bisherige_sonstige_bezuege: 0       # schon gezahlte sonstige Bezüge dieses Jahres
+```
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `bezeichnung` | ja | erscheint auf Verdienstabrechnung und im Lohnjournal, etwa „Tantieme 2026“ |
+| `betrag` | ja | Bruttobetrag in Euro laut festgestelltem Jahresabschluss |
+| `jahresarbeitslohn` | nein | voraussichtlicher Jahresarbeitslohn des Zuflussjahres ohne diesen Bezug (§ 39b Abs. 3 Satz 1 EStG). Ohne Angabe: zwölfmal Monatslohn plus `bisherige_sonstige_bezuege` |
+| `bisherige_sonstige_bezuege` | nein | im selben Kalenderjahr schon gezahlte sonstige Bezüge, Standard 0 |
+
+Der PAP rechnet die Jahreslohnsteuer mit und ohne den Bezug, die Differenz ist die Lohnsteuer auf die Tantieme. Der Soli darauf fällt an, sobald die Jahreslohnsteuer mit Tantieme die Freigrenze übersteigt, dann ohne Milderungszone. Der Rechner zeigt die Steuer auf den Bezug in einer eigenen Zeile, die Anmeldung enthält die Summe. Im Lohnkonto steht die Tantieme als Lohnart 1200 (im DLS-Export Steuerschlüssel 3, sonstiger Bezug).
 
 ## Belege und Lohnkonto für den Monat
 

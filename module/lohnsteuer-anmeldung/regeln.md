@@ -168,6 +168,67 @@ geprueft:
   - {von: jakobwowy, am: 2026-12-26, gegen: bmf-pkv-datenaustausch, schnappschuss: '2d26f7876691'}
 ```
 
+## Tantieme
+
+Die Tantieme rechnet das Modul als sonstigen Bezug ab. Ihre Höhe kommt aus dem festgestellten Jahresabschluss, ob sie bei der Körperschaftsteuer anerkannt wird, prüft das Modul nicht (Lücke `tantieme-koerperschaftsteuer`).
+
+```yaml schwarm:regel
+id: tantieme_zufluss
+titel: Tantieme gilt bei Fälligkeit als zugeflossen
+wenn:
+  alle:
+    - modul_passt == ja
+    - tantieme == ja
+    - tantieme_im_abschluss != nein
+status: ausgelegt
+begruendung: tantieme-zufluss
+quellen: [estg-38, bfh-vi-r-20-22, bfh-vi-r-44-17, bfh-vi-r-3-19]
+wenn_ja: Als beherrschender Gesellschafter bekommst du die Tantieme steuerlich an dem Tag, an dem sie fällig wird, auch wenn noch nichts überwiesen ist. Fällig ist sie, wann der Vertrag es sagt, meist einen festen Zeitraum nach der Feststellung des Jahresabschlusses, ohne solche Regel mit der Feststellung. Verzögert sich die Feststellung, verschiebt sich auch die Fälligkeit. Wird schon vorher gezahlt, zählt der Tag der Zahlung. Kann die Gesellschaft bei Fälligkeit nicht zahlen, fließt erst mit der Zahlung etwas zu.
+```
+
+```yaml schwarm:regel
+id: tantieme_ohne_ausweis
+titel: Nicht ausgewiesene Tantieme gilt nicht schon bei Fälligkeit als zugeflossen
+wenn:
+  alle:
+    - modul_passt == ja
+    - tantieme_im_abschluss == nein
+status: ausgelegt
+begruendung: tantieme-zufluss
+quellen: [bfh-vi-r-20-22, bmf-2026-05-11]
+wenn_ja: Steht die Tantieme nicht im festgestellten Jahresabschluss, gilt sie nicht schon bei Fälligkeit als zugeflossen. Lohnsteuer fällt dann erst an, wenn sie gezahlt wird. Verzichtest du aber auf einen Anspruch, der schon entstanden ist, gilt er trotzdem als zugeflossen. Und eine vereinbarte Tantieme, die weder gebucht noch gezahlt wird, gefährdet die Anerkennung der ganzen Vereinbarung bei der Körperschaftsteuer. Das mit einer Beratung klären, bevor du etwas anmeldest.
+```
+
+```yaml schwarm:regel
+id: tantieme_sonstiger_bezug
+titel: Tantieme als sonstigen Bezug im Monat des Zuflusses abrechnen
+wenn:
+  alle:
+    - modul_passt == ja
+    - tantieme == ja
+status: belegt
+belege:
+  - {quelle: estg-38a, fundstelle: "Abs. 1 Satz 3", zitat: "Arbeitslohn, der nicht als laufender Arbeitslohn gezahlt wird (sonstige Bezüge), wird in dem Kalenderjahr bezogen, in dem er dem Arbeitnehmer zufließt."}
+  - {quelle: estg-39b, fundstelle: "Abs. 3 Satz 1", zitat: "Für die Einbehaltung der Lohnsteuer von einem sonstigen Bezug hat der Arbeitgeber den voraussichtlichen Jahresarbeitslohn ohne den sonstigen Bezug festzustellen."}
+  - {quelle: estg-39b, fundstelle: "Abs. 3 Satz 5", zitat: "Außerdem ist die Jahreslohnsteuer für den maßgebenden Jahresarbeitslohn unter Einbeziehung des sonstigen Bezugs zu ermitteln."}
+  - {quelle: estg-38, fundstelle: "Abs. 2 Satz 2", zitat: "Die Lohnsteuer entsteht in dem Zeitpunkt, in dem der Arbeitslohn dem Arbeitnehmer zufließt."}
+quellen: [estg-38a, estg-39b, estg-38]
+wenn_ja: Die Tantieme ist ein sonstiger Bezug. Sie gehört in die Lohnabrechnung und die Lohnsteuer-Anmeldung des Monats, in dem sie zufließt, auch wenn sie für ein früheres Jahr gezahlt wird und auch im Januar oder Februar. Die Lohnsteuer darauf ist der Unterschied zwischen der Jahreslohnsteuer mit und ohne Tantieme. Das rechnet der Rechner, wenn du sie unter `sonstiger_bezug` in die Eingabedatei des Monats schreibst. Im Lohnkonto steht sie als eigene Lohnart, auf der Lohnsteuerbescheinigung des Zuflussjahres im Bruttoarbeitslohn. Die Buchung im Jahresabschluss ersetzt diese Abrechnung nicht.
+```
+
+```yaml schwarm:regel
+id: tantieme_jahresablauf
+titel: Ablauf einer Tantieme über zwei Jahre
+wenn:
+  alle:
+    - modul_passt == ja
+    - tantieme == ja
+status: ausgelegt
+begruendung: tantieme-jahresablauf
+quellen: [gmbhg-42a, estg-41a, bfh-vi-r-44-17]
+wenn_ja: Die Tantieme für ein Jahr steht im Jahresabschluss dieses Jahres als Rückstellung. Die Gesellschafter stellen den Abschluss fest, bei einer kleinen GmbH oder UG spätestens elf Monate nach Ende des Geschäftsjahres. Ab dann läuft die Frist bis zur Fälligkeit laut Vertrag. Im Monat der Fälligkeit rechnest du die Tantieme mit dem laufenden Gehalt ab, meldest sie bis zum 10. des Folgemonats an und zahlst sie netto aus. Errechnet sich keine Tantieme, fällt in der Lohnabrechnung nichts an. Das Datum der Feststellung hältst du schriftlich fest, weil davon der Monat der Abrechnung abhängt.
+```
+
 ## Jahreswechsel 2027
 
 ```yaml schwarm:regel

@@ -103,6 +103,50 @@ veroeffentlichung: 'zuletzt geändert durch Art. 6 G v. 22.10.2026 (BGBl. I Nr. 
 schnappschuss: {pfad: quellen/ao-240.txt, sha256: 0477c9a949a686f49e5920b1fb4eaa605b4de6e5aabba1d462e70fa1f8611147}
 ```
 
+```yaml schwarm:quelle
+id: estg-38
+titel: § 38 EStG (Erhebung der Lohnsteuer), Entstehung mit Zufluss
+url: https://www.gesetze-im-internet.de/estg/__38.html
+fassung: Stand Dezember 2026
+art: gesetz
+abgerufen: '2026-12-27'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-38.txt, sha256: 1adfccd9935ccdda96df7df30da39d79a308e44d77a721a531eb4b1bb4ad2239}
+```
+
+```yaml schwarm:quelle
+id: estg-38a
+titel: § 38a EStG (Höhe der Lohnsteuer), Zuordnung sonstiger Bezüge zum Zuflussjahr
+url: https://www.gesetze-im-internet.de/estg/__38a.html
+fassung: Stand Dezember 2026
+art: gesetz
+abgerufen: '2026-12-27'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-38a.txt, sha256: a4ee1febe4d05c58e846b2d69ffab3c2fd22e3fc1cc37904815ccb932daf762b}
+```
+
+```yaml schwarm:quelle
+id: estg-39b
+titel: § 39b EStG (Einbehaltung der Lohnsteuer), Abs. 3 zu sonstigen Bezügen
+url: https://www.gesetze-im-internet.de/estg/__39b.html
+fassung: Stand Dezember 2026
+art: gesetz
+abgerufen: '2026-12-27'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-39b.txt, sha256: bf01bc502fba8ed7dc4dfee3d6f4afae00e43d00f280dee17045da04e0fa40c8}
+```
+
+```yaml schwarm:quelle
+id: gmbhg-42a
+titel: § 42a GmbHG (Vorlage des Jahresabschlusses und des Lageberichts), Frist für die Feststellung
+url: https://www.gesetze-im-internet.de/gmbhg/__42a.html
+fassung: Stand Dezember 2026
+art: gesetz
+abgerufen: '2026-12-27'
+veroeffentlichung: Stand unbekannt
+schnappschuss: {pfad: quellen/gmbhg-42a.txt, sha256: 689d34ae7c9094cbc3f4fa08edb8a66557f1222a90a7d12f56356805d2652331}
+```
+
 ## Verwaltung
 
 ```yaml schwarm:quelle
@@ -174,6 +218,16 @@ abgerufen: '2026-12-26'
 abruf_sha256: 18369b06bcdcf4574e56caded200b7ec31f8f36c86586bacb2b760c1062f915e
 ```
 
+```yaml schwarm:quelle
+id: bmf-2026-05-11
+titel: BMF-Schreiben vom 11.05.2026, Aufhebung des BMF-Schreibens vom 12.05.2014 zum Zufluss beim beherrschenden Gesellschafter
+url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Koerperschaftsteuer_Umwandlungssteuer/2026-05-11-aufhebung-bmf-schreiben.pdf?__blob=publicationFile&v=2
+fassung: IV C 2 - S 2742/00113/006/069
+art: verwaltungsanweisung
+abgerufen: '2026-12-27'
+schnappschuss: {pfad: quellen/bmf-2026-05-11.txt, sha256: 8b362095c056ebb893f7c8df507234b537a73bdf901f7bf307db4d51c50a98ec}
+```
+
 ## Rechtsprechung
 
 ```yaml schwarm:quelle
@@ -184,6 +238,30 @@ fassung: Pressemitteilung
 art: rechtsprechung
 abgerufen: '2026-12-26'
 schnappschuss: {pfad: quellen/bsg-2018-ggf.txt, sha256: 5f984e17faf94d3eec5bdda6d5d70da73c9879b70c2621f4a67ab2de71744b83}
+```
+
+```yaml schwarm:quelle
+id: bfh-vi-r-20-22
+titel: BFH, Urteil vom 05.06.2024, VI R 20/22, kein Zufluss einer im festgestellten Jahresabschluss nicht ausgewiesenen Tantieme
+url: https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/pdf/STRE202410116
+fassung: Urteil
+art: rechtsprechung
+```
+
+```yaml schwarm:quelle
+id: bfh-vi-r-44-17
+titel: BFH, Urteil vom 28.04.2020, VI R 44/17, Fälligkeit und Zufluss einer Tantieme bei verspäteter Feststellung
+url: https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/pdf/STRE202010176
+fassung: Urteil, BStBl II 2021, 392
+art: rechtsprechung
+```
+
+```yaml schwarm:quelle
+id: bfh-vi-r-3-19
+titel: BFH, Urteil vom 12.07.2021, VI R 3/19, kein Zufluss bei Zahlungsunfähigkeit, Fälligkeit nach Belieben
+url: https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/pdf/STRE202150192
+fassung: Urteil (nicht amtlich veröffentlicht)
+art: rechtsprechung
 ```
 
 ## Zweitquellen

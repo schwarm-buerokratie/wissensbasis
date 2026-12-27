@@ -61,3 +61,20 @@ Elektronische Bücher und Aufzeichnungen dürfen im Inland oder in einem anderen
 ## Rentenversicherungspflicht mit nur einem Kunden
 
 Die Lohnsteuer ist geregelt, aber der Geschäftsführer selbst kann als Selbständiger rentenversicherungspflichtig sein, wenn die Gesellschaft im Wesentlichen für einen einzigen Auftraggeber arbeitet und niemanden versicherungspflichtig beschäftigt (§ 2 Satz 1 Nr. 9 SGB VI). Das betrifft nicht die Lohnabrechnung, sondern ihn persönlich, und wird binnen drei Monaten bei der Rentenversicherung gemeldet. Das Modul prüft das nicht. Wer überwiegend für einen Kunden arbeitet, klärt es mit der Deutschen Rentenversicherung.
+
+## Tantieme nicht abgerechnet, weil nicht ausgezahlt
+
+Beim beherrschenden Gesellschafter-Geschäftsführer zählt die Tantieme mit ihrer Fälligkeit als zugeflossen, nicht erst mit der Überweisung. Wer auf die Zahlung wartet, meldet die Lohnsteuer zu spät an. Den Fälligkeitstag aus dem Vertrag und dem Datum der Feststellung ausrechnen und in diesem Monat abrechnen.
+
+## Tantieme bleibt jahrelang offen
+
+Eine Tantieme, die festgestellt, aber über Jahre nicht ausgezahlt wird, ist trotzdem zugeflossen und zu versteuern. Bei der Körperschaftsteuer spricht eine solche Verzögerung gegen die Ernsthaftigkeit der Vereinbarung. Wird später gezahlt, ist die Überweisung nur die Tilgung der Schuld. Damit sie nicht ein zweites Mal als Lohn abgerechnet wird, im Verwendungszweck und in der Buchung das Jahr und die schon erfolgte Abrechnung nennen.
+
+## Tantieme ohne Verlustvortrag berechnet
+
+Sieht der Vertrag vor, dass Verluste früherer Jahre zuerst verrechnet werden, mindert ein Verlustvortrag die Bemessungsgrundlage. Eine Rückstellung, die vom Jahresüberschuss allein ausgeht, ist zu hoch. Vor der Feststellung die Rechnung mit dem Vertragstext abgleichen.
+
+## Alte Verwaltungsauffassung zum Zufluss
+
+Viele Ratgeber und das Lohnsteuer-Handbuch 2026 beschreiben noch das BMF-Schreiben von 2014, nach dem eine Tantieme auch ohne Buchung als zugeflossen galt, wenn sie hätte gebucht werden müssen. Das Schreiben ist seit Mai 2026 aufgehoben. Maßgeblich ist, ob die Tantieme im festgestellten Abschluss steht.
+

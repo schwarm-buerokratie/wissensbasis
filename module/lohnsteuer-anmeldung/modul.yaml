@@ -7,7 +7,7 @@ geltungsbereich:
   bund: true
   laender: []           # Lohnsteuer ist Bundesrecht; nur der Kirchensteuersatz hängt am Land
 reifegrad: 1            # Entwurf: Inhalte aufbereitet, menschliche Prüfung steht aus
-stand: 2026-12-25
+stand: 2026-12-27
 konzept: konzepte/lohnabrechnung-kleine-gesellschaft.md
 rechner: werkzeuge/lohnsteuer.py   # rechnet nach dem amtlichen Programmablaufplan, prüft rechenfaelle/
 patin: jakobwowy        # Modulpatin oder Modulpate, GitHub-Name, genau eine Person (MODULWEG.md)
@@ -17,7 +17,8 @@ werkzeuge: kostenlos    # Mein ELSTER und der Rechner im Repository, keine koste
 grenzen:               # einzeln mit Bedingung als schwarm:luecke in luecken.md
   - Nur Fall A aus dem Konzept. Sobald weitere Personen Lohn bekommen (Minijob oder sozialversicherungspflichtig), braucht die Gesellschaft Meldungen an die Sozialversicherung. Das deckt dieses Modul nicht ab.
   - Den sozialversicherungsrechtlichen Status beurteilt das Modul nicht abschließend. Es prüft nur die üblichen Kriterien (Beteiligung, Sperrminorität) und verweist sonst auf das Statusfeststellungsverfahren.
-  - Dienstwagen, Sachbezüge (außer steuerfreien bis 50 € im Monat), Tantiemen, Einmalzahlungen, betriebliche Altersversorgung, Pensionszusagen und Faktorverfahren sind ausgeschlossen. Hier an ein Steuerbüro verweisen.
+  - Dienstwagen, Sachbezüge (außer steuerfreien bis 50 € im Monat), Einmalzahlungen wie Weihnachts- oder Urlaubsgeld, betriebliche Altersversorgung, Pensionszusagen und Faktorverfahren sind ausgeschlossen. Hier an ein Steuerbüro verweisen.
+  - Eine Tantieme rechnet das Modul als sonstigen Bezug im Monat des Zuflusses ab. Ihre Höhe und ob die Gesellschaft sie bei der Körperschaftsteuer abziehen darf, prüft es nicht.
   - Freiwillig gesetzlich versicherte Geschäftsführer rechnet der Rechner, die Vorsorgepauschale dafür ist aber noch nicht an einem Rechenfall geprüft.
   - Ob das Gehalt angemessen ist (verdeckte Gewinnausschüttung), ist eine Frage der Körperschaftsteuer und nicht Teil dieses Moduls.
   - Der Export im Format der Digitalen LohnSchnittstelle (werkzeuge/lohn_dls.py) folgt der Datensatzbeschreibung 2027.1, ist aber noch von keiner Prüferin und keinem Prüfer eingelesen worden; die Finanzverwaltung bietet keinen Test an. Die Prüfsummen im Lohnjournal machen Änderungen sichtbar, ersetzen aber keine Sicherung an einem zweiten Ort.

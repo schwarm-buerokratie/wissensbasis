@@ -14,6 +14,10 @@ Nothing leaves the machine except with --bmf, which sends the PAP inputs to
 bmf-steuerrechner.de. The BMF allows that interface for testing only, so use
 it with invented test cases, never with real salary data.
 
+A file for a single month may carry one sonstiger Bezug (a Tantieme), see
+"Sonstiger Bezug" in rechner.md. It is taxed with the annual-table difference
+method of the PAP (§ 39b Abs. 3 EStG) and reported in its own row.
+
 Exit codes: 0 result without warnings, 2 result with warnings (unknown fields
 in the input, see "Programmumfang und Grenzen"), 1 error or wrong usage.
 """
@@ -72,7 +76,7 @@ KNOWN_FIELDS = {
     "steuerpflichtiger_kv_zuschuss_monat", "steuerfreier_kv_zuschuss_monat",
     "geburtsjahr", "rentenversicherungspflichtig", "arbeitslosenversichert",
     "freibetrag_monat", "hinzurechnung_monat", "kv_zusatzbeitrag_prozent",
-    "pv_kinderlos_zuschlag", "pv_kinderabschlaege",
+    "pv_kinderlos_zuschlag", "pv_kinderabschlaege", "sonstiger_bezug",
     # payroll account and documents (lohnbelege.py, lohnkonto.py)
     "zahltag", "anmeldezeitraum", "elstam_abruf", "steuerfreier_sachbezug_monat",
     "arbeitgeber", "arbeitnehmer", "sachbezug",
@@ -87,13 +91,16 @@ KNOWN_NESTED = {
         "austritt", "berufsbezeichnung",
     },
     "sachbezug": {"bezeichnung", "abgabeort", "entgelt"},
+    "sonstiger_bezug": {
+        "bezeichnung", "betrag", "jahresarbeitslohn", "bisherige_sonstige_bezuege",
+    },
 }
+# Field names that mean a sonstiger Bezug the calculator can take, but under
+# its own key (rechner.md, "Sonstiger Bezug").
+REDIRECT = ("tantieme", "bonus", "praemie", "einmal", "sonstige_bezuege", "weihnacht", "urlaubsgeld")
 # Cases the calculator deliberately leaves out (modul.yaml, grenzen).
 UNSUPPORTED = {
     ("dienstwagen", "firmenwagen", "kfz"): "Dienstwagen",
-    ("tantieme", "bonus", "praemie"): "Tantiemen und Boni",
-    ("einmal", "sonstige_bezuege", "sonstiger_bezug", "weihnacht", "urlaubsgeld"):
-        "Einmalzahlungen und sonstige Bezüge",
     ("abfindung",): "Abfindungen",
     ("altersversorgung", "direktversicherung", "pensionszusage", "pension"):
         "betriebliche Altersversorgung und Pensionszusagen",
@@ -108,6 +115,12 @@ LIMITS_HINT = (
 def unknown_field(name: str, known: set[str], where: str = "") -> str:
     label = f"{where}{name}"
     lower = name.lower()
+    if not where and any(s in lower for s in REDIRECT):
+        return (
+            f"Feld '{label}': Einen sonstigen Bezug wie eine Tantieme unter 'sonstiger_bezug' "
+            "mit 'bezeichnung' und 'betrag' eintragen (rechner.md, Abschnitt Sonstiger Bezug). "
+            "Nur Tantiemen sind im Modul mit Regeln hinterlegt."
+        )
     for stems, what in UNSUPPORTED.items():
         if any(s in lower for s in stems):
             return f"Feld '{label}': {what} {LIMITS_HINT}"
@@ -152,6 +165,25 @@ class Result:
     church_tax: Decimal
     notes: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    # sonstiger Bezug (Tantieme) of this month, zero if there is none
+    bonus_label: str = ""
+    bonus: Decimal = Decimal("0.00")
+    bonus_wage_tax: Decimal = Decimal("0.00")
+    bonus_solidarity: Decimal = Decimal("0.00")
+    bonus_church_base: Decimal = Decimal("0.00")
+    bonus_church_tax: Decimal = Decimal("0.00")
+
+    @property
+    def total_wage_tax(self) -> Decimal:
+        return self.wage_tax + self.bonus_wage_tax
+
+    @property
+    def total_solidarity(self) -> Decimal:
+        return self.solidarity + self.bonus_solidarity
+
+    @property
+    def total_church_tax(self) -> Decimal:
+        return self.church_tax + self.bonus_church_tax
 
 
 def cents(euro) -> int:
@@ -217,6 +249,26 @@ def pap_inputs(data: dict, year: int) -> dict:
         if year >= born + 65:
             p["ALTER1"] = 1
             p["AJAHR"] = born + 65
+
+    sb = data.get("sonstiger_bezug")
+    if sb is not None:
+        if not isinstance(sb, dict) or "betrag" not in sb or "bezeichnung" not in sb:
+            raise InputError("sonstiger_bezug braucht bezeichnung und betrag")
+        amount = Decimal(str(sb["betrag"]))
+        if amount <= 0:
+            raise InputError("sonstiger_bezug.betrag muss größer als 0 sein")
+        if "jahresarbeitslohn" in sb:
+            annual = Decimal(str(sb["jahresarbeitslohn"]))
+        else:
+            # R 39b.6 Abs. 2 LStR: wages already paid plus wages expected for the
+            # rest of the year, without this payment. For a salary that stays
+            # the same all year that is twelve times the monthly taxable wage,
+            # plus sonstige Bezüge paid earlier in the same year.
+            annual = 12 * taxable + Decimal(str(sb.get("bisherige_sonstige_bezuege", 0)))
+        p["SONSTB"] = cents(amount)
+        p["JRE4"] = cents(annual)
+        p["JFREIB"] = cents(12 * Decimal(str(data.get("freibetrag_monat", 0))))
+        p["JHINZU"] = cents(12 * Decimal(str(data.get("hinzurechnung_monat", 0))))
     return p
 
 
@@ -244,9 +296,29 @@ def compute_month(data: dict, month: str) -> Result:
     notes = [note] if note else []
     if p["R"] and "bundesland" not in data:
         notes.append("bundesland fehlt, Kirchensteuer mit 9 % gerechnet")
-    return Result(
+    result = Result(
         month, p, wage_tax, solidarity, church_base, church_tax, notes, warnings
     )
+    if "SONSTB" in p:
+        sb = data["sonstiger_bezug"]
+        result.bonus_label = str(sb["bezeichnung"])
+        result.bonus = euro(p["SONSTB"])
+        result.bonus_wage_tax = euro(calc.getSts())
+        result.bonus_solidarity = euro(calc.getSolzs())
+        result.bonus_church_base = euro(calc.getBks())
+        if p["R"]:
+            rate = 8 if data.get("bundesland") in CHURCH_RATE_8 else 9
+            result.bonus_church_tax = (result.bonus_church_base * rate / 100).quantize(
+                Decimal("0.01"), rounding=ROUND_DOWN
+            )
+        if "jahresarbeitslohn" not in sb:
+            notes.append(
+                f"Sonstiger Bezug: voraussichtlicher Jahresarbeitslohn ohne den Bezug "
+                f"angenommen als 12 × Monatslohn = {euro(p['JRE4'])} €. Ändert sich das "
+                "Gehalt im Jahr oder begann die Beschäftigung erst im Lauf des Jahres, "
+                "'jahresarbeitslohn' angeben (R 39b.6 Abs. 2 LStR)."
+            )
+    return result
 
 
 def months_of(data: dict) -> list[str]:
@@ -257,7 +329,12 @@ def months_of(data: dict) -> list[str]:
 
 
 def compute(data: dict) -> list[Result]:
-    return [compute_month(data, m) for m in months_of(data)]
+    months = months_of(data)
+    if "sonstiger_bezug" in data and len(months) > 1:
+        raise InputError(
+            "sonstiger_bezug gehört zu genau einem Monat; dafür eine eigene Datei mit 'monat' anlegen"
+        )
+    return [compute_month(data, m) for m in months]
 
 
 def report(results: list[Result]) -> str:
@@ -269,7 +346,14 @@ def report(results: list[Result]) -> str:
         vals = (r.wage_tax, r.solidarity, r.church_tax)
         total = [t + v for t, v in zip(total, vals)]
         lines.append(f"| {r.month} | {vals[0]} € | {vals[1]} € | {vals[2]} € |")
-    if len(results) > 1:
+        if r.bonus:
+            vals = (r.bonus_wage_tax, r.bonus_solidarity, r.bonus_church_tax)
+            total = [t + v for t, v in zip(total, vals)]
+            lines.append(
+                f"| {r.month} sonstiger Bezug: {r.bonus_label} ({r.bonus} €) "
+                f"| {vals[0]} € | {vals[1]} € | {vals[2]} € |"
+            )
+    if len(results) > 1 or any(r.bonus for r in results):
         lines.append(
             f"| **Summe** | **{total[0]} €** | **{total[1]} €** | **{total[2]} €** |"
         )
@@ -313,6 +397,10 @@ def check_cases(module_dir: Path) -> tuple[int, int, list[str]]:
             "soli": result.solidarity,
             "kirchensteuer_bemessung": result.church_base,
             "kirchensteuer": result.church_tax,
+            "lohnsteuer_sonstiger_bezug": result.bonus_wage_tax,
+            "soli_sonstiger_bezug": result.bonus_solidarity,
+            "kirchensteuer_bemessung_sonstiger_bezug": result.bonus_church_base,
+            "kirchensteuer_sonstiger_bezug": result.bonus_church_tax,
         }
         for key, expected in case.get("erwartet", {}).items():
             if key not in got:
@@ -348,12 +436,19 @@ def bmf_compare(data: dict) -> int:
         "soli": (euro(out["SOLZLZZ"]), result.solidarity),
         "kirchensteuer_bemessung": (euro(out["BK"]), result.church_base),
     }
+    if "SONSTB" in result.pap_inputs:
+        pairs["lohnsteuer_sonstiger_bezug"] = (euro(out["STS"]), result.bonus_wage_tax)
+        pairs["soli_sonstiger_bezug"] = (euro(out["SOLZS"]), result.bonus_solidarity)
+        pairs["kirchensteuer_bemessung_sonstiger_bezug"] = (
+            euro(out["BKS"]),
+            result.bonus_church_base,
+        )
     ok = True
     for key, (bmf, ours) in pairs.items():
         same = bmf == ours
         ok &= same
         print(
-            f"{key:26} BMF {bmf:>10}  lokal {ours:>10}  {'ok' if same else 'ABWEICHUNG'}"
+            f"{key:40} BMF {bmf:>10}  lokal {ours:>10}  {'ok' if same else 'ABWEICHUNG'}"
         )
     return 0 if ok else 1
 

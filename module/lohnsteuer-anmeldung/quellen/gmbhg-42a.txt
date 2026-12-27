@@ -1,0 +1,12 @@
+Quelle: gmbhg-42a, § 42a GmbHG (Vorlage des Jahresabschlusses und des Lageberichts), Frist für die Feststellung
+Abgerufen: 2026-12-27 von https://www.gesetze-im-internet.de/gmbhg/__42a.html
+Stand: Stand Zuletzt geändert durch Art. 5 G v. 30.11.2026 I Nr. 361
+SHA-256 des Abrufs: de614cce9bface24e79ba6f03bc6877699ab596254a2f4d3a6120b8a6d25378a
+Satznummern stehen als [1], [2] vor dem Satz.
+
+§ 42a Vorlage des Jahresabschlusses und des Lageberichts
+
+(1) Die Geschäftsführer haben den Jahresabschluß und den Lagebericht unverzüglich nach der Aufstellung den Gesellschaftern zum Zwecke der Feststellung des Jahresabschlusses vorzulegen. Ist der Jahresabschluß durch einen Abschlußprüfer zu prüfen, so haben die Geschäftsführer ihn zusammen mit dem Lagebericht und dem Prüfungsbericht des Abschlußprüfers unverzüglich nach Eingang des Prüfungsberichts vorzulegen. Hat die Gesellschaft einen Aufsichtsrat, so ist dessen Bericht über das Ergebnis seiner Prüfung ebenfalls unverzüglich vorzulegen.
+(2) Die Gesellschafter haben spätestens bis zum Ablauf der ersten acht Monate oder, wenn es sich um eine kleine Gesellschaft handelt (§ 267 Abs. 1 des Handelsgesetzbuchs), bis zum Ablauf der ersten elf Monate des Geschäftsjahrs über die Feststellung des Jahresabschlusses und über die Ergebnisverwendung zu beschließen. Der Gesellschaftsvertrag kann die Frist nicht verlängern. Auf den Jahresabschluß sind bei der Feststellung die für seine Aufstellung geltenden Vorschriften anzuwenden.
+(3) Hat ein Abschlußprüfer den Jahresabschluß geprüft, so hat er auf Verlangen eines Gesellschafters an den Verhandlungen über die Feststellung des Jahresabschlusses teilzunehmen.
+(4) Ist die Gesellschaft zur Aufstellung eines Konzernabschlusses und eines Konzernlageberichts verpflichtet, so sind die Absätze 1 bis 3 entsprechend anzuwenden. Das Gleiche gilt hinsichtlich eines Einzelabschlusses nach § 325 Abs. 2a des Handelsgesetzbuchs, wenn die Gesellschafter die Offenlegung eines solchen beschlossen haben.

@@ -1,0 +1,23 @@
+ausgedacht: true
+beschreibung: Gesellschafter-Geschäftsführer mit hohem Gehalt und hoher Tantieme, evangelisch in Bayern; Soli auf den sonstigen Bezug ohne Milderungszone
+abrechnung:
+  monat: 2026-09
+  bruttolohn_monat: 9000.00
+  steuerklasse: 1
+  kirchensteuer: ev
+  bundesland: bayern
+  krankenversicherung: privat
+  pkv_basisbeitrag_monat: 600
+  sonstiger_bezug:
+    bezeichnung: Tantieme 2025
+    betrag: 40000.00
+# Lohnsteuer, Soli und Bemessungsgrundlagen: BMF-Testschnittstelle PAP 2026 mit SONSTB und JRE4, abgefragt am 27.12.2026.
+# Kirchensteuer: Bemessungsgrundlage mal 8 %, auf Cent abgerundet. Soli 924,00 € = 5,5 % von 16.800 € (§ 4 Satz 4 SolzG).
+erwartet:
+  lohnsteuer: 2555.66
+  soli: 102.32
+  kirchensteuer: 204.45
+  lohnsteuer_sonstiger_bezug: 16800.00
+  soli_sonstiger_bezug: 924.00
+  kirchensteuer_bemessung_sonstiger_bezug: 16800.00
+  kirchensteuer_sonstiger_bezug: 1344.00

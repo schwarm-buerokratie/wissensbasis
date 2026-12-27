@@ -9,6 +9,7 @@ Run: uv run --with pytest --with pyyaml pytest werkzeuge/tests
 
 from __future__ import annotations
 
+from decimal import Decimal
 import sys
 from pathlib import Path
 
@@ -59,8 +60,6 @@ def test_typo_suggests_known_field():
     "field, what",
     [
         ("dienstwagen_listenpreis", "Dienstwagen"),
-        ("tantieme", "Tantiemen"),
-        ("weihnachtsgeld", "Einmalzahlungen"),
         ("faktor", "Faktorverfahren"),
     ],
 )
@@ -125,3 +124,39 @@ def test_test_cases_must_be_clean(tmp_path: Path):
     (module / "rechenfaelle" / "fall.yaml").write_text(yaml.safe_dump(case))
     _, failed, errors = check_cases(module)
     assert failed == 1 and "xyz" in errors[0]
+
+
+@pytest.mark.parametrize("field", ["tantieme", "bonus", "weihnachtsgeld"])
+def test_bonus_like_fields_point_to_sonstiger_bezug(field):
+    (w,) = warnings_of(example(**{field: 1000}))
+    assert "sonstiger_bezug" in w
+
+
+def test_sonstiger_bezug_is_known_and_taxed_separately():
+    data = example(sonstiger_bezug={"bezeichnung": "Tantieme 2025", "betrag": 6000})
+    data.pop("monate", None)
+    data["monat"] = "2026-11"
+    (r,) = compute(data)
+    assert not r.warnings
+    assert r.bonus == Decimal("6000.00") and r.bonus_wage_tax > 0
+    assert r.total_wage_tax == r.wage_tax + r.bonus_wage_tax
+
+
+def test_sonstiger_bezug_needs_a_single_month():
+    data = example(sonstiger_bezug={"bezeichnung": "Tantieme", "betrag": 1})
+    data.pop("monat", None)
+    data["monate"] = ["2026-10", "2026-11"]
+    with pytest.raises(InputError, match="genau einem Monat"):
+        compute(data)
+
+
+
+def test_bonus_has_its_own_wage_type_and_is_paid_out():
+    import lohnkonto as lk
+
+    amounts = lk.amounts_for_month(
+        {"bruttolohn_monat": 4000}, Decimal("100"), Decimal("0"), Decimal("0"), Decimal("1000")
+    )
+    assert amounts["1200"] == Decimal("1000.00")
+    assert amounts["9900"] == Decimal("4900.00")
+    assert lk.WAGE_TYPES["1200"].tax_key == "3" and lk.WAGE_TYPES["1200"].taxable

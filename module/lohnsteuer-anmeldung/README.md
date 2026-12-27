@@ -14,7 +14,7 @@ Ist der Geschäftsführer zugleich beherrschender Gesellschafter und die einzige
 
 - Du hältst mindestens 50 % der Anteile oder hast eine echte Sperrminorität.
 - Außer dir bekommt niemand Lohn von der Gesellschaft.
-- Du bekommst ein festes Gehalt, ohne Dienstwagen, Tantieme oder Pensionszusage.
+- Du bekommst ein festes Gehalt, ohne Dienstwagen oder Pensionszusage. Eine Tantieme laut Vertrag rechnet das Modul mit.
 
 Passt etwas davon nicht, sagt dir das Modul das gleich am Anfang.
 
