@@ -1,5 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
 # ///
 """Manage case files (Fallakten) outside the repository.
 
@@ -9,6 +10,12 @@ Usage:
   uv run werkzeuge/akte.py liste                        list case files with status and next deadline
   uv run werkzeuge/akte.py neu <modul-id> <kurzname>    create <ort>/<modul-id>/<kurzname>/
   uv run werkzeuge/akte.py neu <modul-id> <pfad>        create at an explicit path (contains a /)
+  uv run werkzeuge/akte.py siegeln <akte>               seal belege/ and verfahrensdokumentation.md
+  uv run werkzeuge/akte.py sichern <akte> [--ziel <n>]  seal, bundle, encrypt, time stamp, copy to targets
+  uv run werkzeuge/akte.py pruefen <akte>               check seals, journal chains, time stamps, git
+  uv run werkzeuge/akte.py wiederherstellen <akte> --schluessel <age-datei>
+                                                        fetch, decrypt and verify the last bundle
+  Details to these four: werkzeuge/akte_sichern.py, Entscheidung 0005
 
 Where case files live, first match wins:
   1. environment variable SCHWARM_AKTEN
@@ -139,6 +146,11 @@ def main(argv: list[str]) -> int:
         return cmd_liste()
     if len(argv) == 3 and argv[0] == "neu":
         return cmd_neu(argv[1], argv[2])
+    if argv[:1] and argv[0] in {"siegeln", "sichern", "pruefen", "wiederherstellen"}:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import akte_sichern
+
+        return akte_sichern.main(argv)
     print(__doc__)
     return 2
 

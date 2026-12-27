@@ -8,6 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- `akte.py siegeln`, `sichern`, `pruefen` und `wiederherstellen` (Entscheidung 0005, [`werkzeuge/akte_sichern.py`](werkzeuge/akte_sichern.py)): Siegel über `belege/` und Verfahrensdokumentation, verschlüsseltes Bündel mit Zeitstempel nach RFC 3161, Upload an Ordner oder S3 mit Object Lock nur ohne Überschreiben, Prüfung gegen Prüfwert und `VersionId`. Test-Ziele nehmen nur Akten mit `testakte: true`, produktive nie. Ein Lauf ohne neue Belege lädt nichts hoch. Erprobt mit einer Testakte gegen einen Test-Bucket und einen Ordner, 11 neue Tests.
 - Entscheidung 0009 „Akte und Betriebsunterlagen verbinden“: Abschnitt `betrieb:` in `akte.yaml` nennt Unterlagen außerhalb der Akte, die den Fall berühren. Der Agent liest sie zu Beginn und schreibt jede Angabe an ihrem Ort. Aktenvorlagen, Modul-Skill, Skill `modul-bauen` und `AGENTS.md` angepasst.
 
 - Relevante Regeln finden umgesetzt (Entscheidung 0008): `werkzeuge/regeln_fuer_fall.py module/<id> <angaben>.yaml` wertet die Regeln dreiwertig aus und zeigt Weichen, zutreffende und offene Regeln, die nächste Frage und die Lücken, ohne Beträge; endet eine Weiche mit nein, Exit-Code 3. `pruefen.py` prüft Weichen (`wenn_nein`, nicht `vermutet`, Testfälle mit ja und nein, ab Reifegrad 2 geprüft). Die Lesefassung zeigt Weichen oben mit eigenem Abzeichen. Im Lohnmodul sind `beherrschend` und `modul_passt` Weichen, Vorlage und Skill `modul-bauen` nachgezogen.

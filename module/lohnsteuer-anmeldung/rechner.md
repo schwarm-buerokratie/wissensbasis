@@ -128,7 +128,7 @@ Jede Zeile in Journal und Stammdaten trägt eine Prüfsumme über ihren Inhalt u
 uv run werkzeuge/lohnbelege.py --pruefen <akte>/belege/2027
 ```
 
-Das ersetzt keine Sicherung. Die Akte gehört nach jedem Lauf in ein Versionsarchiv (Git) und zusätzlich an einen zweiten Ort im Inland oder in der EU (siehe Verfahrensdokumentation in der Akte).
+Das ersetzt keine Sicherung. Die Akte gehört nach jedem Lauf in ein Versionsarchiv (Git) und zusätzlich an einen zweiten Ort im Inland oder in der EU: `uv run werkzeuge/akte.py sichern <akte>` siegelt, bündelt, verschlüsselt und kopiert an die Ziele aus `akte.yaml` (Entscheidung 0005, Verfahrensdokumentation in der Akte).
 
 ### Export für die Lohnsteuer-Außenprüfung
 
