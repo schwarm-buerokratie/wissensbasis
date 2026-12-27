@@ -58,17 +58,26 @@ Wer einen Speicher neu einrichtet, prüft ihn einmal mit ausgedachten Daten und 
 ```yaml
 sicherung:
   weg: standard            # standard oder komfort
-  ziele: []                # z. B. ordner:/Volumes/Archiv-A, s3:<bucket>
-  verschluesselung: age    # öffentlicher Schlüssel steht in der Akte, der geheime nicht
+  ziele:
+    - name: platte-a
+      ordner: /Volumes/Archiv-A
+      modus: produktiv
+    - name: archiv         # nur im Komfortweg
+      s3: <bucket>
+      modus: produktiv     # oder test: Governance-Sperre für sperre_tage, nur Testakten
+      profil: <aws-profil> # Zugangsdaten liegen im AWS-Profil, nicht hier
+  verschluesselung: age
+  empfaenger: age1…        # öffentlicher Schlüssel, der geheime nie in der Akte
+  sperre_jahre: 10         # Sperre bis 31.12. des Jahres der jüngsten Belege plus sperre_jahre
   letzte_sicherung: null
   letzte_pruefung: null
 ```
 
-Werkzeuge lesen und schreiben diesen Abschnitt. Zugangsdaten stehen nie in der Akte.
+Werkzeuge lesen und schreiben diesen Abschnitt. Zugangsdaten stehen nie in der Akte. Eine Akte mit ausgedachten Daten trägt `testakte: true`. In ein Ziel mit `modus: test` geht nur ein Akten-Repository, in dem jede Akte so markiert ist; in ein produktives Ziel nie eine Testakte. Weil das Bündel das ganze Git-Repository der Akte umfasst, prüft das Werkzeug alle Akten darin.
 
 ### 7. Werkzeuge
 
-Die Befehle `akte.py siegeln`, `pruefen`, `sichern`, `wiederherstellen`, `umziehen`, `fristen` und `export` setzen diese Entscheidung um. Sie sind noch nicht gebaut; ihre Aufgaben stehen im Konzept, Abschnitt 5. Externe Programme: Git, `openssl` (vorinstalliert), age; für Objektspeicher die AWS-CLI oder rclone. Das Toolkit installiert nichts selbst, es sagt, was fehlt.
+Die Befehle `akte.py siegeln`, `pruefen`, `sichern`, `wiederherstellen`, `umziehen`, `fristen` und `export` setzen diese Entscheidung um. Gebaut sind seit 27.12.2026 die ersten vier ([`werkzeuge/akte_sichern.py`](../werkzeuge/akte_sichern.py)), offen sind `umziehen`, `fristen` und `export`; ihre Aufgaben stehen im Konzept, Abschnitt 5. Externe Programme: Git, `openssl` (vorinstalliert), age; für Objektspeicher die AWS-CLI oder rclone. Das Toolkit installiert nichts selbst, es sagt, was fehlt.
 
 ## Offen
 

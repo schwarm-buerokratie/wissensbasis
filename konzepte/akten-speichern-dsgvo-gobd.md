@@ -307,16 +307,16 @@ Was dieser Vorschlag noch nicht löst: Die Agenten-Notizen in der Akte (etwa zum
 
 ## 5. Was davon ins Akten-Toolkit gehört
 
-Ideen für `werkzeuge/akte.py`, nicht umgesetzt. Alle Befehle arbeiten lokal, geben keine Personendaten aus (passend zur Schutzstufe „sparsam“ aus PR #7) und rufen nur offene Programme auf.
+Befehle für `werkzeuge/akte.py`. Seit 27.12.2026 gebaut: `siegeln`, `pruefen`, `sichern` und `wiederherstellen` ([`akte_sichern.py`](../werkzeuge/akte_sichern.py)), erprobt mit einer Testakte gegen einen Test-Bucket mit Object Lock und einen Ordner. Die übrigen sind noch Ideen. Alle Befehle arbeiten lokal, geben keine Personendaten aus (passend zur Schutzstufe „sparsam“ aus PR #7) und rufen nur offene Programme auf.
 
 | Befehl | Was er tut | Abhängigkeit |
 |---|---|---|
 | `akte.py siegeln <akte>` | SHA-256 über alle Dateien unter `belege/` und den Kopf der Prüfsummenkette, Eintrag in `siegel.log` (Datum, Commit, Prüfwert; nach dem Upload ergänzt um Ziel, `VersionId` und Sperrdatum). Im Produktivbetrieb mit Zeitstempel nach RFC 3161, abschaltbar mit `--ohne-zeitstempel`. | Python, `openssl` (vorinstalliert); optional OpenTimestamps-Client |
 | `akte.py pruefen <akte>` | rechnet die Siegel nach, ruft `git fsck` und die Prüfung der Prüfsummenkette auf, meldet Abweichungen mit Dateinamen | Git |
 | `akte.py fristen <akte>` | liest die Fristen aus dem Modul (`schwarm:frist` mit neuem Feld je Unterlagenart) und zeigt je Datei oder Jahrgang: Frist, Ende, „löschbar ab“, Hinweis auf Ablaufhemmung bei offener Festsetzung. Löscht nie selbst. | nur Python |
-| `akte.py sichern <akte> [ziel]` | erzeugt das verschlüsselte Bündel und kopiert es an die in `akte.yaml` eingetragenen Ziele: Ordner (externe Platte) oder S3 mit Object Lock, Sperrdatum aus `fristen`, Modus aus `modus: test/produktiv`. Lädt nur mit `If-None-Match: *` hoch, schreibt die `VersionId` ins Siegel und prüft danach gegen Prüfwert und `VersionId`. | Git, age; AWS-CLI für gehärtete S3-Ziele, sonst rclone |
+| `akte.py sichern <akte> [ziel]` | erzeugt das verschlüsselte Bündel und kopiert es an die in `akte.yaml` eingetragenen Ziele: Ordner (externe Platte) oder S3 mit Object Lock, Sperrdatum 31.12. des Jahres der jüngsten Belege plus `sperre_jahre` (später aus `fristen`), Modus aus `modus: test/produktiv`. Ein zweiter Lauf ohne neue Belege lädt nichts hoch. Lädt nur mit `If-None-Match: *` hoch, schreibt die `VersionId` ins Siegel und prüft danach gegen Prüfwert und `VersionId`. | Git, age; AWS-CLI für gehärtete S3-Ziele, sonst rclone |
 | `akte.py umziehen <akte> <altes-ziel> <neues-ziel>` | kopiert alle Bündel mit ihrem ursprünglichen Sperrdatum, prüft sie gegen `siegel.log`, exportiert den Bestand des alten Ziels und schreibt das Migrationsprotokoll in `verlauf.md`. Löscht beim alten Ziel nichts. | Git, age, rclone |
-| `akte.py wiederherstellen <bündel>` | holt, entschlüsselt, prüft und entpackt ein Bündel in einen neuen Ordner; dient auch dem jährlichen Test | Git, age |
+| `akte.py wiederherstellen <akte> --schluessel <datei>` | holt das zuletzt gesicherte Bündel (oder `--buendel`, `--ziel`), prüft den Prüfwert gegen `siegel.log`, entschlüsselt, `git bundle verify`, entpackt in einen neuen Ordner und vergleicht die gesiegelten Dateien. Liegt das Bündel in Deep Archive, startet es den Abruf und sagt, wann es weitergeht. Dient dem jährlichen Test | Git, age, AWS-CLI |
 | `akte.py export <akte> <jahr>` | stellt für eine Außenprüfung die aufbewahrungspflichtigen Unterlagen eines Jahres unverschlüsselt zusammen (Datenzugriff nach § 147 Abs. 6 AO), Arbeitsdateien bleiben draußen (GoBD Rz. 172) | nur Python |
 
 ### Externe Programme (Empfehlung)
@@ -326,7 +326,8 @@ Ideen für `werkzeuge/akte.py`, nicht umgesetzt. Alle Befehle arbeiten lokal, ge
 | Git | Original, Bündel | schon Voraussetzung |
 | `openssl` | Zeitstempel | vorinstalliert, nichts zu tun |
 | [age](https://age-encryption.org) | Verschlüsselung der Bündel | **Pflicht für `sichern`.** Ein einzelnes Programm, offen (BSD-Lizenz), kleines Format mit Spezifikation, mehrere unabhängige Umsetzungen (Go, Rust), also in zehn Jahren noch zu öffnen. GnuPG wäre die Alternative, ist aber schwerer richtig zu bedienen. |
-| [rclone](https://rclone.org) | Upload zu S3 mit Object Lock | **nur im Komfortweg.** Offen (MIT), spricht alle Anbieter. Der Standardweg kommt ohne aus. |
+| [AWS-CLI](https://aws.amazon.com/cli/) | Upload zu S3 mit Object Lock | **nur im Komfortweg.** Offen (Apache 2.0). Sendet `If-None-Match`, das rclone 1.76 fehlt; `sichern` nutzt sie deshalb für S3-Ziele. |
+| [rclone](https://rclone.org) | Prüfen und Abrufen, Ziele ohne gehärtete Richtlinie | optional. Offen (MIT), spricht alle Anbieter. Der Standardweg kommt ohne aus. |
 | restic, Kopia, Borg | Sicherung ganzer Rechner | nicht nötig, eine Akte ist ein Bündel |
 
 Das Toolkit bringt keine Programme mit und installiert nichts. Fehlt eines, sagt `akte.py` genau, welches und wie es sich installieren lässt (`brew install age`, Paketverwaltung unter Linux), und der Standardweg bleibt ohne rclone nutzbar. Das passt zu „sensibilisieren, nicht erzwingen“: Die Person entscheidet, das Werkzeug erklärt.

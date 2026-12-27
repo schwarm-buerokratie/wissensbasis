@@ -11,7 +11,10 @@ betrieb: []                # Entscheidung 0009: Betriebsunterlagen, die den Fall
 
 sicherung:                 # Entscheidung 0005
   weg: standard            # standard (eigene Datenträger) oder komfort (zusätzlich Objektspeicher mit Object Lock)
-  ziele: []                # z. B. ordner:/Volumes/Archiv-A, s3:<bucket>
-  verschluesselung: age    # öffentlicher Schlüssel in der Akte, der geheime nie
+  ziele: []                # je Ziel name, ordner: <pfad> oder s3: <bucket>, modus: produktiv/test, bei S3 profil
+                           #   Beispiel in Entscheidung 0005, Abschnitt 6
+  verschluesselung: age
+  empfaenger: null         # öffentlicher age-Schlüssel (age1…), der geheime nie in der Akte
+  sperre_jahre: 10         # Object Lock bis 31.12. des Jahres der jüngsten Belege plus diese Jahre
   letzte_sicherung: null
   letzte_pruefung: null
