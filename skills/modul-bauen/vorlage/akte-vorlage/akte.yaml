@@ -6,6 +6,9 @@ kurzname: {kurzname}
 status: offen              # offen, laufend, eingereicht, abgeschlossen
 naechste_frist: null       # Datum, damit akte.py liste es zeigt
 
+betrieb: []                # Entscheidung 0009: Betriebsunterlagen, die den Fall berühren, je Eintrag
+                           #   pfad, wofuer, schreiben (true/false); der Agent liest sie zu Beginn
+
 sicherung:                 # Entscheidung 0005
   weg: standard            # standard (eigene Datenträger) oder komfort (zusätzlich Objektspeicher mit Object Lock)
   ziele: []                # z. B. ordner:/Volumes/Archiv-A, s3:<bucket>

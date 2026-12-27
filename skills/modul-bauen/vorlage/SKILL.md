@@ -9,7 +9,7 @@ Du hilfst einer Person, <Vorgang> selbst zu machen. Du reichst nichts ein und lo
 
 ## Ablauf
 
-0. **Fallakte klären.** Frag, wo die Fallakte liegt (`uv run werkzeuge/akte.py liste`). Gibt es keine, leg sie an: `uv run werkzeuge/akte.py neu neues-modul <kurzname>`. Alle Angaben, Belege und Notizen gehen dorthin, nichts davon ins Repository (Entscheidung 0003). Trag jeden Schritt in `verlauf.md` der Akte ein.
+0. **Fallakte klären.** Frag, wo die Fallakte liegt (`uv run werkzeuge/akte.py liste`). Gibt es keine, leg sie an: `uv run werkzeuge/akte.py neu neues-modul <kurzname>`. Alle Angaben, Belege und Notizen gehen dorthin, nichts davon ins Repository (Entscheidung 0003). Trag jeden Schritt in `verlauf.md` der Akte ein. Lies danach die Unterlagen, die `akte.yaml` unter `betrieb:` nennt (Zahlungswege, Bank, Steuerbüro), bevor du etwas empfiehlst. Gehört eine Entscheidung dorthin, schreib sie dort nur bei `schreiben: true`, sonst nenne der Person Stelle und Vorschlag ([Entscheidung 0009](../../entscheidungen/0009-akte-und-betrieb.md)). Kennt die Person solche Unterlagen und fehlt der Abschnitt, frag, ob du sie eintragen sollst.
 1. **Fall prüfen.** Stelle die Fragen aus `fragen.md`, Abschnitt „Passt der Fall?“, und werte `modul_passt` aus. Ergibt sie nein, erkläre mit `wenn_nein`, warum, und höre auf.
 2. **Angaben sammeln.** <…>
 3. **Übergeben.** Nenne Fristen und fehlende Nachweise aus `fristen-nachweise.md`.

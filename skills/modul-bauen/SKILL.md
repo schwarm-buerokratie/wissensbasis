@@ -77,7 +77,7 @@ Dann in allen Dateien `neues-modul` durch die id ersetzen und die Platzhalter f�
 | `rechner.md` | nur wenn das Modul Beträge braucht, siehe Schritt 5 |
 | `SKILL.md` | Ablauf für den Agenten der Nutzenden, Schritt 0 ist immer die Fallakte. Wer den Vorgang bisher anders erledigt hat, bekommt vor dem ersten echten Lauf die Vorjahresprobe angeboten |
 | `testfaelle/` | siehe Schritt 6 |
-| `akte-vorlage/` | Aufbau der Fallakte: `akte.yaml` mit Status, nächster Frist und Abschnitt `sicherung:`, `verlauf.md`, Unterordner für Angaben, Belege (aufbewahrungspflichtig) und Notizen (löschbar). Erzeugt der Vorgang aufbewahrungspflichtige Unterlagen, gehört eine Verfahrensdokumentation mit Abschnitt Sicherung dazu ([Entscheidung 0005](../../entscheidungen/0005-akte-sichern.md)) |
+| `akte-vorlage/` | Aufbau der Fallakte: `akte.yaml` mit Status, nächster Frist, Abschnitt `betrieb:` für verknüpfte Betriebsunterlagen ([Entscheidung 0009](../../entscheidungen/0009-akte-und-betrieb.md)) und Abschnitt `sicherung:`, `verlauf.md`, Unterordner für Angaben, Belege (aufbewahrungspflichtig) und Notizen (löschbar). Erzeugt der Vorgang aufbewahrungspflichtige Unterlagen, gehört eine Verfahrensdokumentation mit Abschnitt Sicherung dazu ([Entscheidung 0005](../../entscheidungen/0005-akte-sichern.md)) |
 
 Felder heißen auf Deutsch in `snake_case` und sagen, was sie enthalten (`beteiligung_prozent`, `lohnsteuer_vorjahr`). Ein `ja`/`nein` ist eine Frage vom Typ `auswahl` mit `optionen: [ja, nein]`.
 

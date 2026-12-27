@@ -8,6 +8,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Entscheidung 0009 „Akte und Betriebsunterlagen verbinden“: Abschnitt `betrieb:` in `akte.yaml` nennt Unterlagen außerhalb der Akte, die den Fall berühren. Der Agent liest sie zu Beginn und schreibt jede Angabe an ihrem Ort. Aktenvorlagen, Modul-Skill, Skill `modul-bauen` und `AGENTS.md` angepasst.
+
 - Relevante Regeln finden umgesetzt (Entscheidung 0008): `werkzeuge/regeln_fuer_fall.py module/<id> <angaben>.yaml` wertet die Regeln dreiwertig aus und zeigt Weichen, zutreffende und offene Regeln, die nächste Frage und die Lücken, ohne Beträge; endet eine Weiche mit nein, Exit-Code 3. `pruefen.py` prüft Weichen (`wenn_nein`, nicht `vermutet`, Testfälle mit ja und nein, ab Reifegrad 2 geprüft). Die Lesefassung zeigt Weichen oben mit eigenem Abzeichen. Im Lohnmodul sind `beherrschend` und `modul_passt` Weichen, Vorlage und Skill `modul-bauen` nachgezogen.
 - Entscheidung 0008 „Relevante Regeln finden“: Relevanz folgt aus den Bedingungen statt aus einer Priorität, dreiwertige Auswahl (trifft zu, trifft nicht zu, offen), Feld `rolle: weiche` mit strengeren Prüfungen, Lesereihenfolge Katalog, Weichen, Regeln im Zweig, Lücken, geplantes Werkzeug `regeln_fuer_fall.py`, Häufigkeit aus der Abdeckung gemessen, Teilen statt Wachsen.
 - Erste menschliche Prüfung im Lohnmodul: Der Modulpate hat am 26.12.2026 alle zehn Regeln und fünf Begründungen in der Lesefassung gegen den abgelegten Wortlaut gelesen und keinen Fehler gefunden. Vermerkt unter `geprueft` je Quelle mit Schnappschuss-Hash, die Belege nennen das im Herkunftsvermerk. Was unter `offen` steht, bleibt offen.
