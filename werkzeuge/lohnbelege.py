@@ -541,8 +541,11 @@ def main(argv: list[str]) -> int:
                             {
                                 **rec,
                                 "aend_zahl": str(change),
-                                # the state's first month, within this year's file
-                                "ab_monat": min(
+                                # a change found now applies from this booking; the
+                                # first row of a year starts with the state in force
+                                "ab_monat": first_month
+                                if current
+                                else min(
                                     max(resolved.master_since or first_month, f"{y}-01"),
                                     first_month,
                                 ),

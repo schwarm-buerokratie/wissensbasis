@@ -383,3 +383,116 @@ def test_tantieme_without_closing_is_an_error(tmp_path: Path):
     month(angaben, "2027-01", sonstiger_bezug="tantieme")
     with pytest.raises(la.AngabenError, match="kein festgestellter Jahresabschluss"):
         la.resolve(angaben / "2027-01.yaml")
+
+
+# Findings of the review on 28.12.2026, one test each
+
+
+def closing_may(angaben: Path, amount=3000) -> None:
+    month(angaben, "2027-05", jahresabschluss={"jahr": 2026, "festgestellt": "2027-05-20", "tantieme": amount})
+
+
+def test_review_1_paid_tantieme_is_not_taken_again(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02", "2027-03", "2027-04"))
+    closing_may(angaben)
+    month(angaben, "2027-06", sonstiger_bezug="tantieme")
+    for m in ("2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06"):
+        assert book(angaben, m) == 0
+    month(angaben, "2027-09", sonstiger_bezug="tantieme")
+    with pytest.raises(la.AngabenError, match="noch nicht abgerechneter Tantieme"):
+        la.resolve(angaben / "2027-09.yaml")
+    month(angaben, "2027-09", sonstiger_bezug={"bezeichnung": "Weihnachtsgeld"})
+    with pytest.raises(la.AngabenError, match="braucht bezeichnung und betrag"):
+        la.resolve(angaben / "2027-09.yaml")
+    # the month that holds the Tantieme can be computed again
+    assert la.resolve(angaben / "2027-06.yaml").data["sonstiger_bezug"]["betrag"] == 3000
+
+
+def test_review_2_unknown_months_stop_the_annual_value(tmp_path: Path):
+    stamm_first = first_state()
+    stamm_first["ab"] = "2027-07"
+    stamm_first["arbeitnehmer"]["eintritt"] = "2020-01-01"
+    angaben = tmp_path / "angaben"
+    angaben.mkdir()
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump({"staende": [stamm_first]}, allow_unicode=True))
+    month(angaben, "2027-09", sonstiger_bezug={"bezeichnung": "Tantieme 2026", "betrag": 3000})
+    with pytest.raises(la.AngabenError, match="2027-01, .*2027-06 weder gebucht"):
+        la.resolve(angaben / "2027-09.yaml")
+    stamm_first["arbeitnehmer"]["eintritt"] = "2027-07-01"
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump({"staende": [stamm_first]}, allow_unicode=True))
+    sb = la.resolve(angaben / "2027-09.yaml").data["sonstiger_bezug"]
+    assert sb["jahresarbeitslohn"] == Decimal("30000.00")
+
+
+def test_review_3_booked_bonus_keeps_its_annual_value(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02", "2027-03", "2027-04", "2027-07"))
+    closing_may(angaben)
+    month(angaben, "2027-06", sonstiger_bezug="tantieme")
+    for m in ("2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06"):
+        assert book(angaben, m) == 0
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"].append({"ab": "2027-10", "beleg": "Beschluss", "bruttolohn_monat": 9000})
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    june = la.resolve(angaben / "2027-06.yaml")
+    assert june.data["sonstiger_bezug"]["jahresarbeitslohn"] == Decimal("60000.00")
+    assert "aus der Buchung" in june.origin["sonstiger_bezug.jahresarbeitslohn"]
+    assert book(angaben, "2027-06", confirm=False) == 0  # rerun: unchanged
+    assert not any("passen nicht" in c for c in la.resolve(angaben / "2027-07.yaml").changes)
+
+
+def test_review_4_stale_months_are_a_change_and_block(tmp_path: Path, capsys):
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02", "2027-03"))
+    assert book(angaben, "2027-01") == 0
+    assert book(angaben, "2027-02") == 0
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"].append({"ab": "2027-02", "beleg": "ELStAM rückwirkend", "steuerklasse": 3})
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    capsys.readouterr()
+    assert book(angaben, "2027-03", confirm=False) == 1
+    assert "passen nicht mehr" in capsys.readouterr().out
+
+
+def test_review_5_deviation_in_master_field_has_its_own_month(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-01", "2027-06"))
+    month(angaben, "2027-05", abweichend={"freibetrag_monat": 100})
+    for m in ("2027-01", "2027-05", "2027-06"):
+        assert book(angaben, m) == 0
+    rows = lk.read(angaben.parent / "belege" / "2027" / "stammdaten-2027.csv")
+    assert [(r["ab_monat"], r["freibetrag_monat"]) for r in rows] == [
+        ("2027-01", "0.00"), ("2027-05", "100.00"), ("2027-06", "0.00")
+    ]
+
+
+def test_review_6_other_bonus_does_not_hide_open_tantieme(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-07",))
+    closing_may(angaben)
+    month(angaben, "2027-08", sonstiger_bezug={"bezeichnung": "Urlaubsgeld", "betrag": 500})
+    assert any("nicht abgerechnet" in c for c in la.resolve(angaben / "2027-08.yaml").changes)
+
+
+def test_review_7_old_flat_month_is_recomputed_as_flat(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-02",))
+    flat = yaml.safe_load(EXAMPLE.read_text())
+    (angaben / "2027-01.yaml").write_text(yaml.safe_dump(flat, allow_unicode=True))
+    (angaben / "stammdaten.yaml").rename(angaben / "x")
+    assert book(angaben, "2027-01") == 0
+    (angaben / "x").rename(angaben / "stammdaten.yaml")
+    assert not any("passen nicht" in c for c in la.resolve(angaben / "2027-02.yaml").changes)
+
+
+def test_review_8_month_after_exit_is_refused(tmp_path: Path):
+    angaben = write_case(
+        tmp_path, {"ab": "2027-03", "beleg": "Kündigung", "arbeitnehmer": {"austritt": "2027-03-31"}},
+        months=("2027-03", "2027-04"),
+    )
+    assert la.resolve(angaben / "2027-03.yaml")
+    with pytest.raises(la.AngabenError, match="austritt"):
+        la.resolve(angaben / "2027-04.yaml")
+
+
+def test_review_9_same_value_in_other_form_is_no_change(tmp_path: Path):
+    angaben = write_case(
+        tmp_path, {"ab": "2027-02", "beleg": "Wiederholung", "kinderfreibetraege": "0", "bruttolohn_monat": "5000.00"},
+        months=("2027-02",),
+    )
+    assert la.resolve(angaben / "2027-02.yaml").changes == []

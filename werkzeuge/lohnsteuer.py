@@ -212,7 +212,7 @@ def birth_warning(data: dict) -> list[str]:
     born = (data.get("arbeitnehmer") or {}).get("geburtsdatum")
     if data.get("geburtsjahr") is not None and born and int(str(born)[:4]) != int(data["geburtsjahr"]):
         return [
-            f"geburtsjahr {data['geburtsjahr']} passt nicht zu arbeitnehmer.geburtsdatum. "
+            "geburtsjahr passt nicht zu arbeitnehmer.geburtsdatum. "
             "geburtsjahr streichen, der Rechner nimmt das Jahr aus dem Geburtsdatum."
         ]
     return []

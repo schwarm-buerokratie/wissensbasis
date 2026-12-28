@@ -275,7 +275,7 @@ def iso_date(value, field: str) -> str:
         return date.fromisoformat(str(value)).isoformat()
     except ValueError as exc:
         raise LedgerError(
-            f"{field}: Datum im Format JJJJ-MM-TT erwartet, gefunden {value!r}"
+            f"{field}: Datum im Format JJJJ-MM-TT erwartet"
         ) from exc
 
 

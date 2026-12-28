@@ -224,6 +224,29 @@ def closings(folder: Path, month: str) -> dict[int, dict]:
     return out
 
 
+def tantieme_label(event: dict) -> str:
+    return f"Tantieme {event['jahr']}"
+
+
+def tantieme_booked(event: dict, belege: Path | None, except_month: str = "") -> bool:
+    """Is the Tantieme of this closing in a wage journal (wage type 1200 with its label)?
+
+    Bookings of except_month do not count, so a month that holds the Tantieme
+    can be computed again.
+    """
+    if belege is None:
+        return False
+    first = int(str(event["festgestellt"])[:4])
+    for y in range(first, first + 2):
+        for r in lk.read(belege.parent / str(y) / f"lohnjournal-{y}.csv"):
+            if f"{r['abr_jahr']}-{int(r['abr_mon']):02d}" == except_month:
+                continue
+            if r["la_nr"] in BONUS and f"sonstiger Bezug: {tantieme_label(event)}" in r.get("bemerkung", ""):
+                if Decimal(r["betrag"]) != 0:
+                    return True
+    return False
+
+
 def tantieme_due(event: dict, data: dict) -> str | None:
     """Month the Tantieme falls due: festgestellt plus the months under fall, if known."""
     n = (data.get("fall") or {}).get("tantieme_faelligkeit_monate")
@@ -267,6 +290,7 @@ def annual_values(
     paid = Decimal("0.00")
     bonus = Decimal("0.00")
     estimated: list[str] = []
+    unknown: list[str] = []
     m = f"{year}-01"
     while m < month:
         booked = lk.booked(journal, m)
@@ -280,7 +304,15 @@ def annual_values(
             if employed(data, m):
                 paid += monthly_wage(data)
                 estimated.append(m)
+        elif employed(current, m):
+            unknown.append(m)
         m = next_month(m)
+    if unknown:
+        raise AngabenError(
+            f"Jahresarbeitslohn nicht ableitbar: {', '.join(unknown)} weder gebucht noch von einem Stand "
+            "erfasst. Lag der Eintritt später, arbeitnehmer.eintritt eintragen, sonst "
+            "jahresarbeitslohn unter sonstiger_bezug angeben (R 39b.6 Abs. 2 LStR)."
+        )
     rest = Decimal("0.00")
     m = month
     while m[:4] == year:
@@ -299,6 +331,20 @@ def annual_values(
         f"{rest:.2f} € von {month} bis Dezember, {bonus:.2f} € bisherige sonstige Bezüge."
     )
     return paid + rest + bonus, bonus, notes
+
+
+def booked_annual_values(belege: Path, month: str) -> dict | None:
+    """Annual values of the sonstiger Bezug in the latest protocol of a booked month."""
+    files = sorted(
+        belege.glob(f"{month}_*angaben.yaml"),
+        key=lambda f: int(f.name.split("korrektur-")[1].split("_")[0]) if "korrektur-" in f.name else 1,
+    )
+    for f in reversed(files):
+        sb = ((yaml.safe_load(f.read_text()) or {}).get("angaben") or {}).get("sonstiger_bezug")
+        if isinstance(sb, dict) and "jahresarbeitslohn" in sb:
+            keys = ("jahresarbeitslohn", "bisherige_sonstige_bezuege")
+            return {"werte": {k: Decimal(str(sb[k])) for k in keys if k in sb}, "datei": f.name}
+    return None
 
 
 def default_belege(angaben: Path, month: str) -> Path:
@@ -338,17 +384,28 @@ def resolve(
     rest = {k: v for k, v in raw.items() if k not in ("abweichend", "jahresabschluss")}
     overlay(data, origin, rest, month_file.name)
     notes: list[str] = []
+    if not employed(data, month):
+        raise AngabenError(
+            f"{month_file.name}: der Monat liegt vor arbeitnehmer.eintritt oder nach austritt"
+        )
     closed = closings(month_file.parent, month)
-    tantieme_from_closing(data, origin, closed, month)
+    belege = belege or default_belege(month_file.parent, month)
+    tantieme_from_closing(data, origin, closed, month, belege)
     if "elstam_abruf" not in raw:
         found = latest_elstam(month_file.parent, month)
         if found:
             data["elstam_abruf"] = found[0]
             origin["elstam_abruf"] = f"{found[1]}.yaml"
-    belege = belege or default_belege(month_file.parent, month)
     journal = lk.read(belege / f"lohnjournal-{month[:4]}.csv")
     sb = data.get("sonstiger_bezug")
-    if isinstance(sb, dict) and "jahresarbeitslohn" not in sb:
+    kept = booked_annual_values(belege, month) if lk.last_count(journal, month) else None
+    if isinstance(sb, dict) and "jahresarbeitslohn" not in sb and kept:
+        # R 39b.6: what was expected when paid counts, later states do not change it
+        sb = {**sb, **kept["werte"]}
+        for k in kept["werte"]:
+            origin[f"sonstiger_bezug.{k}"] = f"aus der Buchung, {kept['datei']}"
+        data["sonstiger_bezug"] = sb
+    elif isinstance(sb, dict) and "jahresarbeitslohn" not in sb:
         annual, bonus, why = annual_values(states, month, data, journal)
         sb = dict(sb)
         sb["jahresarbeitslohn"] = annual
@@ -362,23 +419,29 @@ def resolve(
             )
         data["sonstiger_bezug"] = sb
         notes += why
+    stale: list[str] = []
     if check_booked:
         stale = stale_months(month_file.parent, journal, month)
         if stale:
-            notes.append(
+            stale_note = (
                 f"Gebuchte Monate passen nicht mehr zu den Angaben ({', '.join(stale)}): "
                 "Lohn oder Lohnsteuer ergeben heute einen anderen Betrag als im Lohnjournal. "
                 "Hat sich ein Stand rückwirkend geändert, mit lohnbelege.py --korrektur nachrechnen."
             )
+            notes.append(stale_note)
     since = master_since(states, month)
     elstam_from = str(origin.get("elstam_abruf", ""))[:7]
     if elstam_from[:4].isdigit() and elstam_from > since:
         since = elstam_from  # a new ELStAM retrieval is a change of master data (DLS)
     changes, reminders = change_report(month_file, raw, states, data, journal, closed, belege)
+    if check_booked and stale:
+        changes.append(stale_note)
     return Resolved(data, origin, notes, since, changes=changes, reminders=reminders)
 
 
-def tantieme_from_closing(data: dict, origin: dict, closed: dict, month: str) -> None:
+def tantieme_from_closing(
+    data: dict, origin: dict, closed: dict, month: str, belege: Path | None = None
+) -> None:
     """Fill a Tantieme in the month file from the recorded closing.
 
     `sonstiger_bezug: tantieme`, or a sonstiger_bezug without betrag, takes
@@ -388,17 +451,29 @@ def tantieme_from_closing(data: dict, origin: dict, closed: dict, month: str) ->
     sb = data.get("sonstiger_bezug")
     if sb is None or (isinstance(sb, dict) and "betrag" in sb):
         return
-    if sb != "tantieme" and not isinstance(sb, dict):
-        raise AngabenError("sonstiger_bezug: eine Gruppe mit bezeichnung und betrag oder 'tantieme'")
-    candidates = [e for _, e in sorted(closed.items()) if Decimal(str(e["tantieme"])) > 0]
+    if sb != "tantieme" and not (
+        isinstance(sb, dict) and str(sb.get("bezeichnung", "Tantieme")).startswith("Tantieme")
+    ):
+        raise AngabenError(
+            "sonstiger_bezug braucht bezeichnung und betrag. Nur eine Tantieme "
+            "(sonstiger_bezug: tantieme) übernimmt den Betrag aus dem Jahresabschluss."
+        )
+    candidates = [
+        e
+        for _, e in sorted(closed.items())
+        if Decimal(str(e["tantieme"])) > 0 and not tantieme_booked(e, belege, month)
+    ]
+    if isinstance(sb, dict) and sb.get("bezeichnung"):
+        candidates = [e for e in candidates if tantieme_label(e) == sb["bezeichnung"]]
     due_here = [e for e in candidates if tantieme_due(e, data) == month]
     event = (due_here or candidates[-1:] or [None])[-1]
     if event is None:
         raise AngabenError(
-            "sonstiger_bezug ohne betrag: kein festgestellter Jahresabschluss mit Tantieme eingetragen"
+            "sonstiger_bezug ohne betrag: kein festgestellter Jahresabschluss mit noch nicht "
+            "abgerechneter Tantieme eingetragen"
         )
     filled = dict(sb) if isinstance(sb, dict) else {}
-    filled.setdefault("bezeichnung", f"Tantieme {event['jahr']}")
+    filled.setdefault("bezeichnung", tantieme_label(event))
     filled["betrag"] = event["tantieme"]
     data["sonstiger_bezug"] = filled
     origin["sonstiger_bezug.betrag"] = f"jahresabschluss {event['jahr']} in {event['datei']}"
@@ -426,19 +501,17 @@ def tantieme_changes(
         due = tantieme_due(ev, data)
         if due is None or due > month:
             continue
-        booked = any(
-            r["la_nr"] in BONUS and f"{r['abr_jahr']}-{int(r['abr_mon']):02d}" >= due
-            for y in {due[:4], month[:4]}
-            for r in lk.read(belege.parent / y / f"lohnjournal-{y}.csv")
-        )
-        if booked:
+        if tantieme_booked(ev, belege):
             continue
-        if due == month and not raw.get("sonstiger_bezug"):
+        here = data.get("sonstiger_bezug")
+        if isinstance(here, dict) and here.get("bezeichnung") == tantieme_label(ev):
+            continue
+        if due == month:
             out.append(
                 f"Tantieme {year} ist laut Feststellung in diesem Monat fällig, "
                 "sonstiger_bezug fehlt (sonstiger_bezug: tantieme übernimmt den Betrag)."
             )
-        elif due < month and not raw.get("sonstiger_bezug"):
+        elif due < month:
             out.append(
                 f"Tantieme {year} war {due} fällig und ist nicht abgerechnet. "
                 "Mit der Person klären, die Abrechnung im Fälligkeitsmonat nachholen (--korrektur)."
@@ -453,6 +526,18 @@ def tantieme_changes(
                 "jahresabschluss in der Monatsdatei eintragen."
             )
     return out
+
+
+def same(value):
+    """Comparable form: 0.5, "0.5" and Decimal("0.50") are equal, dates compare as text."""
+    if isinstance(value, bool) or value is None:
+        return value
+    if isinstance(value, date):
+        return value.isoformat()
+    try:
+        return Decimal(str(value)).normalize()
+    except ArithmeticError:
+        return str(value).strip()
 
 
 def flat_fields(data: dict, prefix: str = "") -> dict:
@@ -486,7 +571,7 @@ def change_report(
     else:
         before = flat_fields(state_for(states, prev)[0])
         now = flat_fields(state_for(states, month)[0])
-        changed = sorted(k for k in before.keys() | now.keys() if before.get(k) != now.get(k))
+        changed = sorted(k for k in before.keys() | now.keys() if same(before.get(k)) != same(now.get(k)))
         if changed:
             changes.append(f"Neuer Stand ab {month}: {', '.join(changed)}.")
     if raw.get("abweichend"):
@@ -571,13 +656,19 @@ def stale_months(folder: Path, journal: list[dict], month: str) -> list[str]:
         if not f.exists():
             continue
         try:
-            r = resolve(f, check_booked=False)
-            result = compute_month(r.data, m)
+            try:
+                data = resolve(f, check_booked=False).data
+            except AngabenError:
+                # booked before the switch to stammdaten.yaml: recompute as it was
+                data = yaml.safe_load(f.read_text()) or {}
+                if "monat" not in data and "monate" not in data:
+                    raise
+            result = compute_month(data, m)
         except InputError:
             stale.append(m)
             continue
         booked = lk.booked(journal, m)
-        gross = Decimal(str(r.data.get("bruttolohn_monat", 0) or 0)).quantize(Decimal("0.01"))
+        gross = Decimal(str(data.get("bruttolohn_monat", 0) or 0)).quantize(Decimal("0.01"))
         if booked.get("1000", Decimal("0")) != gross or booked.get(
             "9000", Decimal("0")
         ) != result.total_wage_tax:
