@@ -40,6 +40,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent / "pap"))
 from lohnsteuer2022 import Lohnsteuer2022  # noqa: E402
 from lohnsteuer2022juni import Lohnsteuer2022Juni  # noqa: E402
+from lohnsteuer2023 import Lohnsteuer2023  # noqa: E402
+from lohnsteuer2023korrigiert import Lohnsteuer2023Korrigiert  # noqa: E402
 from lohnsteuer2026 import Lohnsteuer2026  # noqa: E402
 
 BMF_INTERFACE = "https://www.bmf-steuerrechner.de/interface/2026Version1.xhtml"
@@ -54,6 +56,9 @@ PAP_FOR_YEAR = {
     # 2022: the changed flow chart from June, which raised the allowances back to
     # January (Steuerentlastungsgesetz 2022); the original is in PAP_VERSIONS.
     2022: (Lohnsteuer2022Juni, None),
+    # 2023: corrected for the Jahressteuergesetz 2022 (Arbeitnehmer-Pauschbetrag
+    # 1,230 euros back to January), January to June only, see PAP_UNTIL.
+    2023: (Lohnsteuer2023Korrigiert, None),
     2026: (Lohnsteuer2026, None),
     2027: (
         Lohnsteuer2026,
@@ -63,12 +68,17 @@ PAP_FOR_YEAR = {
     ),
 }
 
-# Every flow chart of a year in the order it was published, keyed by the
-# first payroll month it applies to. PAP_FOR_YEAR holds the latest one; the
-# scenario runner starts with an earlier one to replay a change (step neuer_pap).
+# Every flow chart of a year in the order it was published, with a short
+# name (fassung). PAP_FOR_YEAR holds the latest one; the scenario runner starts
+# with an earlier one to replay a change (step neuer_pap).
 PAP_VERSIONS = {
-    2022: [("2022-01", Lohnsteuer2022), ("2022-06", Lohnsteuer2022Juni)],
+    2022: [("urspruenglich", Lohnsteuer2022), ("juni", Lohnsteuer2022Juni)],
+    2023: [("urspruenglich", Lohnsteuer2023), ("jstg-2022", Lohnsteuer2023Korrigiert)],
 }
+
+# Years whose later months need a flow chart that is not stored: from July 2023
+# the PAP has child reductions in long-term care (PVA).
+PAP_UNTIL = {2023: "2023-06"}
 
 # Federal states with the separate contribution ceiling East, used by the
 # flow charts up to 2024 (input KRV = 1).
@@ -359,6 +369,10 @@ def compute_month(data: dict, month: str) -> Result:
         raise InputError(f"Monat '{month}' nicht im Format JJJJ-MM") from exc
     if year not in PAP_FOR_YEAR:
         raise InputError(f"Für {year} ist kein Programmablaufplan hinterlegt")
+    if year in PAP_UNTIL and month > PAP_UNTIL[year]:
+        raise InputError(
+            f"Für {month} ist kein Programmablaufplan hinterlegt, nur bis {PAP_UNTIL[year]}"
+        )
     pap_class, note = PAP_FOR_YEAR[year]
     warnings = field_warnings(data) + birth_warning(data) + scope_warnings(data, month)
     p = pap_inputs(data, year)

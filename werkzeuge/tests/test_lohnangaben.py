@@ -699,3 +699,17 @@ def test_flow_chart_2022_inputs_follow_the_old_encoding():
     new = lohnsteuer.compute_month(data, "2026-03").pap_inputs
     assert (old["KRV"], old["PKV"]) == (2, 2) and "PKPVAGZ" not in old and "ALV" not in old
     assert (new["KRV"], new["PKV"]) == (1, 1) and "PKPVAGZ" in new
+
+
+
+def test_flow_chart_2023_corrected_and_only_until_june():
+    import lohnsteuer
+
+    data = {"bruttolohn_monat": 5000, "steuerklasse": 1, "krankenversicherung": "privat",
+            "pkv_basisbeitrag_monat": 520}
+    original = lohnsteuer.PAP_VERSIONS[2023][0][1](**lohnsteuer.pap_inputs(data, 2023))
+    original.MAIN()
+    # Arbeitnehmer-Pauschbetrag 1,230 instead of 1,200 euros lowers the tax a little
+    assert lohnsteuer.compute_month(data, "2023-06").wage_tax < lohnsteuer.euro(original.getLstlzz())
+    with pytest.raises(lohnsteuer.InputError, match="nur bis 2023-06"):
+        lohnsteuer.compute_month(data, "2023-07")

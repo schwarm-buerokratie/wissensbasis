@@ -676,7 +676,7 @@ def change_report(
         year = int(month[:4])
         entry = PAP_FOR_YEAR.get(year)
         pap = (
-            f"Programmablaufplan {entry[0].__name__.removeprefix('Lohnsteuer').replace('Juni', ' ab Juni')}"
+            f"Programmablaufplan {entry[0].__name__.removeprefix('Lohnsteuer').replace('Juni', ' ab Juni').replace('Korrigiert', ' korrigiert')}"
             if entry
             else "kein Programmablaufplan"
         )

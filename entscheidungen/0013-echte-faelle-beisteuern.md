@@ -84,6 +84,8 @@ Das Szenario trägt echte Werte und bleibt deshalb in der Akte. Der Agent hat si
 
 Das zweite echte Szenario ist die Rückrechnung vom August 2022 für Januar bis Juli. Die Vermutung aus der Zeitleiste hat sich bestätigt: Die Kanzlei hatte diese Monate nach dem ursprünglichen PAP 2022 gerechnet und mit der Augustabrechnung nach dem geänderten PAP des Steuerentlastungsgesetzes 2022 korrigiert. Lohnsteuer und Soli stimmen in allen sieben Monaten auf den Cent, alt wie neu. Weil das BMF alte Pläne nicht mehr anbietet, stammen beide Fassungen aus Kopien in öffentlichen Repositorien, je zwei unabhängige wurden verglichen ([werkzeuge/pap/](../werkzeuge/pap/README.md)). Das Ablaufwerkzeug spielt dafür den Schritt `neuer_pap` nach, für jedes Jahr mit mehr als einer hinterlegten Fassung. Ein ausgedachter Zwilling steht im Katalog (`pap-2022-rueckwirkend-im-jahr`). Ob die Differenz damals in der Augustanmeldung stand, zeigen die Unterlagen nicht, die Anmeldungen 2022 fehlen.
 
+Das dritte ist die Rückrechnung vom April 2023 für Januar bis März. Die Kanzlei hatte nach dem ursprünglichen PAP 2023 gerechnet, der noch den alten Arbeitnehmer-Pauschbetrag von 1.200 € enthielt, und nach dem korrigierten PAP mit 1.230 € aus dem Jahressteuergesetz 2022 nachgerechnet. Auch hier stimmen Lohnsteuer und Soli auf den Cent. Damit sind alle drei Rückrechnungen mit geänderter Lohnsteuer aus den Jahren 2022 bis 2026 erklärt und laufen als Szenarien. Gemeinsam ist ihnen: Die Kanzlei korrigiert mit der nächsten Lohnzahlung, die schon nach den neuen Werten läuft. Ob die Differenz dabei in die laufende Anmeldung ging, ist nur für 2026 belegt.
+
 ## Nicht entschieden
 
 - Ob ein verfremdetes Szenario ein ausgedachtes mit gleichen Klassen ersetzt oder daneben steht.

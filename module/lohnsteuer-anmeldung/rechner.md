@@ -19,7 +19,7 @@ Er läuft lokal. Gehaltsdaten verlassen den Rechner nicht.
 > - Freiwillig gesetzlich Versicherte: Die Vorsorgepauschale ist noch an keinem Rechenfall geprüft.
 > - Kirchensteuer: Kappung und Mindestbeträge einzelner Länder fehlen.
 > - Monate ab Januar 2027 rechnet er vorläufig nach dem PAP 2026. Sobald der PAP 2027 vorliegt, sind sie neu zu rechnen und zu korrigieren.
-> - Für 2022 kennt er beide Fassungen des PAP, die ursprüngliche und die ab Juni nach dem Steuerentlastungsgesetz 2022. Gerechnet wird mit der geänderten, die ursprüngliche nutzt das Ablaufwerkzeug für Szenarien. Das Jahr dient Nachrechnungen alter Abrechnungen, die Jahre 2023 bis 2025 fehlen.
+> - Für 2022 und 2023 kennt er je zwei Fassungen des PAP: 2022 die ursprüngliche und die ab Juni nach dem Steuerentlastungsgesetz 2022, 2023 die ursprüngliche und die nach dem Jahressteuergesetz 2022 korrigierte. Gerechnet wird mit der jeweils späteren, die frühere nutzt das Ablaufwerkzeug für Szenarien. Beide Jahre dienen Nachrechnungen alter Abrechnungen. 2023 geht nur bis Juni, 2024 und 2025 fehlen.
 >
 > **Fälle außerhalb des Moduls melden eine Warnung**, ebenso wie unbekannte Felder: ein steuerfreier Sachbezug über 50 €, ein sonstiger Bezug, der keine Tantieme ist, und Lohn für Dezember, der später als drei Wochen nach Jahresende gezahlt wird. Das Belegskript bucht dann nur mit `--trotz-warnung`.
 >

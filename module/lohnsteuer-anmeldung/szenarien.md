@@ -1988,7 +1988,7 @@ quellen: [estg-41c, regel:korrektur_naechste_lohnzahlung, regel:korrektur_immer]
 ablauf:
   - {stand: {ab: 2022-01, pkv_basisbeitrag_monat: 0}}
   - {buchen: 2022-01..2022-07}
-  - {neuer_pap: {jahr: 2022, fassung: 2022-06, bekannt: 2022-08}}
+  - {neuer_pap: {jahr: 2022, fassung: juni, bekannt: 2022-08}}
   - {abrechnen: 2022-08}
 erwartet:
   veraltet: [2022-01..2022-07]

@@ -325,7 +325,7 @@ def pap_switches(scenario: dict) -> dict[int, tuple]:
     """Flow charts a scenario switches to with neuer_pap, by year.
 
     Only years with more than one published version (PAP_VERSIONS) can be
-    replayed; the step names the version by its first month (fassung) or
+    replayed; the step names the version (fassung, see PAP_VERSIONS) or
     takes the latest.
     """
     out = {}
