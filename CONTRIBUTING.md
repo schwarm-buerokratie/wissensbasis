@@ -14,7 +14,21 @@ Das Projekt steht am Anfang. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module
 - **Hinweise auf Bestehendes.** Projekte, Daten oder Werkzeuge, auf denen wir aufbauen sollten.
 - **Modulwünsche.** Für welchen Vorgang hättest du gern ein Modul? Trag ihn in den [Discussions](../../discussions) unter „Modulwünsche“ ein oder vote einen vorhandenen Wunsch hoch. Selbst bauen musst du dafür nicht.
 
+- **Echte Fälle beisteuern.** Du hast alte Lohnabrechnungen oder andere Unterlagen zu einem Vorgang? Dann kann dein Agent ein Modul damit prüfen, lokal bei dir. Meist musst du dafür gar nichts teilen, nur gefundene Fehler melden (siehe unten).
+
 Der einfachste Weg ist ein [Issue](../../issues/new/choose). Formlos in Stichpunkten reicht völlig. Bitte ohne Personendaten.
+
+## Echte Fälle beisteuern
+
+Ausgedachte Testfälle zeigen, ob ein Modul in sich stimmt. Ob es so rechnet wie die Praxis, zeigen nur echte Fälle. Dafür brauchst du kein Fachwissen, nur deine alten Unterlagen und einen Agenten, der das Modul lokal mit ihnen laufen lässt. Du wählst, wie viel du teilst ([Entscheidung 0013](entscheidungen/0013-echte-faelle-beisteuern.md)):
+
+| Stufe | Was du teilst |
+|---|---|
+| 0. Selbst prüfen, Fehler melden | nichts, außer bei einem Fehler den kleinsten Ausschnitt, den dein Agent möglichst mit ausgedachten Werten nachbaut |
+| 1. Ergebnis zurück | dazu, welche Art von Fall gestimmt hat, ohne Beträge |
+| 2. Verfremdeter Ablauf | den Ablauf deines Falls, mit ersetzten Werten |
+
+Namen, Kennnummern und echte Beträge stehen nie im Repository. Dein Agent sagt dir vorher, welches Restrisiko bleibt, und zeigt dir den Text, bevor etwas rausgeht. Wenn dein GitHub-Name nicht neben dem Beitrag stehen soll, reicht ihn die Modulpatin für dich ein.
 
 ## Textänderungen vorschlagen
 
