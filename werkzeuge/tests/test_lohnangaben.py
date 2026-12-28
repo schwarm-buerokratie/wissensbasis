@@ -37,6 +37,7 @@ FALL = {
     "rentenversicherungspflichtig": "nein",
     "sonderverguetungen": "nein",
     "tantieme": "ja",
+    "tantieme_faelligkeit_monate": 1,
     "lohnsteuer_vorjahr": 9000,
 }
 
@@ -319,18 +320,6 @@ def test_first_month_and_new_year_are_changes(tmp_path: Path):
     assert any("Kalenderjahr 2027" in c and "vorläufig" in c for c in changes)
 
 
-def test_december_reminds_of_pkv_notice(tmp_path: Path):
-    angaben = write_case(tmp_path, months=("2027-12",))
-    assert any("pkv_beitragsmitteilung" in x for x in la.resolve(angaben / "2027-12.yaml").reminders)
-
-
-def test_tantieme_reminder_until_paid(tmp_path: Path):
-    angaben = write_case(tmp_path, months=("2027-02",))
-    assert any("Tantieme laut fall" in x for x in la.resolve(angaben / "2027-02.yaml").reminders)
-    bonus = month(angaben, "2027-03", sonstiger_bezug={"bezeichnung": "Tantieme 2026", "betrag": 3000})
-    r = la.resolve(bonus)
-    assert not any("Tantieme laut fall" in x for x in r.reminders)
-    assert any("Sonstiger Bezug" in c for c in r.changes)
 
 
 def test_booking_a_changed_month_needs_confirmation(tmp_path: Path, capsys):
@@ -343,3 +332,54 @@ def test_booking_a_changed_month_needs_confirmation(tmp_path: Path, capsys):
     # a routine month books without confirmation
     assert book(angaben, "2027-02", confirm=False) == 0
     assert lk.last_count(lk.read(journal), "2027-02") == 1
+
+
+def test_no_monthly_tantieme_or_pkv_reminder(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-02", "2027-12"))
+    for m in ("2027-02", "2027-12"):
+        r = la.resolve(angaben / f"{m}.yaml")
+        assert not any("Tantieme" in x or "pkv" in x for x in r.reminders)
+    assert la.resolve(angaben / "2027-02.yaml").changes == []
+
+
+def test_december_without_closing_is_a_change(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-12",))
+    changes = la.resolve(angaben / "2027-12.yaml").changes
+    assert any("kein festgestellter Jahresabschluss 2026" in c for c in changes)
+    month(angaben, "2027-11", jahresabschluss={"jahr": 2026, "festgestellt": "2027-11-10", "tantieme": 0})
+    changes = la.resolve(angaben / "2027-12.yaml").changes
+    assert not any("Jahresabschluss" in c or "Tantieme" in c for c in changes)
+
+
+def test_closing_sets_due_month_and_amount(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-06",))
+    month(angaben, "2027-05", jahresabschluss={"jahr": 2026, "festgestellt": "2027-05-20", "tantieme": 3000})
+    may = la.resolve(angaben / "2027-05.yaml")
+    assert any("mit Tantieme: fällig 2027-06" in c for c in may.changes)
+    assert "jahresabschluss" not in may.data
+    june = la.resolve(angaben / "2027-06.yaml")
+    assert any("in diesem Monat fällig, sonstiger_bezug fehlt" in c for c in june.changes)
+    month(angaben, "2027-06", sonstiger_bezug="tantieme")
+    june = la.resolve(angaben / "2027-06.yaml")
+    assert june.data["sonstiger_bezug"]["betrag"] == 3000
+    assert june.data["sonstiger_bezug"]["bezeichnung"] == "Tantieme 2026"
+    assert "jahresabschluss 2026" in june.origin["sonstiger_bezug.betrag"]
+    assert not any("fehlt" in c for c in june.changes)
+
+
+def test_missed_due_month_is_flagged_until_booked(tmp_path: Path):
+    months = ["2027-05", "2027-06", "2027-07"]
+    angaben = write_case(tmp_path, months=months)
+    month(angaben, "2027-05", jahresabschluss={"jahr": 2026, "festgestellt": "2027-05-20", "tantieme": 3000})
+    assert book(angaben, "2027-05") == 0
+    assert book(angaben, "2027-06") == 0  # confirmed although the Tantieme is missing
+    july = la.resolve(angaben / "2027-07.yaml")
+    assert any("2027-06 fällig und ist nicht abgerechnet" in c for c in july.changes)
+    assert book(angaben, "2027-07", confirm=False) == 1
+
+
+def test_tantieme_without_closing_is_an_error(tmp_path: Path):
+    angaben = write_case(tmp_path)
+    month(angaben, "2027-01", sonstiger_bezug="tantieme")
+    with pytest.raises(la.AngabenError, match="kein festgestellter Jahresabschluss"):
+        la.resolve(angaben / "2027-01.yaml")

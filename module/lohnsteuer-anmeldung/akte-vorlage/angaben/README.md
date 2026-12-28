@@ -9,7 +9,8 @@ Die Eingaben der Lohnabrechnung liegen auf zwei Ebenen ([Entscheidung 0010](http
 monat: 2027-02
 zahltag: 2027-02-26
 # elstam_abruf: 2027-02-03     # nur im Monat eines neuen Abrufs
-# sonstiger_bezug: {bezeichnung: Tantieme 2026, betrag: 3000.00}
+# jahresabschluss: {jahr: 2026, festgestellt: 2027-05-20, tantieme: 3000.00}   # im Monat der Feststellung, auch mit 0
+# sonstiger_bezug: tantieme      # im Fälligkeitsmonat, Betrag aus dem Abschluss
 # abweichend: {bruttolohn_monat: 2500.00}   # gilt nur in diesem Monat
 ```
 

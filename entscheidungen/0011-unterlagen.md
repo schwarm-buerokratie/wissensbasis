@@ -38,7 +38,7 @@ erfahrung: Für die Tantieme zählt das Datum der Feststellung. Das Unternehmens
 | `wege` | nein | wie die Unterlage kommen kann, der Reihe nach |
 | `takt` | ja | `einmalig`, `monatlich`, `jaehrlich`, `anlass` |
 | `wann` | nein | woran man merkt, dass sie fällig ist |
-| `faellig_monat` | nein | bei `takt: jaehrlich` der Monat (1 bis 12), in dem die Änderungsanzeige daran erinnert |
+| `faellig_monat` | nein | bei `takt: jaehrlich` der Monat (1 bis 12), in dem die Änderungsanzeige daran erinnert. Nur für Unterlagen, ohne die ein bestimmter Monat nicht abgerechnet werden kann, sonst bringt die Person sie (Abschnitt 5) |
 | `nur_wenn` | nein | Bedingung über Felder des Falls, wie bei Fragen. Trifft sie nicht zu, erinnert die Anzeige nicht |
 | `nachweis`, `luecke`, `quellen` | nein | Verweise, die `pruefen.py` auflöst |
 | `herkunft` | Hinweis, wenn sie fehlt | `erfahrung` (aus einem echten Fall, verallgemeinert) oder `recherche` (allgemein bekannt, an keinem Fall erprobt) |
@@ -58,9 +58,11 @@ Ob eine Unterlage per Download, Portal, Brief oder über einen Zugang des Agente
 
 Was eine Behörde frei veröffentlicht (Programmablaufplan, Gesetze, Grenzwerte), ist eine Quelle des Moduls und steht in `quellen.md` und unter `beobachten` in `modul.yaml`. Als `schwarm:unterlage` erscheint es nur, wenn es den einzelnen Fall betrifft, etwa die Gesellschafterliste im Handelsregister.
 
-### 5. Der Agent fragt nach Takt
+### 5. Die Person bringt, das Werkzeug sichert nur ab, wo Vergessen teuer wird
 
-Zu Beginn fragt der Agent nach allen Unterlagen mit `einmalig` und `anlass`, die für die Person gelten, und sagt zu jeder, wofür er sie braucht. Vor jedem Monat fragt er nach denen mit `monatlich`, im passenden Monat nach denen mit `jaehrlich`. Fehlt etwas, notiert er es im Verlauf. Das steht im `SKILL.md` des Moduls.
+Zu Beginn fragt der Agent nach allen Unterlagen mit `einmalig` und `anlass`, die für die Person gelten, und sagt zu jeder, wofür er sie braucht. Er vereinbart einmal, dass die Person Unterlagen mit `anlass` und `jaehrlich` bringt, sobald sie da sind. Vor jedem Monat fragt er nur nach denen mit `monatlich`, weil der Monat ohne sie nicht gebucht werden kann. Fehlt etwas, notiert er es im Verlauf. Das steht im `SKILL.md` des Moduls.
+
+Monatliche Erinnerungen an seltene Unterlagen gibt es nicht. Wer jeden Monat dieselbe Erinnerung sieht, überliest die eine, auf die es ankommt (Nachtrag vom 28.12.2026, nach einer ersten Fassung, die jeden Monat nach dem Jahresabschluss fragte). Abgesichert wird nur, wo Vergessen teuer wird, und dann an einem Zeitpunkt, der sich aus dem Recht ergibt: Im Lohnmodul hält die Änderungsanzeige im Dezember an, wenn der Vertrag eine Tantieme vorsieht und keine Feststellung des Vorjahres eingetragen ist, weil eine kleine Gesellschaft bis Ende November feststellen muss (§ 42a Abs. 2 GmbHG). Ist die Feststellung eingetragen, prüft das Werkzeug den Fälligkeitsmonat gegen die Buchungen.
 
 ## Nicht entschieden
 

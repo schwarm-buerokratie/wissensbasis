@@ -5,7 +5,8 @@ Welche Unterlagen der Agent für die Lohnabrechnung braucht, woher sie kommen un
 So nutzt der Agent die Liste:
 
 - **Zu Beginn** fragt er nach allen Unterlagen mit `takt: einmalig` und `takt: anlass`, die für die Person gelten (`gilt_fuer`), und sagt bei jeder, wofür er sie braucht. Fehlt eine, notiert er das im Verlauf der Akte.
-- **Jeden Monat** und **jedes Jahr** erinnert er an die Unterlagen mit diesem Takt, bevor er rechnet. `uv run werkzeuge/lohnangaben.py <akte>/angaben JJJJ-MM --aenderungen` nennt die fälligen: alle mit `takt: monatlich` und die mit `takt: jaehrlich` in ihrem `faellig_monat`, jeweils nur, wenn `nur_wenn` zutrifft. Eine neue Unterlage ist der häufigste Grund für einen neuen Stand in `angaben/stammdaten.yaml`.
+- **Unterlagen mit `takt: anlass` und `jaehrlich` bringt die Person,** sobald sie da sind. Das vereinbart der Agent zu Beginn einmal und erinnert nicht jeden Monat daran. Abgesichert wird nur, wo Vergessen teuer wird (Tantieme, siehe `jahresabschluss`).
+- **Jeden Monat** fragt er nach den Unterlagen mit `takt: monatlich`, bevor er rechnet. `uv run werkzeuge/lohnangaben.py <akte>/angaben JJJJ-MM --aenderungen` nennt die fälligen: alle mit `takt: monatlich` und die mit `takt: jaehrlich` in ihrem `faellig_monat`, jeweils nur, wenn `nur_wenn` zutrifft. Eine neue Unterlage ist der häufigste Grund für einen neuen Stand in `angaben/stammdaten.yaml`.
 - **Der Weg ist austauschbar.** Ob die Person eine Datei herunterlädt und übergibt oder der Agent sie über einen persönlichen Zugang abruft, entscheidet die Person. In der Akte landet die Unterlage unter `belege/unterlagen/` mit Herkunft, der neue Stand nennt sie im `beleg`.
 - **Was das Modul nicht rechnet** (`luecke`), fragt er trotzdem ab, damit die Grenze früh auffällt.
 
@@ -65,7 +66,7 @@ wege: [Kopie von der Person, Steuerbüro]
 takt: jaehrlich
 wann: sobald der Abschluss festgestellt ist
 herkunft: erfahrung
-erfahrung: Für die Tantieme des beherrschenden Gesellschafters zählt das Datum der Feststellung, nicht das der Zahlung. Das Unternehmensregister hilft dafür nicht, die Offenlegung kommt spät und nennt das Datum nicht. Ein Verlustvortrag kann die Tantieme auf null bringen, dann fällt in der Lohnabrechnung nichts an.
+erfahrung: Für die Tantieme des beherrschenden Gesellschafters zählt das Datum der Feststellung, nicht das der Zahlung. Die Person bringt den Abschluss, sobald er festgestellt ist. Der Agent trägt die Feststellung mit Tantieme, auch 0, als `jahresabschluss` in die Monatsdatei ein, daraus ergibt sich der Fälligkeitsmonat. Liegt im Dezember noch keine Feststellung des Vorjahres vor, hält die Änderungsanzeige an. Das Unternehmensregister hilft dafür nicht, die Offenlegung kommt spät und nennt das Datum nicht. Ein Verlustvortrag kann die Tantieme auf null bringen, dann fällt in der Lohnabrechnung nichts an.
 ```
 
 ```yaml schwarm:unterlage
@@ -105,7 +106,6 @@ wofuer: [pkv_basisbeitrag_monat]
 zufuehrung: person
 wege: [Brief oder Kundenportal der Versicherung]
 takt: jaehrlich
-faellig_monat: 12
 nur_wenn: krankenversicherung == privat
 wann: im Dezember für das Folgejahr
 herkunft: erfahrung

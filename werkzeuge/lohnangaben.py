@@ -56,6 +56,7 @@ MONTH_KEYS = {
     "zahltag",
     "elstam_abruf",
     "sonstiger_bezug",
+    "jahresabschluss",
     "abweichend",
     "notizen",
 }
@@ -198,6 +199,37 @@ def master_since(states: list[dict], month: str) -> str:
     return since
 
 
+def add_months(day, n: int) -> str:
+    """Month (JJJJ-MM) of a date plus n months."""
+    y, m = int(str(day)[:4]), int(str(day)[5:7]) + n
+    y, m = y + (m - 1) // 12, (m - 1) % 12 + 1
+    return f"{y}-{m:02d}"
+
+
+def closings(folder: Path, month: str) -> dict[int, dict]:
+    """Recorded closings (jahresabschluss) in the month files up to month, by business year."""
+    out: dict[int, dict] = {}
+    for f in sorted(folder.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].yaml")):
+        if f.stem > month:
+            break
+        event = (yaml.safe_load(f.read_text()) or {}).get("jahresabschluss")
+        if event is None:
+            continue
+        if not isinstance(event, dict) or not {"jahr", "festgestellt", "tantieme"} <= set(event):
+            raise AngabenError(
+                f"{f.name}: jahresabschluss braucht jahr, festgestellt (JJJJ-MM-TT) und tantieme (auch 0)"
+            )
+        lk.iso_date(event["festgestellt"], f"{f.name}: jahresabschluss.festgestellt")
+        out[int(event["jahr"])] = {**event, "datei": f.name}
+    return out
+
+
+def tantieme_due(event: dict, data: dict) -> str | None:
+    """Month the Tantieme falls due: festgestellt plus the months under fall, if known."""
+    n = (data.get("fall") or {}).get("tantieme_faelligkeit_monate")
+    return None if n is None else add_months(event["festgestellt"], int(n))
+
+
 def latest_elstam(folder: Path, month: str) -> tuple[str, str] | None:
     """Latest elstam_abruf from the month files up to month: (date, month file)."""
     found = None
@@ -303,9 +335,11 @@ def resolve(
     states = load_states(stamm)
     data, origin = state_for(states, month)
     overlay(data, origin, abweichend, f"{month_file.name}, abweichend")
-    rest = {k: v for k, v in raw.items() if k != "abweichend"}
+    rest = {k: v for k, v in raw.items() if k not in ("abweichend", "jahresabschluss")}
     overlay(data, origin, rest, month_file.name)
     notes: list[str] = []
+    closed = closings(month_file.parent, month)
+    tantieme_from_closing(data, origin, closed, month)
     if "elstam_abruf" not in raw:
         found = latest_elstam(month_file.parent, month)
         if found:
@@ -340,8 +374,85 @@ def resolve(
     elstam_from = str(origin.get("elstam_abruf", ""))[:7]
     if elstam_from[:4].isdigit() and elstam_from > since:
         since = elstam_from  # a new ELStAM retrieval is a change of master data (DLS)
-    changes, reminders = change_report(month_file, raw, states, data, journal)
+    changes, reminders = change_report(month_file, raw, states, data, journal, closed, belege)
     return Resolved(data, origin, notes, since, changes=changes, reminders=reminders)
+
+
+def tantieme_from_closing(data: dict, origin: dict, closed: dict, month: str) -> None:
+    """Fill a Tantieme in the month file from the recorded closing.
+
+    `sonstiger_bezug: tantieme`, or a sonstiger_bezug without betrag, takes
+    amount and label from the closing that falls due in this month, or from
+    the latest closing with a Tantieme if no due month is known.
+    """
+    sb = data.get("sonstiger_bezug")
+    if sb is None or (isinstance(sb, dict) and "betrag" in sb):
+        return
+    if sb != "tantieme" and not isinstance(sb, dict):
+        raise AngabenError("sonstiger_bezug: eine Gruppe mit bezeichnung und betrag oder 'tantieme'")
+    candidates = [e for _, e in sorted(closed.items()) if Decimal(str(e["tantieme"])) > 0]
+    due_here = [e for e in candidates if tantieme_due(e, data) == month]
+    event = (due_here or candidates[-1:] or [None])[-1]
+    if event is None:
+        raise AngabenError(
+            "sonstiger_bezug ohne betrag: kein festgestellter Jahresabschluss mit Tantieme eingetragen"
+        )
+    filled = dict(sb) if isinstance(sb, dict) else {}
+    filled.setdefault("bezeichnung", f"Tantieme {event['jahr']}")
+    filled["betrag"] = event["tantieme"]
+    data["sonstiger_bezug"] = filled
+    origin["sonstiger_bezug.betrag"] = f"jahresabschluss {event['jahr']} in {event['datei']}"
+
+
+def tantieme_changes(
+    month: str, raw: dict, data: dict, closed: dict, belege: Path
+) -> list[str]:
+    """Tantieme checks against closings the person recorded (entscheidungen/0011)."""
+    out: list[str] = []
+    fall = data.get("fall") or {}
+    event = raw.get("jahresabschluss")
+    if isinstance(event, dict):
+        due = tantieme_due(event, data)
+        if Decimal(str(event["tantieme"])) > 0:
+            out.append(
+                f"Jahresabschluss {event['jahr']} festgestellt, mit Tantieme: "
+                + (f"fällig {due}." if due else "Fälligkeit unbekannt, fall.tantieme_faelligkeit_monate eintragen.")
+            )
+        else:
+            out.append(f"Jahresabschluss {event['jahr']} festgestellt, ohne Tantieme.")
+    for year, ev in sorted(closed.items()):
+        if Decimal(str(ev["tantieme"])) <= 0:
+            continue
+        due = tantieme_due(ev, data)
+        if due is None or due > month:
+            continue
+        booked = any(
+            r["la_nr"] in BONUS and f"{r['abr_jahr']}-{int(r['abr_mon']):02d}" >= due
+            for y in {due[:4], month[:4]}
+            for r in lk.read(belege.parent / y / f"lohnjournal-{y}.csv")
+        )
+        if booked:
+            continue
+        if due == month and not raw.get("sonstiger_bezug"):
+            out.append(
+                f"Tantieme {year} ist laut Feststellung in diesem Monat fällig, "
+                "sonstiger_bezug fehlt (sonstiger_bezug: tantieme übernimmt den Betrag)."
+            )
+        elif due < month and not raw.get("sonstiger_bezug"):
+            out.append(
+                f"Tantieme {year} war {due} fällig und ist nicht abgerechnet. "
+                "Mit der Person klären, die Abrechnung im Fälligkeitsmonat nachholen (--korrektur)."
+            )
+    if month.endswith("-12") and fall.get("tantieme") == "ja":
+        previous = int(month[:4]) - 1
+        if previous not in closed:
+            out.append(
+                f"Tantieme laut Vertrag, aber kein festgestellter Jahresabschluss {previous} eingetragen. "
+                "Er muss bei einer kleinen Gesellschaft bis Ende November festgestellt sein "
+                "(Regel tantieme_jahresablauf). Feststellung mit Tantieme, auch 0, als "
+                "jahresabschluss in der Monatsdatei eintragen."
+            )
+    return out
 
 
 def flat_fields(data: dict, prefix: str = "") -> dict:
@@ -362,6 +473,8 @@ def change_report(
     states: list[dict],
     data: dict,
     journal: list[dict],
+    closed: dict | None = None,
+    belege: Path | None = None,
     module_dir: Path = DEFAULT_MODULE,
 ) -> tuple[list[str], list[str]]:
     """Changes against the previous month and reminders, without amounts."""
@@ -400,6 +513,8 @@ def change_report(
         if entry and entry[1]:
             pap += ", vorläufig"
         changes.append(f"Kalenderjahr {year}: {pap}. Anmeldezeitraum und Unterlagen des Jahres prüfen.")
+    if belege is not None:
+        changes += tantieme_changes(month, raw, data, closed or {}, belege)
     return changes, reminders_for(month, data, journal, raw, module_dir)
 
 
@@ -431,16 +546,6 @@ def reminders_for(
             if eval_node3(condition, lambda n: answers.get(n)) is False:
                 continue
         out.append(f"Unterlage {did}: {doc['was']}")
-    fall = data.get("fall") or {}
-    if (
-        fall.get("tantieme") == "ja"
-        and not raw.get("sonstiger_bezug")
-        and lk.total(journal, *BONUS) == 0
-    ):
-        out.append(
-            f"Tantieme laut fall erwartet, {month[:4]} noch keine abgerechnet: "
-            "Ist der Jahresabschluss festgestellt? (Unterlage jahresabschluss)"
-        )
     return out
 
 

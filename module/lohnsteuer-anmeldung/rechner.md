@@ -105,7 +105,7 @@ In der Akte liegen die Angaben nicht als eine Datei je Monat, sondern auf zwei E
 | Datei | Inhalt |
 |---|---|
 | `angaben/stammdaten.yaml` | Liste `staende`. Jeder Stand gilt ab seinem Monat (`ab: JJJJ-MM`), bis ein späterer Stand ein Feld ändert. Der erste ist vollständig, jeder weitere nennt nur die Änderung und unter `beleg`, woher sie kommt. Antworten auf die Fragen, die der Rechner nicht liest, stehen unter `fall:` |
-| `angaben/JJJJ-MM.yaml` | nur `monat`, `zahltag`, `elstam_abruf`, `sonstiger_bezug`, `abweichend` (gilt nur in diesem Monat) und `notizen` |
+| `angaben/JJJJ-MM.yaml` | nur `monat`, `zahltag`, `elstam_abruf`, `sonstiger_bezug`, `jahresabschluss` (siehe Tantieme unten), `abweichend` (gilt nur in diesem Monat) und `notizen` |
 
 ```yaml
 # stammdaten.yaml (ausgedachte Werte, gekürzt)
@@ -153,9 +153,24 @@ ohne Beträge, nur mit Feldnamen, damit auch der Agent es lesen darf:
 | Abweichung im Monat oder ihr Ende | „Nur in diesem Monat abweichend: bruttolohn_monat.“, im Folgemonat „Abweichung aus 2027-06 gilt nicht mehr“ |
 | neuer ELStAM-Abruf | `elstam_abruf` in der Monatsdatei |
 | sonstiger Bezug | `sonstiger_bezug` in der Monatsdatei |
+| Jahresabschluss festgestellt | `jahresabschluss` in der Monatsdatei, mit dem Fälligkeitsmonat einer Tantieme |
+| Tantieme fällig und nicht abgerechnet | im Fälligkeitsmonat ohne `sonstiger_bezug`, danach jeden Monat als „nicht abgerechnet“, bis sie gebucht ist |
+| Dezember ohne Feststellung des Vorjahres | bei `fall.tantieme: ja`, weil eine kleine Gesellschaft bis Ende November feststellen muss |
 | neues Kalenderjahr | im Januar und im ersten Monat: welcher PAP gilt, ob vorläufig |
 
-Darunter steht, was diesen Monat zu prüfen ist: die fälligen Unterlagen aus `unterlagen.md` (Takt monatlich, jährlich im `faellig_monat`, nur für den Personenkreis und wenn `nur_wenn` zutrifft) und, solange unter `fall` eine Tantieme erwartet wird und im Jahr keine abgerechnet ist, die Frage nach dem festgestellten Jahresabschluss. Routinemonate zeigen „keine“ Änderung.
+Darunter steht, was diesen Monat zu prüfen ist: die fälligen Unterlagen aus `unterlagen.md` (Takt monatlich, jährlich nur mit `faellig_monat`, nur für den Personenkreis und wenn `nur_wenn` zutrifft). Routinemonate zeigen „keine“ Änderung. Unterlagen, die zu einem Anlass oder einmal im Jahr kommen, bringt die Person, sobald sie da sind. An sie wird nicht monatlich erinnert.
+
+#### Tantieme aus dem festgestellten Abschluss
+
+Die Tantieme folgt einer Kette: Vertrag, Feststellung des Abschlusses, Fälligkeit, Zufluss im Fälligkeitsmonat (Regeln `tantieme_zufluss`, `tantieme_jahresablauf`). Unter `fall` stehen `tantieme: ja` und `tantieme_faelligkeit_monate` aus dem Vertrag. Bringt die Person den festgestellten Abschluss, kommt er in die Monatsdatei des Feststellungsmonats:
+
+```yaml
+monat: 2027-05
+zahltag: 2027-05-28
+jahresabschluss: {jahr: 2026, festgestellt: 2027-05-20, tantieme: 3000.00}   # tantieme: 0, wenn keine anfällt
+```
+
+Das Werkzeug rechnet daraus den Fälligkeitsmonat (Feststellung plus `tantieme_faelligkeit_monate`). Im Fälligkeitsmonat genügt `sonstiger_bezug: tantieme`, Bezeichnung und Betrag kommen aus dem Abschluss. Fehlt der sonstige Bezug dort, ist das eine Änderung, ebenso in jedem späteren Monat, bis die Tantieme gebucht ist. Fehlt im Dezember die Feststellung des Vorjahres ganz, hält die Anzeige ebenfalls an.
 
 `lohnbelege.py` gibt dieselbe Anzeige aus. Hat ein noch nicht gebuchter Monat Änderungen, bucht es erst mit `--aenderungen-bestaetigt`, nachdem jeder Punkt mit der Person geklärt ist. Entwürfe ohne Zahltag entstehen auch ohne Bestätigung. Flache Monatsdateien ohne Stammdaten kennen keine Anzeige und buchen wie bisher.
 

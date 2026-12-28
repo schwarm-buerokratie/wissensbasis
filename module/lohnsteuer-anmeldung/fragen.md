@@ -71,6 +71,16 @@ frage: Steht dir laut Geschäftsführervertrag eine Tantieme zu, also eine Betei
 erklaerung: Mit ja antworten, sobald der Vertrag eine Tantieme vorsieht, auch wenn sich für das letzte Jahr nichts errechnet hat. Die Höhe übernimmt das Modul aus dem Jahresabschluss, es rechnet sie nicht selbst aus.
 ```
 
+```yaml schwarm:frage
+id: tantieme_faelligkeit_monate
+typ: zahl
+ebene: stamm
+einheit: Monate
+frage: Wie viele Monate nach der Feststellung des Jahresabschlusses ist die Tantieme laut Vertrag fällig?
+erklaerung: Steht im Geschäftsführervertrag, etwa „einen Monat nach Feststellung“. 0, wenn sie mit der Feststellung fällig ist. Daraus berechnet das Werkzeug den Monat, in dem die Tantieme abzurechnen ist.
+nur_wenn: tantieme == ja
+```
+
 ## Anmeldung beim Finanzamt
 
 ```yaml schwarm:frage
