@@ -1,0 +1,185 @@
+# 0012 Szenarien: Abläufe über die Zeit aus dem Umfang des Moduls ableiten
+
+- **Stand:** Entwurf, 28.12.2026
+- **Anlass:** Die Fehler der letzten Tage lagen alle in Abläufen über mehrere Monate oder über den Jahreswechsel. Eine Korrektur ab dem ersten Monat ließ sich nicht erfassen. Die Prüfung auf veraltete Monate verglich Soli und Kirchensteuer nicht. Eine Dezember-Korrektur fehlte im DLS-Bestand des Folgejahres. Gefunden wurden sie, weil gezielt nachgefragt wurde, nicht durch die Tests. Die Tests schreibt bisher derselbe Agent, der den Code schreibt, und der einzige echte Fall ist der der Modulpatin. Beides prüft, was das Werkzeug ohnehin tut.
+- **Ergänzt:** [0001](0001-modulformat-erster-entwurf.md) (Blocktypen), [0006](0006-herkunft-und-nachpruefbarkeit.md) (Lücken, Herkunft), [0007](0007-abdeckung-aus-echten-faellen.md) (echte Fälle), [0010](0010-angaben-mit-gueltigkeit.md) (Stände und Monate), [0011](0011-unterlagen.md) (Unterlagen).
+
+## Ausgangslage
+
+Ein Modul wird heute auf drei Arten geprüft:
+
+| Art | Prüft | Erwartung kommt aus | Zeit |
+|---|---|---|---|
+| Testfall (`testfaelle/`) | Regeln: passt das Modul, welche Weiche greift | der Regel und ihrer Quelle | ein Zeitpunkt |
+| Rechenfall (`rechenfaelle/`) | Beträge | einem amtlichen Rechner (BMF-Testschnittstelle) | ein Monat |
+| Abdeckung (`abdeckung.md`) | ob echte Fälle getroffen werden | dem Ergebnis von Steuerbüro, Programm oder Behörde | ein Jahr, nur Summen |
+
+Was fehlt, ist der Ablauf: Ein Stand gilt, Monate werden gebucht und angemeldet, dann ändert sich etwas, und es ist entscheidend, wann das bekannt wird. Für Abläufe gibt es kein amtliches Orakel. Und es gab keine Regel, welche Abläufe ein Modul prüfen muss. Was getestet wurde, hing davon ab, was dem Agenten gerade einfiel.
+
+## Entscheidungen
+
+### 1. Szenarien sind die vierte Prüfart
+
+Ein Szenario ist eine Folge von Ereignissen über mehrere Monate, bei Bedarf über den Jahreswechsel, mit einer Erwartung in Fachbegriffen: welche Änderung erkannt wird, welcher Monat gesperrt ist, in welcher Anmeldung eine Differenz landet, welche Sätze im Export stehen, wann das Werkzeug ablehnt oder auf ein Steuerbüro verweist.
+
+Szenarien ersetzen weder Test- noch Rechenfälle. Beträge sichern weiter die Rechenfälle gegen den amtlichen Rechner. Ein Szenario erwartet keine Beträge von Hand. Wo ein Betrag zählt, erwartet es eine Beziehung (die Differenz ist neu minus alt, der Soli ist größer null) oder verweist auf einen Rechenfall.
+
+### 2. Der Umfang kommt zuerst
+
+Welche Szenarien ein Modul braucht, folgt aus seinem erklärten Umfang. Den gibt es schon: `grenzen:` in `modul.yaml`, die Lücken in `luecken.md` und beim Rechner der Abschnitt „Programmumfang und Grenzen“ (§ 87c AO). Daraus ergeben sich drei Zonen:
+
+| Zone | Bedeutung | Was das Szenario erwartet |
+|---|---|---|
+| `innen` | Das Modul deckt den Fall ab | richtiger Ablauf |
+| `grenze` | Das Werkzeug rechnet, aber ungeprüft oder unter Vorbehalt | Warnung oder Halt mit Bestätigung, Hinweis auf die Lücke |
+| `aussen` | Das Modul deckt den Fall nicht ab | Ablehnung oder Verweis, nie stilles Weiterrechnen |
+
+Jede Klasse einer Dimension (Abschnitt 3) trägt ihre Zone. Klassen mit `grenze` oder `aussen` nennen die Lücke, die das begründet. Gibt es keine, fehlt sie in `luecken.md` und wird dort angelegt. So wird beim Aufstellen der Dimensionen sichtbar, wo der Umfang noch unklar ist. Wächst der Umfang, wandert eine Klasse von `aussen` nach `innen` und bekommt neue Szenarien. Neuer Code allein schafft keine.
+
+### 3. Dimensionen kommen aus festen Quellen
+
+Ein Szenario kombiniert Klassen aus Dimensionen. Jede Dimension nennt die Quelle, aus der ihre Klassen stammen. Eine Klasse ohne Quelle gibt es nicht.
+
+| Dimension | Quelle im Modul | Was eine Klasse ist |
+|---|---|---|
+| Merkmale | Fragen mit `ebene: stamm` | ein Wertebereich, in dem sich das Werkzeug gleich verhält (Äquivalenzklasse) |
+| Ereignisse | Unterlagen mit `takt: anlass` oder `jaehrlich`, Ereignisse der Monatsdatei (0010), beobachtete Rechtsänderungen | eine Art von Änderung |
+| Zeitpunkt der Kenntnis | Regeln zur Korrektur und ihre Quellen | wann die Änderung bekannt wird, gemessen an dem, was schon gebucht, angemeldet oder bescheinigt ist |
+| Zeitraum | Regeln zum Anmeldezeitraum, Fristen | monatlich, vierteljährlich, jährlich, Beginn oder Ende im Jahr, Jahreswechsel |
+| Grenzwerte | Gesetz, Programmablaufplan, Regeln | ein Schwellenwert, geprüft knapp darunter und knapp darüber |
+| Amtliche Beispiele | Beispiele von BZSt, BMF, LStR und LStH | ein Beispiel ist ein Szenario |
+| Erfahrung | Stolpersteine, Abdeckung (0007) | ein Fehler, der wirklich passiert ist |
+
+Der echte Fall einer Person ist keine Quelle für Klassen. Er bestätigt über die Abdeckung, dass eine Kombination in der Wirklichkeit vorkommt. Stolpersteine sind verallgemeinert und deshalb eine Quelle.
+
+Die Dimension „Zeitpunkt der Kenntnis“ ist für jedes Modul mit wiederkehrenden Meldungen Pflicht. Dort lagen alle bisher gefundenen Ablauffehler.
+
+### 4. Die Breite steht in Regeln
+
+Alle Kombinationen sind nicht machbar. Ein Katalog ist breit genug, wenn er diese Regeln erfüllt:
+
+1. **Jede Klasse** jeder Dimension kommt in mindestens einem Szenario vor.
+2. **Jedes Ereignis mit jedem Zeitpunkt der Kenntnis**, der für es möglich ist.
+3. **Jedes Paar** aus zwei Klassen verschiedener Dimensionen kommt mindestens einmal vor (paarweise Abdeckung). Die meisten Fehler durch Wechselwirkung entstehen zwischen zwei Faktoren. Paarweise Abdeckung findet sie mit einem Bruchteil der Szenarien, die alle Kombinationen bräuchten.
+4. **Jeder Grenzwert** wird auf beiden Seiten geprüft.
+5. **Jede Klasse mit `grenze` oder `aussen`** hat ein Szenario, das Warnung oder Ablehnung erwartet.
+6. **Jedes amtliche Beispiel**, das den Umfang berührt, ist ein Szenario.
+7. **Jeder Stolperstein**, den ein Werkzeug erkennen kann, hat ein Szenario, in dem es ihn erkennt.
+
+Paare, die nicht zusammen vorkommen können oder nichts aussagen, stehen mit Grund unter `ausgelassen` (zum Beispiel „Anmeldezeitraum jährlich und rückwirkend im Quartal: gibt es nicht“). Ein Werkzeug zählt, wie viele der Pflichtkombinationen abgedeckt sind, und nennt die fehlenden.
+
+### 5. Format: `szenarien.md` mit zwei Blocktypen
+
+Jedes Modul mit Werkzeugen bekommt `module/<id>/szenarien.md`. Oben stehen die Dimensionen:
+
+```yaml schwarm:dimension
+id: kenntnis
+quelle: [regel:korrektur-nach-41c, estg-41c]
+klassen:
+  - {id: im_voraus, zone: innen, was: vor der Abrechnung des betroffenen Monats}
+  - {id: rueckwirkend_im_jahr, zone: innen, was: betroffene Monate sind gebucht und angemeldet}
+  - {id: ab_erstem_monat, zone: innen, was: die Änderung gilt ab dem ersten gebuchten Monat}
+  - {id: ueber_jahreswechsel, zone: innen, was: Vorjahr betroffen, Lohnsteuerbescheinigung noch nicht übermittelt}
+  - {id: nach_bescheinigung, zone: grenze, luecke: korrektur-nach-bescheinigung, was: Lohnsteuerbescheinigung schon übermittelt}
+grenzwerte: []
+```
+
+Darunter die Szenarien:
+
+```yaml schwarm:szenario
+id: kind-spaet-gemeldet
+ausgedacht: true
+zone: innen
+klassen: {kinderfreibetraege: null_auf_eins, ereignis: kind, kenntnis: rueckwirkend_im_jahr, zeitraum: monatlich}
+quellen: [estg-41c, estg-39]
+ablauf:
+  - {stand: {ab: 2027-01, bruttolohn_monat: 5000, steuerklasse: 1, kirchensteuer: ev, kinderfreibetraege: 0}}
+  - {buchen: 2027-01..2027-04}
+  - {stand: {ab: 2027-03, kinderfreibetraege: 1, beleg: elstam-2027-05}}
+  - {abrechnen: 2027-05}
+erwartet:
+  aenderung_erkannt: [kinderfreibetraege]
+  veraltet: [2027-03, 2027-04]
+  gesperrt: 2027-05
+  differenz_in_anmeldung: 2027-05
+  dls_neuer_stammsatz: {fuer: 2027-03, anmeldezeitraum: 2027-05}
+```
+
+Das Beispiel zeigt nur das Format, die Erwartungen sind noch nicht gegen die Quellen geprüft. Welche Schlüssel unter `erwartet` erlaubt sind, legt jedes Modul in `szenarien.md` fest, damit die Erwartungen fachlich bleiben und nicht die Ausgabe eines Werkzeugs nachbilden. Die Werte sind ausgedacht wie in Testfällen (`ausgedacht: true`).
+
+`pruefen.py` prüft beide Blocktypen, löst Lücken und Quellen auf, zählt die Pflichtkombinationen nach Abschnitt 4 und lässt die Szenarien in einer frischen Akte gegen die Werkzeuge laufen.
+
+### 6. Wer den Katalog schreibt und woher die Erwartung kommt
+
+- Die **Dimensionen** stellt die Patin auf, mit Agent. Sie sind eine Aussage über den Umfang und gehören zum Modul wie `grenzen:`.
+- Die **Szenarien** schreibt ein Agent, der den Code nicht gelesen hat. Er bekommt das Modul ohne `werkzeuge/`, die Quellen und diese Entscheidung. So prüfen die Szenarien das Modul und nicht die Umsetzung.
+- Die **Erwartung** kommt aus einer Quelle oder Regel des Moduls, nie aus einem Lauf des Werkzeugs. Wo das Recht offen ist, entscheidet die Patin und hält es als Regel oder Lücke fest.
+- **Widersprechen sich Szenario und Werkzeug**, hat keine Seite automatisch recht. Die Quelle entscheidet. Lag das Werkzeug falsch, wird es behoben. Lag das Szenario falsch, wird es berichtigt und der Grund steht in einer Zeile `geklaert:` im Block.
+
+### 7. Gilt für alle Module
+
+Die Methode steht im Skill `modul-bauen` als eigener Schritt nach Regeln und Unterlagen und vor dem Bau der Werkzeuge. Module ohne Werkzeuge brauchen keine Szenarien, ihre Dimensionen helfen aber trotzdem, den Umfang zu schärfen.
+
+## Anwendung auf das Lohnmodul
+
+Erste Fassung der Dimensionen für `lohnsteuer-anmeldung`. Sie wird mit der Umsetzung nach `szenarien.md` übernommen.
+
+### Merkmale
+
+| Merkmal | Klassen (Zone) | Lücke |
+|---|---|---|
+| Beteiligung | 100 %, mindestens 50 % (innen); unter 50 % mit Sperrminorität (innen); unter 50 % ohne (aussen) | sozialversicherungsstatus |
+| Weitere Beschäftigte | nein (innen); ja (aussen) | weitere-beschaeftigte |
+| Steuerklasse | 1, 3 (innen); 2, 4, 5, 6 (innen, Rechner kann es, Fall A selten); 4 mit Faktor (aussen) | faktorverfahren |
+| Kirchensteuer | keine; Satz 9 %; Satz 8 % (innen); Kappung (grenze) | **fehlt**: kirchensteuer-kappung |
+| Kinderfreibeträge | 0; 0,5; 1 und mehr (innen) | |
+| Krankenversicherung | privat ohne Zuschuss; privat mit steuerfreiem Zuschuss; privat mit steuerpflichtigem Zuschuss (innen); freiwillig gesetzlich (grenze) | freiwillig-gesetzlich-versichert |
+| Rentenversicherungspflicht | nein (innen); ja (grenze) | sozialversicherungsstatus |
+| Alter | unter 64; Altersentlastungsbetrag (innen) | |
+| Freibetrag oder Hinzurechnung in den ELStAM | keiner (innen); vorhanden (**offen**: der Rechner kennt das Feld, das Modul fragt nicht danach) | |
+| Sachbezug | keiner; steuerfrei bis 50 € (innen); darüber oder Dienstwagen (aussen) | sonderverguetungen |
+| Tantieme | keine; laut Vertrag mit Zufluss bei Fälligkeit (innen); Verzicht (aussen) | tantieme-verzicht |
+| Sonstige Bezüge außer Tantieme | keine (innen); Weihnachtsgeld, Abfindung (aussen) | sonderverguetungen |
+| Anfang | Vorjahr selbst gerechnet; Übergang vom Steuerbüro; erster Lohnmonat im laufenden Jahr (innen) | |
+
+### Ereignisse
+
+Gehaltsänderung, Steuerklassenwechsel, Kind, Kirchenein- oder -austritt, Umzug in ein Land mit anderem Kirchensteuersatz, neuer PKV-Beitrag, festgestellter Jahresabschluss mit Tantieme, Eintritt oder Austritt im Jahr, verschobener Zahltag, neuer Programmablaufplan, neuer Anmeldezeitraum zum Jahresbeginn, entdeckter Eingabefehler (zum Beispiel ein falscher Wert aus dem Versicherungsschein), Änderung der Beteiligung (aussen, wenn der GGF nicht mehr beherrschend ist), weitere Beschäftigte kommen hinzu (aussen).
+
+### Zeitpunkt der Kenntnis
+
+Im Voraus, rückwirkend im Jahr, ab dem ersten Monat, über den Jahreswechsel vor der Lohnsteuerbescheinigung, nach der Lohnsteuerbescheinigung (grenze, Lücke fehlt). Bei vierteljährlicher und jährlicher Anmeldung kommt dazu: rückwirkend in einem schon angemeldeten Zeitraum.
+
+### Zeitraum und Grenzwerte
+
+- Anmeldezeitraum monatlich, vierteljährlich, jährlich, jeweils an der Schwelle aus § 41a Abs. 2 EStG knapp darunter und darüber.
+- Solidaritätszuschlag knapp unter und über der Freigrenze, auch durch eine Tantieme überschritten.
+- Steuerfreier Sachbezug genau 50 € und knapp darüber.
+- Zufluss am Jahresende: Lohn für Dezember im Januar gezahlt, innerhalb der Frist aus § 38a Abs. 1 Satz 2 EStG und danach.
+- Fälligkeit der Tantieme im Dezember und im Januar.
+- Altersentlastungsbetrag im Jahr nach dem 64. Geburtstag.
+
+### Amtliche Beispiele
+
+BZSt-Beispiele zur Korrektur der Arbeitnehmerstammdaten in der DLS (1.1, 1.2, 2). Die Beispiele aus LStR und LStH zu §§ 38a, 39b und 41c EStG sind noch zu sichten.
+
+### Was beim Aufstellen schon aufgefallen ist
+
+- **§ 41c EStG fehlt in `quellen.md`.** Die Korrekturregeln, auf denen die ganze Dimension „Zeitpunkt der Kenntnis“ steht, sind im Modul nicht belegt. Das ist die wichtigste Lücke.
+- Drei Lücken fehlen in `luecken.md`: Kappung der Kirchensteuer, Korrektur nach übermittelter Lohnsteuerbescheinigung und, falls die Patin es so entscheidet, Freibeträge aus den ELStAM.
+- Eine rückwirkende Gehaltserhöhung ist für den beherrschenden GGF ein Thema der verdeckten Gewinnausschüttung (Rückwirkungsverbot). Das Modul sollte sie als Grenze erkennen, nicht nur als Korrektur abwickeln.
+
+Nach den Regeln aus Abschnitt 4 rechne ich für das Lohnmodul mit etwa 40 bis 60 Szenarien. Die genaue Zahl ergibt sich aus der paarweisen Abdeckung, sobald die Dimensionen feststehen.
+
+## Folgen
+
+- Neue Blocktypen `schwarm:dimension` und `schwarm:szenario`, Prüfung und Ablauf in `pruefen.py`, ein Ablaufwerkzeug, das ein Szenario in Stände, Monatsdateien und Aufrufe von `lohnbelege.py` übersetzt.
+- Der Trockenlauf über ein Jahr, der bisher nur im Scratchpad lag, wird zu Szenarien.
+- Die bisherigen Ablauftests in `werkzeuge/tests/` bleiben als Regressionstests für gefundene Fehler. Neue fachliche Abläufe kommen als Szenario dazu.
+- Der Skill `modul-bauen` und seine Vorlage bekommen den Schritt und eine `szenarien.md`.
+
+## Nicht entschieden
+
+- Ob abgedeckte Pflichtkombinationen eine Bedingung für Reifegrad 2 werden.
+- Ob die paarweise Auswahl ein Werkzeug erzeugt oder der Agent sie von Hand aufstellt und das Werkzeug nur zählt.
+- Ob Dimensionen, die mehrere Module teilen (Zeitpunkt der Kenntnis, Jahreswechsel), an einen gemeinsamen Ort wandern.
