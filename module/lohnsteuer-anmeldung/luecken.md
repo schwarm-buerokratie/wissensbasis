@@ -115,8 +115,8 @@ folge: Beim ELStAM-Abruf nachsehen, ob ein Freibetrag oder Hinzurechnungsbetrag 
 id: korrektur-nach-jahresende
 art: bekannt
 wann: immer
-was: Nach Ablauf des Kalenderjahres ist nachträglich einzubehaltende Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln, und Lohnsteuer darf nur noch im Lohnsteuer-Jahresausgleich nach § 42b EStG erstattet werden (§ 41c Abs. 3 Satz 2 und 3 EStG, R 41c.1 Abs. 6 LStR). Das Belegwerkzeug rechnet die Jahreslohnsteuer mit dem Jahrestarif des Programmablaufplans und bucht eine Nachforderung als Jahreskorrektur auf Dezember, angemeldet im Zeitraum der nächsten Lohnzahlung und in der Ausfüllhilfe getrennt nach Jahren. Es rechnet sie nur, wenn Steuerklasse, Kinderfreibeträge, Kirche, Versicherungsart und die übrigen Tabellenmerkmale das ganze Jahr gleich sind. Wechseln sie im Jahr, hält es an, weil offen ist, mit welchen Merkmalen die Jahreslohnsteuer zu rechnen ist (§ 42b Abs. 2 EStG liegt nicht im Modul).
-folge: Ändert sich ein Merkmal im Lauf des Vorjahres und betrifft die Korrektur dieses Jahr, die Jahreslohnsteuer von einer Beratung rechnen lassen oder den Lohnsteuer-Jahresausgleich prüfen. Eine Erstattung nie über eine Anmeldung des neuen Jahres buchen.
+was: 'Nach Ablauf des Kalenderjahres ist nachträglich einzubehaltende Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln, und Lohnsteuer darf nur noch im Lohnsteuer-Jahresausgleich nach § 42b EStG erstattet werden (§ 41c Abs. 3 Satz 2 und 3 EStG, R 41c.1 Abs. 6 LStR). Das Belegwerkzeug rechnet die Jahreslohnsteuer mit dem Jahrestarif des Programmablaufplans und bucht eine Nachforderung als Jahreskorrektur auf Dezember, angemeldet im Zeitraum der nächsten Lohnzahlung und in der Ausfüllhilfe getrennt nach Jahren. Wechseln Steuerklasse oder Kinderfreibeträge im Jahr, nimmt es die Werte des letzten Monats (Regel jahreslohnsteuer_letzter_monat, ausgelegt). Wechseln Kirche, Versicherungsart, Zusatzbeitrag, Pflegemerkmale oder die Rentenversicherung, hält es an.'
+folge: 'Bei einem Wechsel von Kirche oder Versicherung im Vorjahr die Jahreslohnsteuer von einer Beratung rechnen lassen. Eine Erstattung nie über eine Anmeldung des neuen Jahres buchen.'
 ```
 
 ```yaml schwarm:luecke
@@ -131,8 +131,8 @@ folge: 'Nach dem Übermitteln der Lohnsteuerbescheinigung die Datei `lohnsteuerb
 id: lohnsteuer-jahresausgleich
 art: bekannt
 wann: immer
-was: Zu viel einbehaltene Lohnsteuer eines abgelaufenen Jahres darf der Arbeitgeber nur im Lohnsteuer-Jahresausgleich nach § 42b EStG erstatten (§ 41c Abs. 3 Satz 3 EStG). Den Jahresausgleich und seine Voraussetzungen kennt das Modul nicht. Das Belegwerkzeug bucht in diesem Fall nichts und sagt, dass sonst das Finanzamt über die Einkommensteuerveranlagung erstattet.
-folge: Die Person auf ihre Einkommensteuererklärung verweisen. Ob die Gesellschaft einen Jahresausgleich durchführen darf oder muss, mit einer Beratung klären.
+was: 'Zu viel einbehaltene Lohnsteuer eines abgelaufenen Jahres darf der Arbeitgeber nur im Lohnsteuer-Jahresausgleich erstatten (§ 41c Abs. 3 Satz 3 EStG). Berechtigt ist auch eine Gesellschaft mit einer Person, verpflichtet erst ab zehn Beschäftigten (§ 42b Abs. 1 Satz 1 und 2). Er setzt voraus, dass die Person das ganze Jahr beschäftigt war und keiner der Ausschlüsse nach § 42b Abs. 1 Satz 3 greift, etwa Steuerklasse V oder VI, ein Freibetrag oder ein Wechsel beim Zusatzbeitrag. Er ist spätestens mit der Abrechnung für Februar des Folgejahres durchzuführen (Abs. 3). Das Belegwerkzeug macht ihn nicht: Es bucht keine Erstattung und verweist auf die Einkommensteuerveranlagung.'
+folge: 'Ergibt die Jahreskorrektur eine Erstattung, die Person auf ihre Einkommensteuererklärung verweisen oder mit einer Beratung den Jahresausgleich bis zur Februarabrechnung prüfen.'
 ```
 
 ```yaml schwarm:luecke

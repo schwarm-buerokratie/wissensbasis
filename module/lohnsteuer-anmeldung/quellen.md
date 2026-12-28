@@ -178,6 +178,28 @@ schnappschuss: {pfad: quellen/estg-41c.txt, sha256: be8c7cf5b395e942156eefa4b648
 ```
 
 ```yaml schwarm:quelle
+id: estg-42b
+titel: § 42b EStG (Lohnsteuer-Jahresausgleich durch den Arbeitgeber), Voraussetzungen und Ermittlung der Jahreslohnsteuer
+url: https://www.gesetze-im-internet.de/estg/__42b.html
+fassung: Stand Dezember 2026
+art: gesetz
+abgerufen: '2026-12-28'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-42b.txt, sha256: bed2d8ef4095c35cb95c193355965f20456900a8df41a0e73cfb9d39a03d06d0}
+```
+
+```yaml schwarm:quelle
+id: estg-51a
+titel: § 51a EStG (Festsetzung und Erhebung von Zuschlagsteuern), Kinderfreibeträge bei Soli und Kirchensteuer im Lohnsteuerabzug
+url: https://www.gesetze-im-internet.de/estg/__51a.html
+fassung: Stand Dezember 2026
+art: gesetz
+abgerufen: '2026-12-28'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-51a.txt, sha256: 5b5a8dfafadb0b19f904da36c24472f9298b90629be24b5a0308703cf4ff87c5}
+```
+
+```yaml schwarm:quelle
 id: estg-39b
 titel: § 39b EStG (Einbehaltung der Lohnsteuer), Abs. 3 zu sonstigen Bezügen
 url: https://www.gesetze-im-internet.de/estg/__39b.html

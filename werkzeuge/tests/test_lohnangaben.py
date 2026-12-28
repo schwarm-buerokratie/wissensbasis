@@ -771,3 +771,38 @@ def test_year_end_refund_certificate_and_changed_wage(tmp_path: Path, capsys):
     assert lohnbelege.main(correct + ["--lohn-im-jahr-gezahlt"]) == 0
     rows = [r for r in lk.read(journal) if r["bemerkung"].startswith("Jahreskorrektur")]
     assert {"1010", "9000"} <= {r["la_nr"] for r in rows}
+
+
+def test_year_end_uses_class_of_last_month_but_stops_at_church(tmp_path: Path, capsys):
+    """Rule jahreslohnsteuer_letzter_monat (§ 42b Abs. 2 Satz 3 EStG analog)."""
+    import lohnsteuer
+
+    year = tuple(f"2026-{i:02d}" for i in range(1, 13))
+    angaben = write_case(
+        tmp_path,
+        {"ab": "2026-10", "beleg": "ELStAM Oktober", "steuerklasse": 1},
+        months=(*year, "2027-01"),
+    )
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"][0].update({"ab": "2026-01", "steuerklasse": 3})
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    belege = angaben.parent / "belege"
+    for m in year:
+        assert book(angaben, m) == 0
+    datas = {m: la.resolve(angaben / f"{m}.yaml", check_booked=False).data for m in year}
+    annual = lohnsteuer.compute_year(datas, 2026)
+    assert annual.from_last == ["STKL"]
+    last = {m: {**datas["2026-12"], "monat": m} for m in year}
+    assert annual.wage_tax == lohnsteuer.compute_year(last, 2026).wage_tax
+
+    add_state(angaben, {"ab": "2026-01", "beleg": "PKV niedriger", "pkv_basisbeitrag_monat": 100})
+    correct = [str(angaben / "2026-05.yaml"), str(belege / "2026"), "--korrektur",
+               "--anmeldung", "2027-01", "--aenderungen-bestaetigt"]
+    capsys.readouterr()
+    assert lohnbelege.main(correct) == 0
+    out = capsys.readouterr().out
+    assert "Im Jahr geändert: Steuerklasse" in out and "Nachträglich einzubehalten" in out
+
+    add_state(angaben, {"ab": "2026-11", "beleg": "Kirchenaustritt", "kirchensteuer": "keine"})
+    assert lohnbelege.main(correct) == 1
+    assert "Steuermerkmale ändern sich" in capsys.readouterr().out

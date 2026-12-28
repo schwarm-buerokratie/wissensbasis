@@ -260,6 +260,18 @@ wenn_ja: Pflicht ist die Korrektur bei einem eigenen Fehler, bei rückwirkend ge
 ```
 
 ```yaml schwarm:regel
+id: jahreslohnsteuer_letzter_monat
+titel: Korrektur nach Jahresende mit den Merkmalen des letzten Monats
+wenn:
+  alle:
+    - modul_passt == ja
+status: ausgelegt
+begruendung: jahreslohnsteuer-merkmale
+quellen: [estg-41c, lstr-41c-1, estg-42b, estg-51a]
+wenn_ja: Betrifft eine Korrektur ein abgelaufenes Jahr, rechnet das Modul die Lohnsteuer für das ganze Jahr neu. Hat sich im Lauf des Jahres die Steuerklasse oder die Zahl der Kinderfreibeträge geändert, gelten die Werte aus dem letzten Monat des Jahres, wie beim Lohnsteuer-Jahresausgleich. Wechselte die Kirche, die Krankenversicherung oder der Zusatzbeitrag, rechnet es nicht und verweist an eine Beratung.
+```
+
+```yaml schwarm:regel
 id: nachzahlung_im_jahr
 titel: Nachzahlung für Monate desselben Jahres den Monaten zurechnen
 wenn:

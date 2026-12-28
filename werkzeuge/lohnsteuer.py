@@ -415,9 +415,11 @@ def compute_month(data: dict, month: str) -> Result:
     return result
 
 
-# Features that decide the tax table; a correction after the year end needs
-# them to be the same in every month of the year (see compute_year).
-YEAR_UNIFORM = ("STKL", "ZKF", "R", "KRV", "PKV", "KVZ", "PVZ", "PVS", "PVA", "ALV", "ALTER1", "AJAHR")
+# Features a correction after the year end needs to be the same in every month
+# of the year (see compute_year). Steuerklasse and Kinderfreibeträge are taken
+# from the last month instead (rule jahreslohnsteuer_letzter_monat).
+YEAR_UNIFORM = ("R", "KRV", "PKV", "KVZ", "PVZ", "PVS", "PVA", "ALV", "ALTER1", "AJAHR")
+YEAR_FROM_LAST = ("STKL", "ZKF")
 
 
 @dataclass
@@ -429,6 +431,7 @@ class YearResult:
     solidarity: Decimal
     church_tax: Decimal
     church: str  # keine, ev or rk
+    from_last: list[str] = field(default_factory=list)  # features that changed, taken from the last month
 
 
 def compute_year(datas: dict[str, dict], year: int) -> YearResult:
@@ -440,7 +443,9 @@ def compute_year(datas: dict[str, dict], year: int) -> YearResult:
     flow chart takes as monthly amounts times twelve, enter as their sum over the
     booked months divided by twelve. Features that select the table must be the
     same all year, otherwise the year needs a person who knows § 42b (Lücke
-    korrektur-nach-jahresende).
+    korrektur-nach-jahresende). Steuerklasse and Kinderfreibeträge come from the
+    last month, as in the Lohnsteuer-Jahresausgleich (§ 42b Abs. 2 Satz 3 EStG,
+    rule jahreslohnsteuer_letzter_monat).
     """
     if year not in PAP_FOR_YEAR:
         raise InputError(f"Für {year} ist kein Programmablaufplan hinterlegt")
@@ -457,9 +462,10 @@ def compute_year(datas: dict[str, dict], year: int) -> YearResult:
     if differ or len(lands) > 1:
         raise InputError(
             f"Steuermerkmale ändern sich im Jahr {year} ({', '.join(differ or ['bundesland'])}). "
-            "Die Jahreslohnsteuer dafür rechnet das Werkzeug nicht (Lücke korrektur-nach-jahresende)."
+            "Die Jahreslohnsteuer dafür rechnet das Werkzeug nicht, nur bei Wechseln von Steuerklasse "
+            "und Kinderfreibeträgen (Lücke korrektur-nach-jahresende)."
         )
-    p = dict(inputs[0])
+    p = dict(inputs[-1])
     p["LZZ"] = 1
     p["RE4"] = sum(x["RE4"] for x in inputs) + bonus
     p["LZZFREIB"] = sum(x["LZZFREIB"] for x in inputs)
@@ -475,8 +481,10 @@ def compute_year(datas: dict[str, dict], year: int) -> YearResult:
     if p["R"]:
         rate = 8 if datas[months[-1]].get("bundesland") in CHURCH_RATE_8 else 9
         church_tax = (euro(calc.getBk()) * rate / 100).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    changed = [k for k in YEAR_FROM_LAST if len({str(x.get(k)) for x in inputs}) > 1]
     return YearResult(
-        year, months, euro(p["RE4"]), euro(calc.getLstlzz()), euro(calc.getSolzlzz()), church_tax, church
+        year, months, euro(p["RE4"]), euro(calc.getLstlzz()), euro(calc.getSolzlzz()), church_tax, church,
+        changed,
     )
 
 

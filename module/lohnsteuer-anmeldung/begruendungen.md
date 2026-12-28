@@ -142,3 +142,23 @@ schritte:
 offen: Dass die Tantieme als Rückstellung in den Abschluss des Leistungsjahres gehört (§ 249 HGB), ist Bilanzrecht und hier nicht abgelegt. Dass der Alleingesellschafter den Feststellungsbeschluss in einer unterschriebenen Niederschrift festhält, folgt aus § 48 Abs. 3 GmbHG, auch nicht abgelegt.
 ```
 
+## Jahreslohnsteuer bei der Korrektur nach Jahresende
+
+```yaml schwarm:begruendung
+id: jahreslohnsteuer-merkmale
+these: Ändern sich Steuerklasse oder Kinderfreibeträge im Lauf des Jahres, wird die Jahreslohnsteuer für eine Korrektur nach Jahresende mit den Merkmalen des letzten Lohnzahlungszeitraums gerechnet. Wechseln Kirche, Versicherungsart oder andere Merkmale der Vorsorgepauschale, rechnet das Modul sie nicht.
+schritte:
+  - aussage: Nach Ablauf des Jahres ist die nachträglich einzubehaltende Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln, wie, sagt § 41c nicht.
+    beleg: {quelle: estg-41c, fundstelle: "Abs. 3 Satz 2", zitat: "ist die nachträglich einzubehaltende Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln"}
+  - aussage: Die Lohnsteuer-Richtlinien verlangen dafür, die Jahreslohnsteuer festzustellen und der einbehaltenen gegenüberzustellen, wie im Jahresausgleich.
+    beleg: {quelle: lstr-41c-1, fundstelle: "Abs. 6 Satz 1", zitat: "dass die Jahreslohnsteuer festzustellen und durch Gegenüberstellung mit der insgesamt einbehaltenen Lohnsteuer"}
+  - aussage: Für den Jahresausgleich legt das Gesetz die Steuerklasse des letzten Lohnzahlungszeitraums fest.
+    beleg: {quelle: estg-42b, fundstelle: "Abs. 2 Satz 3", zitat: "nach Maßgabe der Steuerklasse, die für den letzten Lohnzahlungszeitraum des Ausgleichsjahres als elektronisches Lohnsteuerabzugsmerkmal abgerufen"}
+  - aussage: Für Soli und Kirchensteuer zählt im Jahresausgleich die als Merkmal gebildete Zahl der Kinderfreibeträge.
+    beleg: {quelle: estg-51a, fundstelle: "Abs. 2a Satz 1 und 2", zitat: "beim Jahresausgleich ist die Lohnsteuer maßgebend"}
+  - aussage: Einen Jahresausgleich schließt das Gesetz aus, wenn Teile der Vorsorgepauschale nur zeitweise galten oder der Zusatzbeitrag wechselte. Dort gibt es keine Jahresrechnung, an die sich die Korrektur anlehnen könnte.
+    beleg: {quelle: estg-42b, fundstelle: "Abs. 1 Satz 3 Nr. 5", zitat: "jeweils nur zeitweise Beträge nach § 39b Absatz 2 Satz 5 Nummer 3 Buchstabe a bis e"}
+  - aussage: Das Modul rechnet die Jahreslohnsteuer deshalb mit Steuerklasse und Kinderfreibeträgen des letzten gebuchten Monats und hält bei Wechseln von Kirche, Versicherungsart, Zusatzbeitrag oder Pflegemerkmalen an.
+    schluss: true
+offen: Dass die Methode des Jahresausgleichs auch für die Nachforderung nach § 41c Abs. 3 Satz 2 gilt, ist Auslegung, weder Gesetz noch Richtlinie sagen es ausdrücklich. Für die Kinderfreibeträge nennt § 51a Abs. 2a Satz 2 keinen Zeitpunkt, der letzte Lohnzahlungszeitraum ist von der Steuerklasse übertragen. Bei einem Kirchenaustritt im Jahr wäre die Kirchensteuer monatsweise zu kürzen, das rechnet das Modul nicht.
+```

@@ -512,7 +512,8 @@ def year_end_correction(
 ) -> tuple[list[dict], Path | None]:
     """Correct a past year as a whole (§ 41c Abs. 3 EStG, R 41c.1 Abs. 6 und 7 LStR).
 
-    Jahreslohnsteuer on the Jahresarbeitslohn against the tax withheld. More tax
+    Jahreslohnsteuer on the Jahresarbeitslohn against the tax withheld, for each
+    tax whose monthly values changed. More tax
     is withheld at the next payment and booked to the year as a correction of
     December, filed in the period of the payment. Less tax is not refunded: that
     is only possible in the Lohnsteuer-Jahresausgleich (§ 42b EStG). Once the
@@ -557,7 +558,19 @@ def year_end_correction(
     target_tax = {"9000": annual.wage_tax, "9010": annual.solidarity}
     if church_key:
         target_tax[church_key] = annual.church_tax
-    diff = {k: v - sums.get(k, D0) for k, v in target_tax.items()}
+    # Only taxes whose monthly values moved are corrected: a child changes Soli
+    # and church tax, the wage tax then differs from the annual table only by
+    # rounding, and that was withheld correctly (§ 41c Abs. 1 Satz 1 Nr. 2 EStG).
+    from lohnsteuer import compute_month
+
+    monthly: dict[str, Decimal] = {}
+    for m, d in datas.items():
+        r = compute_month(d, m)
+        for k, v in (("9000", r.total_wage_tax), ("9010", r.total_solidarity),
+                     ("9020" if annual.church == "ev" else "9021", r.total_church_tax)):
+            monthly[k] = monthly.get(k, D0) + v
+    moved = {k for k in target_tax if monthly.get(k, D0) != sums.get(k, D0)}
+    diff = {k: v - sums.get(k, D0) for k, v in target_tax.items() if k in moved}
     more = {k: v for k, v in diff.items() if v > 0}
     less = {k: v for k, v in diff.items() if v < 0}
     pkv = expected.get("8000", D0) - sums.get("8000", D0)
@@ -585,6 +598,13 @@ def year_end_correction(
         + (f", Kirchensteuer {fmt(annual.church_tax)} €" if church_key else "")
         + ". Nur zulässig, solange die Lohnsteuerbescheinigung nicht übermittelt ist (§ 41c Abs. 3 Satz 1 EStG)."
     )
+    if annual.from_last:
+        label = {"STKL": "Steuerklasse", "ZKF": "Kinderfreibeträge"}
+        print(
+            f"Im Jahr geändert: {', '.join(label[k] for k in annual.from_last)}. Gerechnet mit dem Wert "
+            f"aus {annual.months[-1]} wie im Lohnsteuer-Jahresausgleich (§ 42b Abs. 2 Satz 3 EStG, "
+            "Regel jahreslohnsteuer_letzter_monat, ausgelegt)."
+        )
     if less:
         print(
             f"Zu viel einbehalten für {year}: {names({k: -v for k, v in less.items()})}. Nach Ablauf des Jahres "
