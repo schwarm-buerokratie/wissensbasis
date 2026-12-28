@@ -80,6 +80,8 @@ Daraus ergeben sich drei Fälle mit sehr unterschiedlichem Aufwand:
 
 ## Vorgeschlagener Zuschnitt
 
+> Detailplanung für Fall B und C, mit geändertem Zuschnitt nach [Entscheidung 0004](../entscheidungen/0004-rechtsgebiet-und-patenschaft.md): [Sozialversicherung in der Lohnabrechnung](lohnabrechnung-sozialversicherung.md) (29.12.2026).
+
 Statt eines großen Moduls drei Module, die aufeinander aufbauen:
 
 1. **Lohnsteuer-Anmeldung** (Fall A): Lohnsteuer ermitteln, Anmeldung in Mein ELSTER vorbereiten, Lohnkonto, Lohnsteuerbescheinigung. Kleinster Schritt, den eine Person sofort selbst einreichen kann. Rechnen über die amtlichen Programmablaufpläne des BMF, nicht über das Sprachmodell.
