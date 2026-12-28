@@ -63,6 +63,10 @@ REQUIRED_KEYS = {
     "begruendung": ["id", "these", "schritte"],
     # Document the agent needs from the person or a source (entscheidungen/0011)
     "unterlage": ["id", "was", "gilt_fuer", "zufuehrung", "takt"],
+    # Scenario catalogue (entscheidungen/0012). Only required keys are checked so far;
+    # coverage counting and running against the tools follow with the scenario runner.
+    "dimension": ["id", "quelle", "klassen"],
+    "szenario": ["id", "ausgedacht", "zone", "ablauf", "erwartet"],
 }
 RULE_STATUS = {"belegt", "ausgelegt", "vermutet"}
 # Where an answer lives in the case file: stammdaten.yaml or the month file (entscheidungen/0010)
