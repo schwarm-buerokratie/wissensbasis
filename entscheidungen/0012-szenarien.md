@@ -178,6 +178,15 @@ Nach den Regeln aus Abschnitt 4 rechne ich für das Lohnmodul mit etwa 40 bis 60
 - Die bisherigen Ablauftests in `werkzeuge/tests/` bleiben als Regressionstests für gefundene Fehler. Neue fachliche Abläufe kommen als Szenario dazu.
 - Der Skill `modul-bauen` und seine Vorlage bekommen den Schritt und eine `szenarien.md`.
 
+## Nachtrag 28.12.2026: Standardpersonen
+
+Damit Szenarien nicht nur den beherrschenden Gesellschafter-Geschäftsführer kennen, gibt es modulübergreifend ausgedachte Standardpersonen in [`szenarien/personen.md`](../szenarien/personen.md), Blocktyp `schwarm:person`: Alleingesellschafter, GGF mit Familie, Minderheitsgesellschafter, ledige Vollzeitkraft, Familie mit zwei Kindern, Alleinerziehende in Teilzeit, Minijob, Werkstudent, privat versicherte Fachkraft, beschäftigter Rentner, Zweitjob in Steuerklasse 6.
+
+- Eine Person ist ein Ausgangszustand. Ein Szenario nennt `person: <id>` und ändert von dort aus mit Ereignissen. Die Merkmale einer Person zählen für die paarweise Abdeckung wie Klassen.
+- Jede Person trägt je Modul ihre Zone und bei `grenze` oder `aussen` die Lücke. Zusätzliche Breitenregel: Jede Person, die in einem Modul `innen` ist, kommt dort in mindestens einem Szenario vor. Jede, die `aussen` ist, hat dort ein Ablehnungsszenario.
+- Personen werden auch für Fälle beschrieben, die heute kein Modul rechnet, wie Unterlagen nach [0011](0011-unterlagen.md) Abschnitt 3. So sind sie da, wenn ein Modul für Arbeitgeber mit Beschäftigten kommt.
+- Gesetzliche Grenzen stehen in den Personen nur als Name (Gehaltsband), nicht als Betrag.
+
 ## Nicht entschieden
 
 - Ob abgedeckte Pflichtkombinationen eine Bedingung für Reifegrad 2 werden.
