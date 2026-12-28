@@ -7,7 +7,9 @@ Usage:
   uv run werkzeuge/lohn_dls.py BELEGORDNER JAHR ZIELORDNER
 
 BELEGORDNER holds stammdaten-JJJJ.csv and lohnjournal-JJJJ.csv written by
-lohnbelege.py. The export lands in ZIELORDNER/JAHR/: index.xml, the DTD and
+lohnbelege.py. The files of the year before and after are read from the
+sibling folders belege/JJJJ, so a correction booked across the turn of the
+year appears in both years (DLS FAQ Nr. 11, Beispiel Korrekturen Nr. 2). The export lands in ZIELORDNER/JAHR/: index.xml, the DTD and
 seven data files, as the tax office expects them in a Lohnsteuer-Außenprüfung
 (§ 4 Abs. 2a LStDV, BMF-Schreiben vom 26.05.2017).
 
@@ -100,7 +102,8 @@ def collect(folder: Path, year: int) -> tuple[list[dict], dict[tuple[str, str], 
     """Journal rows touching the year (DLS FAQ Nr. 11) and master records by (year, aend_zahl)."""
     rows, masters = [], {}
     for y in (year - 1, year, year + 1):
-        jpath, mpath = folder / f"lohnjournal-{y}.csv", folder / f"stammdaten-{y}.csv"
+        jpath = lk.year_file(folder, "lohnjournal", y)
+        mpath = lk.year_file(folder, "stammdaten", y)
         for path, cols in ((jpath, lk.JOURNAL_COLUMNS), (mpath, lk.MASTER_COLUMNS)):
             problems = lk.verify(path, cols)
             if problems:
@@ -143,7 +146,7 @@ def build(
         return m
 
     latest = (
-        masters[max(k for k in masters if k[0] == str(year))]
+        masters[max((k for k in masters if k[0] == str(year)), key=lambda k: int(k[1]))]
         if any(k[0] == str(year) for k in masters)
         else master_of(rows[-1])
     )

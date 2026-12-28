@@ -207,6 +207,20 @@ def checksum(previous: str, row: dict, columns: list[str]) -> str:
     return hashlib.sha256(data.encode()).hexdigest()
 
 
+def year_file(folder: Path, kind: str, year) -> Path:
+    """kind-JJJJ.csv of a year: in folder, else in the sibling folder of that
+    year (belege/JJJJ). A correction for December booked in the next year sits
+    in the journal of the old year but belongs to a filing of the new one."""
+    own = folder / f"{kind}-{year}.csv"
+    sibling = folder.parent / str(year) / f"{kind}-{year}.csv"
+    return own if own.exists() or not sibling.exists() else sibling
+
+
+def year_folder(folder: Path, year) -> Path:
+    """Folder for documents of a year: the sibling belege/JJJJ if folder is one."""
+    return folder.parent / str(year) if folder.name.isdigit() else folder
+
+
 def read(path: Path) -> list[dict]:
     if not path.exists():
         return []

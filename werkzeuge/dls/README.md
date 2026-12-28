@@ -18,7 +18,7 @@ Beim Erzeugen stimmten Feldreihenfolge und Typen der Tabelle mit dem Beispiel-in
 - Ein Datenbestand je Kalenderjahr in eigenem Unterordner (Nr. 1, 13). Er enthält alle Sätze, die das Jahr über Abrechnungszeitraum, Anmeldezeitraum oder Zahltag berühren (Nr. 11).
 - Numerische Felder mit Null als `0`, unbelegte Felder leer, unbelegte Datumsfelder `00.00.0000` (Nr. 9). Ja/Nein-Felder exakt `ja` oder `nein` (Nr. 20).
 - Korrekturen als Differenz zur ersten Buchung, mit Abrechnungszähler ab 2, nie Storno oder Überschreiben (Nr. 14, 15).
-- Änderungszähler der Stammdaten beginnt je Jahr mit 1, Abrechnungsdaten tragen den jeweils gültigen Wert (Nr. 16).
+- Änderungszähler der Stammdaten beginnt je Jahr mit 1, Abrechnungsdaten tragen den jeweils gültigen Wert (Nr. 16). Arbeitnehmerstammdaten je Abrechnungsmonat, auch ohne Änderung; eine rückwirkende Korrektur ergibt einen weiteren Satz mit dem Anmeldezeitraum der Korrektur, für ein Vorjahr mit dem erhöhten letzten Vorjahreswert (Nr. 16, `DLS_Lohn_Bsp_Korrekturen_AN_Stammdaten_2027.1.pdf`). Doppelte Sätze in zwei Jahresbeständen entsprechen der Konvention.
 - Eine Testmöglichkeit der Finanzverwaltung gibt es nicht (Nr. 25). Neue Version jeweils bis 31. Oktober (Nr. 26).
 
 ## Neue Version einspielen

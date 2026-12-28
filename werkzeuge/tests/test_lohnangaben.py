@@ -537,3 +537,62 @@ def test_late_child_changes_only_church_tax_and_is_found(tmp_path: Path):
     assert feb_now.total_church_tax < feb_before.total_church_tax
     journal = lk.read(angaben.parent / "belege" / "2027" / "lohnjournal-2027.csv")
     assert la.stale_months(angaben, journal, "2027-04") == ["2027-02", "2027-03"]
+
+
+def dls_keys(path: Path) -> list[str]:
+    """First fields (Abr_Jahr, Abr_Mon, Anm_Jahr, Anm_Ztr, ...) of a DLS data file."""
+    return [
+        ";".join(line.split(";")[:n])
+        for line in path.read_text(encoding="cp1252").splitlines()
+        for n in [5 if "stammdaten" in path.name else 7]
+    ]
+
+
+def test_dls_retroactive_change_as_in_bzst_example_1_2(tmp_path: Path):
+    """One master record per payroll month; the correction adds one with the new counter."""
+    import lohn_dls
+
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02", "2027-03"))
+    belege = angaben.parent / "belege" / "2027"
+    assert book(angaben, "2027-01") == 0
+    assert book(angaben, "2027-02") == 0
+    add_state(angaben, {"ab": "2027-02", "beleg": "ELStAM rückwirkend", "steuerklasse": 3})
+    args = [str(angaben / "2027-02.yaml"), str(belege), "--korrektur", "--anmeldung", "2027-03"]
+    assert lohnbelege.main(args + ["--aenderungen-bestaetigt"]) == 0
+    assert book(angaben, "2027-03") == 0
+    assert lohn_dls.main([str(belege), "2027", str(tmp_path / "dls")]) == 0
+    out = tmp_path / "dls" / "2027"
+    assert dls_keys(out / "arbeitnehmerstammdaten.csv") == [
+        "2027;1;2027;1;1", "2027;2;2027;2;1", "2027;2;2027;3;2", "2027;3;2027;3;2"
+    ]
+    assert dls_keys(out / "lohnkontendaten.csv")[2] == "2027;2;2027;3;28.02.2027;2;2"
+
+
+def test_correction_across_the_year_in_both_years_and_one_filing(tmp_path: Path):
+    """December 2026 corrected in February 2027 (BZSt example 2, DLS FAQ Nr. 11)."""
+    import lohn_dls
+
+    angaben = write_case(tmp_path, months=("2026-12", "2027-01", "2027-02"))
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"][0]["ab"] = "2026-12"
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    belege = angaben.parent / "belege"
+    assert book(angaben, "2026-12") == 0
+    assert book(angaben, "2027-01") == 0
+    add_state(angaben, {"ab": "2026-12", "beleg": "ELStAM Februar, Kind", "kinderfreibetraege": 1.0})
+    for m in ("2026-12", "2027-01"):
+        args = [str(angaben / f"{m}.yaml"), str(belege / m[:4]), "--korrektur", "--anmeldung", "2027-02"]
+        assert lohnbelege.main(args + ["--aenderungen-bestaetigt"]) == 0
+    assert book(angaben, "2027-02") == 0
+    assert not (belege / "2026" / "2027-02_ausfuellhilfe.md").exists()
+    journal = lk.read(belege / "2026" / "lohnjournal-2026.csv") + lk.read(
+        belege / "2027" / "lohnjournal-2027.csv"
+    )
+    sums = lk.filed_sums(journal, (2027, 2))
+    aid = (belege / "2027" / "2027-02_ausfuellhilfe.md").read_text()
+    church = f"{sums['9020']:.2f}".replace(".", ",")
+    assert f"| Evangelische Kirchensteuer | 61 | {church} |" in aid
+    for y in ("2026", "2027"):
+        assert lohn_dls.main([str(belege / y), y, str(tmp_path / "dls")]) == 0
+    assert "2026;12;2027;2;2" in dls_keys(tmp_path / "dls" / "2027" / "arbeitnehmerstammdaten.csv")
+    assert "2026;12;2027;2;28.12.2026;2;2" in dls_keys(tmp_path / "dls" / "2027" / "lohnkontendaten.csv")

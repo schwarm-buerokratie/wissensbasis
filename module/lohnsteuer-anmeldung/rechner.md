@@ -223,7 +223,7 @@ Ein zweiter Lauf für einen gebuchten Monat ändert nichts, wenn dieselben Betr�
 uv run werkzeuge/lohnbelege.py <akte>/angaben/2027-01.yaml <akte>/belege/2027 --korrektur --zahltag 2027-02-26
 ```
 
-Ohne `--anmeldung` gehört die Korrektur in den korrigierten Monat selbst. Die Ausfüllhilfe zeigt dann eine berichtigte Anmeldung (Kennzahl 10) mit den neuen Gesamtsummen. Mit `--anmeldung 2027-03` landet die Differenz stattdessen in der Anmeldung für März.
+Ohne `--anmeldung` gehört die Korrektur in den korrigierten Monat selbst. Die Ausfüllhilfe zeigt dann eine berichtigte Anmeldung (Kennzahl 10) mit den neuen Gesamtsummen. Mit `--anmeldung 2027-03` landet die Differenz stattdessen in der Anmeldung für März. Das gilt auch über den Jahreswechsel: Eine Korrektur für Dezember mit `--anmeldung` im Januar steht im Lohnjournal des alten Jahres, die Ausfüllhilfe liegt im Belegordner des neuen Jahres und enthält sie zusammen mit den übrigen Buchungen dieses Anmeldezeitraums.
 
 ### Prüfsummen
 
@@ -241,7 +241,7 @@ Das ersetzt keine Sicherung. Die Akte gehört nach jedem Lauf in ein Versionsarc
 uv run werkzeuge/lohn_dls.py <akte>/belege/2027 2027 <akte>/dls
 ```
 
-schreibt den Datenbestand des Jahres im Format der Digitalen LohnSchnittstelle (§ 4 Abs. 2a LStDV) nach `<akte>/dls/2027/`: `index.xml`, DTD und sieben CSV-Dateien nach der Datensatzbeschreibung 2027.1 des BZSt ([werkzeuge/dls/](../../werkzeuge/dls/README.md)). Den Export braucht erst ein Prüfer. Ihn einmal im Jahr zu erzeugen und mit abzulegen schadet nicht. Eine Testmöglichkeit der Finanzverwaltung gibt es nicht.
+schreibt den Datenbestand des Jahres im Format der Digitalen LohnSchnittstelle (§ 4 Abs. 2a LStDV) nach `<akte>/dls/2027/`: `index.xml`, DTD und sieben CSV-Dateien nach der Datensatzbeschreibung 2027.1 des BZSt ([werkzeuge/dls/](../../werkzeuge/dls/README.md)). In den Arbeitnehmerstammdaten steht je Abrechnungsmonat ein Satz, auch ohne Änderung, und je rückwirkende Korrektur ein weiterer mit dem Anmeldezeitraum der Korrektur und dem neuen Änderungszähler (FAQ Nr. 16, Beispiele zu Korrekturen der AN-Stammdaten 1.2 und 2). Eine Korrektur über den Jahreswechsel steht in beiden Jahresbeständen, dafür liest das Werkzeug die Nachbarordner `belege/JJJJ`. Den Export braucht erst ein Prüfer. Ihn einmal im Jahr zu erzeugen und mit abzulegen schadet nicht. Eine Testmöglichkeit der Finanzverwaltung gibt es nicht.
 
 Übermittelt wird nichts. Mein ELSTER hat keine Testumgebung, und die maschinelle Übermittlung ginge nur über die geschlossene ERiC-Bibliothek. Deshalb überträgt die Person die Werte aus der Ausfüllhilfe selbst.
 

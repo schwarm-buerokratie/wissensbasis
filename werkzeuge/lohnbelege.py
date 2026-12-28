@@ -619,11 +619,22 @@ def main(argv: list[str]) -> int:
         print(f"Fehler: {exc}")
         return 1
 
-    all_rows = [row for rows in journals.values() for row in rows]
     for filing, notes in filings.items():
+        # A filing takes rows from the journal of its year and of the year
+        # before (correction of December booked in January, DLS Bsp. 2).
+        all_rows = [
+            row
+            for y in sorted({str(filing[0] - 1), str(filing[0]), *years})
+            for row in (
+                journals[y] if y in journals
+                else lk.read(lk.year_file(target, "lohnjournal", y))
+            )
+        ]
         label = lk.period_label(*filing)
         name = label.replace(", ", "-").replace(". Quartal", "Q").replace(" (Jahr)", "")
-        aid = target / f"{name}_ausfuellhilfe.md"
+        folder = lk.year_folder(target, filing[0])
+        folder.mkdir(parents=True, exist_ok=True)
+        aid = folder / f"{name}_ausfuellhilfe.md"
         aid.write_text(
             fill_aid(
                 data,
