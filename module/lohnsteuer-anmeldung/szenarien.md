@@ -796,7 +796,7 @@ ablauf:
 erwartet:
   verweis: [sonderverguetungen]
   gesperrt: 2027-01
-geklaert: Die 50 Euro sind eine Freigrenze (§ 8 Abs. 2 Satz 11 EStG): Wird sie überschritten, ist der ganze Sachbezug steuerpflichtig. Das deckt das Modul nicht ab, also Verweis.
+geklaert: Die 50 Euro sind eine Freigrenze (§ 8 Abs. 2 Satz 11 EStG). Wird sie überschritten, ist der ganze Sachbezug steuerpflichtig. Das deckt das Modul nicht ab, also Verweis.
 ```
 
 ```yaml schwarm:szenario
