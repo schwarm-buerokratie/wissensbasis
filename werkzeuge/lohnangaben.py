@@ -675,7 +675,11 @@ def change_report(
     if month.endswith("-01") or first:
         year = int(month[:4])
         entry = PAP_FOR_YEAR.get(year)
-        pap = f"Programmablaufplan {entry[0].__name__[-4:]}" if entry else "kein Programmablaufplan"
+        pap = (
+            f"Programmablaufplan {entry[0].__name__.removeprefix('Lohnsteuer').replace('Juni', ' ab Juni')}"
+            if entry
+            else "kein Programmablaufplan"
+        )
         if entry and entry[1]:
             pap += ", vorläufig"
         changes.append(f"Kalenderjahr {year}: {pap}. Anmeldezeitraum und Unterlagen des Jahres prüfen.")

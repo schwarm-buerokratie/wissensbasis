@@ -1979,6 +1979,27 @@ notiz: Richtung erstattung ist angenommen (Einkommensteuerreformgesetz 2027). Er
 ```
 
 ```yaml schwarm:szenario
+id: pap-2022-rueckwirkend-im-jahr
+ausgedacht: true
+zone: innen
+person: ggf-allein
+klassen: {ereignis: neuer_pap, kenntnis: rueckwirkend_im_jahr, korrekturgrund: gesetzesaenderung, richtung: erstattung, zeitraum: monatlich}
+quellen: [estg-41c, regel:korrektur_naechste_lohnzahlung, regel:korrektur_immer]
+ablauf:
+  - {stand: {ab: 2022-01, pkv_basisbeitrag_monat: 0}}
+  - {buchen: 2022-01..2022-07}
+  - {neuer_pap: {jahr: 2022, fassung: 2022-06, bekannt: 2022-08}}
+  - {abrechnen: 2022-08}
+erwartet:
+  veraltet: [2022-01..2022-07]
+  korrektur_monate: [2022-01, 2022-02, 2022-03, 2022-04, 2022-05, 2022-06, 2022-07]
+  differenz_in_anmeldung: 2022-08
+  berichtigte_anmeldung: nein
+  lohnsteuer: neu_kleiner_alt
+notiz: Nachgebildet nach einem echten Fall (Entscheidung 0013, Nachtrag). Das Steuerentlastungsgesetz 2022 hob Grundfreibetrag und Arbeitnehmer-Pauschbetrag rückwirkend ab Januar an, der geänderte PAP galt ab Juni. Lohnprogramme haben die Monate davor mit der nächsten Lohnzahlung zurückgerechnet. Werte ausgedacht, nur 2022 hat zwei hinterlegte Fassungen, daher das Jahr.
+```
+
+```yaml schwarm:szenario
 id: pap-2027-erst-nach-jahresende
 ausgedacht: true
 zone: grenze

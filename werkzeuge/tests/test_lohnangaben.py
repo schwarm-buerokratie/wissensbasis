@@ -677,3 +677,25 @@ def test_scenario_runner_checks_exact_wage_tax_without_printing_amounts():
         status, detail = szenarien.c_lohnsteuer_je_monat(wrong, run, None)
         assert status == "FEHLER" and "2027-05 neu" in detail
         assert str(want["2027-05"]["neu"]) not in detail
+
+
+def test_scenario_runner_replays_a_new_flow_chart_and_restores_it(capsys):
+    import szenarien
+    from lohnsteuer import PAP_FOR_YEAR
+
+    latest = PAP_FOR_YEAR[2022]
+    module = TOOLS.parent / "module" / "lohnsteuer-anmeldung"
+    assert szenarien.main([str(module), "--id", "pap-2022-rueckwirkend-im-jahr"]) == 0
+    assert "FEHLER 0" in capsys.readouterr().out
+    assert PAP_FOR_YEAR[2022] is latest
+
+
+def test_flow_chart_2022_inputs_follow_the_old_encoding():
+    import lohnsteuer
+
+    data = {"bruttolohn_monat": 5000, "steuerklasse": 1, "krankenversicherung": "privat",
+            "pkv_basisbeitrag_monat": 520, "steuerfreier_kv_zuschuss_monat": 200}
+    old = lohnsteuer.compute_month(data, "2022-03").pap_inputs
+    new = lohnsteuer.compute_month(data, "2026-03").pap_inputs
+    assert (old["KRV"], old["PKV"]) == (2, 2) and "PKPVAGZ" not in old and "ALV" not in old
+    assert (new["KRV"], new["PKV"]) == (1, 1) and "PKPVAGZ" in new

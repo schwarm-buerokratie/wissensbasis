@@ -26,8 +26,8 @@ the way the tools do by default, so the expectation on the filing period
 tests that default.
 
 Real cases in an Akte (0013) may expect exact amounts with
-`lohnsteuer_je_monat: {JJJJ-MM: neu}` or `{JJJJ-MM: {alt: .., neu: ..}}`
-(first booking and value after all corrections).
+`lohnsteuer_je_monat` and `soli_je_monat`: `{JJJJ-MM: neu}` or
+`{JJJJ-MM: {alt: .., neu: ..}}` (first booking and value after all corrections).
 
 Output names months, fields, ids and relative deviations only, never amounts.
 Exit codes: 0 no FEHLER, 1 at least one FEHLER, 2 usage error.
@@ -51,7 +51,7 @@ import lohn_dls  # noqa: E402
 import lohnangaben as la  # noqa: E402
 import lohnbelege  # noqa: E402
 import lohnkonto as lk  # noqa: E402
-from lohnsteuer import PAP_FOR_YEAR, InputError, compute_month  # noqa: E402
+from lohnsteuer import PAP_FOR_YEAR, PAP_VERSIONS, InputError, compute_month  # noqa: E402
 from pruefen import BLOCK, Module  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -321,7 +321,45 @@ def process(
     run.refused_confirmed[m] = run.book(m) != 0
 
 
+def pap_switches(scenario: dict) -> dict[int, tuple]:
+    """Flow charts a scenario switches to with neuer_pap, by year.
+
+    Only years with more than one published version (PAP_VERSIONS) can be
+    replayed; the step names the version by its first month (fassung) or
+    takes the latest.
+    """
+    out = {}
+    for step in scenario["ablauf"]:
+        ((kind, value),) = step.items()
+        if kind != "neuer_pap":
+            continue
+        year = int(value["jahr"])
+        versions = PAP_VERSIONS.get(year, [])
+        if len(versions) < 2:
+            continue
+        wanted = str(value.get("fassung") or versions[-1][0])
+        index = next((i for i, (start, _) in enumerate(versions) if start == wanted), None)
+        if index:
+            out[year] = (versions[index - 1][1], versions[index][1])
+    return out
+
+
 def play(scenario: dict, persons: dict, root: Path) -> Run:
+    switches = pap_switches(scenario)
+    saved = {y: PAP_FOR_YEAR.get(y) for y in switches}
+    for year, (before, _) in switches.items():
+        PAP_FOR_YEAR[year] = (before, None)
+    try:
+        return play_steps(scenario, persons, root, switches)
+    finally:
+        for year, entry in saved.items():
+            if entry is None:
+                PAP_FOR_YEAR.pop(year, None)
+            else:
+                PAP_FOR_YEAR[year] = entry
+
+
+def play_steps(scenario: dict, persons: dict, root: Path, switches: dict) -> Run:
     run = Run(root)
     person = persons.get(scenario.get("person"))
     explicit_correction = any("korrektur" in s for s in scenario["ablauf"])
@@ -358,6 +396,8 @@ def play(scenario: dict, persons: dict, root: Path) -> Run:
                 extra += ["--anmeldung", str(value["anmeldung"])]
             if run.book(m, extra=tuple(extra)) == 0:
                 run.corrected.append(m)
+        elif kind == "neuer_pap" and int(value["jahr"]) in switches:
+            PAP_FOR_YEAR[int(value["jahr"])] = (switches[int(value["jahr"])][1], None)
         elif kind == "dls_export":
             if ensure_dls(run, int(value)) is None:
                 run.errors.append(f"DLS {value}: Export fehlgeschlagen")
@@ -699,18 +739,19 @@ def month_rows(run: Run, month: str) -> list[dict]:
     return [r for r in run.all_journal() if r["abr_jahr"] == y and int(r["abr_mon"]) == int(m)]
 
 
-def c_lohnsteuer_je_monat(want, run, _):
-    """Exact Lohnsteuer per month (real cases, 0013): a number is the final value
+def exact_per_month(want, run, la_nr: str):
+    """Exact amount of one wage type per month (real cases, 0013): a number is the final value
     after all corrections, {alt, neu} also checks the first booking.
 
     The detail names months and relative deviations only, never amounts.
     """
     wrong = []
     for m, v in per_month(want, run).items():
-        rows = [r for r in month_rows(run, m) if r["la_nr"] == "9000"]
-        if not rows:
+        booked = month_rows(run, m)
+        if not booked:
             wrong.append(f"{m} nicht gebucht")
             continue
+        rows = [r for r in booked if r["la_nr"] == la_nr]  # a zero amount has no row
         final = sum((Decimal(r["betrag"]) for r in rows), Decimal("0"))
         first = sum((Decimal(r["betrag"]) for r in rows if int(r["abr_zahl"]) == 1), Decimal("0"))
         pairs = [("neu", final, v.get("neu"))] if isinstance(v, dict) else [("neu", final, v)]
@@ -724,8 +765,17 @@ def c_lohnsteuer_je_monat(want, run, _):
     return result(not wrong, "; ".join(wrong))
 
 
+def c_lohnsteuer_je_monat(want, run, _):
+    return exact_per_month(want, run, "9000")
+
+
+def c_soli_je_monat(want, run, _):
+    return exact_per_month(want, run, "9010")
+
+
 CHECKS = {
     "lohnsteuer_je_monat": c_lohnsteuer_je_monat,
+    "soli_je_monat": c_soli_je_monat,
     "veraltet": c_veraltet,
     "aenderung_erkannt": c_aenderung,
     "keine_aenderung": c_keine_aenderung,

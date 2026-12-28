@@ -82,6 +82,8 @@ Die jüngste Rückrechnung ist jetzt ein privates Szenario in der Akte (`<akte>/
 
 Das Szenario trägt echte Werte und bleibt deshalb in der Akte. Der Agent hat sie per Skript aus den Abrechnungen in die Datei geschrieben, ohne sie zu lesen. Dafür kennt das Ablaufwerkzeug die Erwartung `lohnsteuer_je_monat`, deren Meldung nur Monate und relative Abweichungen nennt. Eine verfremdete Fassung fürs Repository folgt, wenn `pruefen.py` `herkunft: verfremdet` prüfen kann.
 
+Das zweite echte Szenario ist die Rückrechnung vom August 2022 für Januar bis Juli. Die Vermutung aus der Zeitleiste hat sich bestätigt: Die Kanzlei hatte diese Monate nach dem ursprünglichen PAP 2022 gerechnet und mit der Augustabrechnung nach dem geänderten PAP des Steuerentlastungsgesetzes 2022 korrigiert. Lohnsteuer und Soli stimmen in allen sieben Monaten auf den Cent, alt wie neu. Weil das BMF alte Pläne nicht mehr anbietet, stammen beide Fassungen aus Kopien in öffentlichen Repositorien, je zwei unabhängige wurden verglichen ([werkzeuge/pap/](../werkzeuge/pap/README.md)). Das Ablaufwerkzeug spielt dafür den Schritt `neuer_pap` nach, für jedes Jahr mit mehr als einer hinterlegten Fassung. Ein ausgedachter Zwilling steht im Katalog (`pap-2022-rueckwirkend-im-jahr`). Ob die Differenz damals in der Augustanmeldung stand, zeigen die Unterlagen nicht, die Anmeldungen 2022 fehlen.
+
 ## Nicht entschieden
 
 - Ob ein verfremdetes Szenario ein ausgedachtes mit gleichen Klassen ersetzt oder daneben steht.

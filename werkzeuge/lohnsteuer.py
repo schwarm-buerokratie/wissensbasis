@@ -38,6 +38,8 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent / "pap"))
+from lohnsteuer2022 import Lohnsteuer2022  # noqa: E402
+from lohnsteuer2022juni import Lohnsteuer2022Juni  # noqa: E402
 from lohnsteuer2026 import Lohnsteuer2026  # noqa: E402
 
 BMF_INTERFACE = "https://www.bmf-steuerrechner.de/interface/2026Version1.xhtml"
@@ -49,6 +51,9 @@ CHURCH_RATE_8 = {"bayern", "baden-wuerttemberg"}
 
 # Which flow chart applies to which payroll year, and what to tell the user.
 PAP_FOR_YEAR = {
+    # 2022: the changed flow chart from June, which raised the allowances back to
+    # January (Steuerentlastungsgesetz 2022); the original is in PAP_VERSIONS.
+    2022: (Lohnsteuer2022Juni, None),
     2026: (Lohnsteuer2026, None),
     2027: (
         Lohnsteuer2026,
@@ -57,6 +62,17 @@ PAP_FOR_YEAR = {
         "der Lohnsteuerabzug in der Regel zu korrigieren (§ 41c EStG).",
     ),
 }
+
+# Every flow chart of a year in the order it was published, keyed by the
+# first payroll month it applies to. PAP_FOR_YEAR holds the latest one; the
+# scenario runner starts with an earlier one to replay a change (step neuer_pap).
+PAP_VERSIONS = {
+    2022: [("2022-01", Lohnsteuer2022), ("2022-06", Lohnsteuer2022Juni)],
+}
+
+# Federal states with the separate contribution ceiling East, used by the
+# flow charts up to 2024 (input KRV = 1).
+EAST = {"berlin-ost", "brandenburg", "mecklenburg-vorpommern", "sachsen", "sachsen-anhalt", "thueringen", "thüringen"}
 
 STEUERKLASSEN = {1, 2, 3, 4, 5, 6}
 KIRCHE = {"keine": 0, "ev": 1, "rk": 2}
@@ -298,6 +314,21 @@ def pap_inputs(data: dict, year: int) -> dict:
         if year >= born + 65:
             p["ALTER1"] = 1
             p["AJAHR"] = born + 65
+
+    if year < 2025:
+        # Up to 2024: KRV 0 = pension insurance West, 1 = East, 2 = not insured.
+        if p["KRV"] == 1:
+            p["KRV"] = 2
+        elif data.get("bundesland") in EAST:
+            p["KRV"] = 1
+    if year < 2026 and p["PKV"] == 1:
+        # Up to 2025: PKV 1 = private without, 2 = with tax-free employer subsidy.
+        p["PKV"] = 2 if p.pop("PKPVAGZ", 0) else 1
+    if year < 2026:
+        p.pop("ALV", None)  # unemployment insurance enters the flow chart in 2026
+        p.pop("PKPVAGZ", None)
+    if year < 2024:
+        p.pop("PVA", None)  # child reductions in long-term care from July 2023
 
     sb = data.get("sonstiger_bezug")
     if sb is not None:
