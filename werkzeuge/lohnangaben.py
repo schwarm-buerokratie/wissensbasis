@@ -57,6 +57,7 @@ MONTH_KEYS = {
     "elstam_abruf",
     "sonstiger_bezug",
     "jahresabschluss",
+    "tantieme_verzicht",
     "abweichend",
     "notizen",
 }
@@ -219,6 +220,29 @@ def closings(folder: Path, month: str) -> dict[int, dict]:
             )
         lk.iso_date(event["festgestellt"], f"{f.name}: jahresabschluss.festgestellt")
         out[int(event["jahr"])] = {**event, "datei": f.name}
+    for year, day in waivers(folder, month).items():
+        if year in out and str(out[year]["festgestellt"]) <= day:
+            out[year]["verzicht"] = day
+    return out
+
+
+def waivers(folder: Path, month: str) -> dict[int, str]:
+    """Recorded waivers (tantieme_verzicht: {jahr, am}) up to month, by business year."""
+    out: dict[int, str] = {}
+    for f in sorted(folder.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].yaml")):
+        if f.stem > month:
+            break
+        event = (yaml.safe_load(f.read_text()) or {}).get("tantieme_verzicht")
+        if event is None:
+            continue
+        if not isinstance(event, dict) or not {"jahr", "am"} <= set(event):
+            raise AngabenError(f"{f.name}: tantieme_verzicht braucht jahr und am (JJJJ-MM-TT)")
+        day = lk.iso_date(event["am"], f"{f.name}: tantieme_verzicht.am")
+        if day[:7] != f.stem:
+            raise AngabenError(
+                f"{f.name}: tantieme_verzicht.am liegt nicht in diesem Monat, in die Monatsdatei {day[:7]} eintragen"
+            )
+        out[int(event["jahr"])] = day
     return out
 
 
@@ -246,9 +270,15 @@ def tantieme_booked(event: dict, belege: Path | None, except_month: str = "") ->
 
 
 def tantieme_due(event: dict, data: dict) -> str | None:
-    """Month the Tantieme falls due: festgestellt plus the months under fall, if known."""
+    """Month the Tantieme flows: festgestellt plus the months under fall, if known,
+    or the month of a waiver after the closing if that comes first (a waiver of
+    the arisen claim is an inflow, begruendung tantieme-zufluss)."""
     n = (data.get("fall") or {}).get("tantieme_faelligkeit_monate")
-    return None if n is None else add_months(event["festgestellt"], int(n))
+    due = None if n is None else add_months(event["festgestellt"], int(n))
+    waived = str(event["verzicht"])[:7] if event.get("verzicht") else None
+    if waived and (due is None or waived < due):
+        return waived
+    return due
 
 
 def latest_elstam(folder: Path, month: str) -> tuple[str, str] | None:
@@ -379,7 +409,7 @@ def resolve(
     states = load_states(stamm)
     data, origin = state_for(states, month)
     overlay(data, origin, abweichend, f"{month_file.name}, abweichend")
-    rest = {k: v for k, v in raw.items() if k not in ("abweichend", "jahresabschluss")}
+    rest = {k: v for k, v in raw.items() if k not in ("abweichend", "jahresabschluss", "tantieme_verzicht")}
     overlay(data, origin, rest, month_file.name)
     notes: list[str] = []
     if not employed(data, month):
@@ -455,7 +485,10 @@ def resolve(
 
 
 # Keys of a month that are not master data; ignored when comparing a booking with today.
-NOT_MASTER = {"monat", "zahltag", "elstam_abruf", "sonstiger_bezug", "jahresabschluss", "notizen"}
+NOT_MASTER = {
+    "monat", "zahltag", "elstam_abruf", "sonstiger_bezug", "jahresabschluss",
+    "tantieme_verzicht", "notizen",
+}
 
 
 def retro_fields(angaben: Path, stale: list[str]) -> tuple[list[str], list[str]]:
@@ -576,6 +609,20 @@ def tantieme_changes(
             )
         else:
             out.append(f"Jahresabschluss {event['jahr']} festgestellt, ohne Tantieme.")
+    waiver = raw.get("tantieme_verzicht")
+    if isinstance(waiver, dict):
+        year = int(waiver["jahr"])
+        if year >= int(str(waiver["am"])[:4]):
+            out.append(
+                f"Verzicht auf die Tantieme {year} vor Ende des Geschäftsjahres: vermutlich kein Zufluss, "
+                "nichts abgerechnet. Belegt ist das nicht (Lücke tantieme-verzicht), mit einer Beratung klären."
+            )
+        elif year not in closed or str(closed[year]["festgestellt"]) > str(waiver["am"]):
+            out.append(
+                f"Verzicht auf die Tantieme {year} nach Ende des Geschäftsjahres, aber vor der Feststellung: "
+                "der Anspruch ist entstanden, ein Verzicht gilt dann als Zufluss (Lücke tantieme-verzicht). "
+                "Der Betrag steht erst mit der Feststellung fest. Nichts abgerechnet, mit einer Beratung klären."
+            )
     for year, ev in sorted(closed.items()):
         if Decimal(str(ev["tantieme"])) <= 0:
             continue
@@ -586,8 +633,18 @@ def tantieme_changes(
             continue
         here = data.get("sonstiger_bezug")
         if isinstance(here, dict) and here.get("bezeichnung") == tantieme_label(ev):
+            if due == month and str(ev.get("verzicht", ""))[:7] == month:
+                out.append(
+                    f"Verzicht auf die festgestellte Tantieme {year} am {ev['verzicht']}: "
+                    "Zufluss in diesem Monat, als sonstiger Bezug abgerechnet (Regel tantieme_zufluss)."
+                )
             continue
-        if due == month:
+        if due == month and str(ev.get("verzicht", ""))[:7] == month:
+            out.append(
+                f"Verzicht auf die festgestellte Tantieme {year} am {ev['verzicht']}: Zufluss in diesem Monat "
+                "(Regel tantieme_zufluss), sonstiger_bezug fehlt (sonstiger_bezug: tantieme übernimmt den Betrag)."
+            )
+        elif due == month:
             out.append(
                 f"Tantieme {year} ist laut Feststellung in diesem Monat fällig, "
                 "sonstiger_bezug fehlt (sonstiger_bezug: tantieme übernimmt den Betrag)."

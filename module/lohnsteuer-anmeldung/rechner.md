@@ -108,7 +108,7 @@ In der Akte liegen die Angaben nicht als eine Datei je Monat, sondern auf zwei E
 | Datei | Inhalt |
 |---|---|
 | `angaben/stammdaten.yaml` | Liste `staende`. Jeder Stand gilt ab seinem Monat (`ab: JJJJ-MM`), bis ein späterer Stand ein Feld ändert. Der erste ist vollständig, jeder weitere nennt nur die Änderung und unter `beleg`, woher sie kommt. Antworten auf die Fragen, die der Rechner nicht liest, stehen unter `fall:` |
-| `angaben/JJJJ-MM.yaml` | nur `monat`, `zahltag`, `elstam_abruf`, `sonstiger_bezug`, `jahresabschluss` (siehe Tantieme unten), `abweichend` (gilt nur in diesem Monat) und `notizen` |
+| `angaben/JJJJ-MM.yaml` | nur `monat`, `zahltag`, `elstam_abruf`, `sonstiger_bezug`, `jahresabschluss` und `tantieme_verzicht` (siehe Tantieme unten), `abweichend` (gilt nur in diesem Monat) und `notizen` |
 
 ```yaml
 # stammdaten.yaml (ausgedachte Werte, gekürzt)
@@ -179,6 +179,8 @@ jahresabschluss: {jahr: 2026, festgestellt: 2027-05-20, tantieme: 3000.00}   # t
 
 Das Werkzeug rechnet daraus den Fälligkeitsmonat (Feststellung plus `tantieme_faelligkeit_monate`). Im Fälligkeitsmonat genügt `sonstiger_bezug: tantieme`, Bezeichnung und Betrag kommen aus dem Abschluss. Das gilt nur für eine Tantieme, die noch nicht gebucht ist. Jeder andere sonstige Bezug braucht `bezeichnung` und `betrag`. Fehlt der sonstige Bezug dort, ist das eine Änderung, ebenso in jedem späteren Monat, bis die Tantieme gebucht ist. Fehlt im Dezember die Feststellung des Vorjahres ganz, hält die Anzeige ebenfalls an.
 
+Verzichtet die Person nach der Feststellung auf die Tantieme, ist das ein Zufluss im Monat des Verzichts (Regel `tantieme_zufluss`, Entscheidung der Patin vom 29.12.2026). In die Monatsdatei dieses Monats kommt `tantieme_verzicht: {jahr: 2026, am: 2027-07-10}`. Liegt der Verzicht vor dem vertraglichen Fälligkeitsmonat, verlangt die Anzeige den sonstigen Bezug schon dort, wie bei einer fälligen Tantieme, und `sonstiger_bezug: tantieme` übernimmt den Betrag. Ein Verzicht vor der Feststellung wird nur gemeldet und nicht abgerechnet: vor Ende des Geschäftsjahres vermutlich ohne Zufluss, danach mit Zufluss, aber ohne festen Betrag (Lücke `tantieme-verzicht`).
+
 `lohnbelege.py` gibt dieselbe Anzeige aus. Hat ein noch nicht gebuchter Monat Änderungen, bucht es erst mit `--aenderungen-bestaetigt`, nachdem jeder Punkt mit der Person geklärt ist. Entwürfe ohne Zahltag entstehen auch ohne Bestätigung. Flache Monatsdateien ohne Stammdaten kennen keine Anzeige und buchen wie bisher.
 
 `lohnbelege.py` und `regeln_fuer_fall.py` lesen die Stammdaten ebenso. `lohnbelege.py` prüft mit den Antworten unter `fall` die Weichen `beherrschend` und `modul_passt` und bricht ab, wenn eine nicht zutrifft.
@@ -209,7 +211,7 @@ Neben den Feldern für den Rechner liest es:
 
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
-| `zahltag` | zum Buchen | Tag der Gehaltszahlung, JJJJ-MM-TT. Fehlt er oder steht `offen` da, entstehen nur Entwürfe |
+| `zahltag` | zum Buchen | Tag der Gehaltszahlung, JJJJ-MM-TT. Fehlt er oder steht `offen` da, entstehen nur Entwürfe. Liegt er in einem späteren Monat, siehe unten |
 | `arbeitnehmer.vorname`, `nachname`, `geburtsdatum`, `strasse`, `plz`, `ort`, `steuer_id` | zum Buchen | Kopf des Lohnkontos (§ 4 Abs. 1 Nr. 1 LStDV) |
 | `arbeitnehmer.personalnummer`, `eintritt`, `berufsbezeichnung` | nein | Standard `1`, leer, `Geschäftsführer` |
 | `arbeitgeber.name`, `steuernummer` | zum Buchen | |
@@ -221,6 +223,8 @@ Neben den Feldern für den Rechner liest es:
 | `notizen` | nein | freier Text, wird nicht ausgewertet |
 
 Ein ausgedachtes Beispiel liegt in [beispiel-abrechnung.yaml](beispiel-abrechnung.yaml).
+
+**Zahltag im Folgemonat.** Wird der Lohn eines Monats erst im nächsten Monat gezahlt, etwa der Märzlohn am 2. April, meldet das Werkzeug die Steuer im Zeitraum der Zahlung an (§ 38 Abs. 3, § 41a Abs. 1 EStG). Das Steuerjahr bleibt der Lohnmonat (§ 38a Abs. 1 Satz 2 EStG). Dezemberlohn, der im Januar gezahlt wird, steht also im Lohnjournal und in der Lohnsteuerbescheinigung des alten Jahres und in der Anmeldung Januar, dort getrennt nach Jahren. Die Anmeldung des Lohnmonats ist trotzdem abzugeben, dann ohne diese Steuer. So hat es die Patin am 29.12.2026 entschieden. Das gilt nur für eine Monatsdatei mit genau einem Monat; Lohn für Dezember, der später als drei Wochen nach Jahresende gezahlt wird, bleibt gesperrt.
 
 ### Abgeschlossene Monate und Korrekturen
 

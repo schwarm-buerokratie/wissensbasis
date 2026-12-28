@@ -806,3 +806,51 @@ def test_year_end_uses_class_of_last_month_but_stops_at_church(tmp_path: Path, c
     add_state(angaben, {"ab": "2026-11", "beleg": "Kirchenaustritt", "kirchensteuer": "keine"})
     assert lohnbelege.main(correct) == 1
     assert "Steuermerkmale ändern sich" in capsys.readouterr().out
+
+
+# Patin decisions of 29.12.2026
+
+
+def test_wage_paid_next_month_is_filed_there_and_stays_in_its_year(tmp_path: Path):
+    """§ 38 Abs. 3, § 41a Abs. 1: filed in the payment month; § 38a Abs. 1 Satz 2: year of the wage."""
+    year = tuple(f"2026-{i:02d}" for i in range(1, 12))
+    angaben = write_case(tmp_path, months=year)
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"][0]["ab"] = "2026-01"
+    stamm["staende"][0]["fall"]["tantieme"] = "nein"
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    month(angaben, "2026-12")
+    (angaben / "2026-12.yaml").write_text(yaml.safe_dump({"monat": "2026-12", "zahltag": "2027-01-12"}))
+    month(angaben, "2027-01")
+    for m in (*year, "2026-12", "2027-01"):
+        assert book(angaben, m) == 0
+    belege = angaben.parent / "belege"
+    december = [r for r in lk.read(belege / "2026" / "lohnjournal-2026.csv") if r["abr_mon"] in ("12", "012")]
+    assert december and all((r["abr_jahr"], r["anm_jahr"], int(r["anm_ztr"])) == ("2026", "2027", 1) for r in december)
+    assert not (belege / "2026" / "2026-12_ausfuellhilfe.md").exists()
+    aid = (belege / "2027" / "2027-01_ausfuellhilfe.md").read_text()
+    assert "| 2026 |" in aid and "| 2027 |" in aid
+
+
+def test_waiver_after_closing_flows_in_its_month(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02", "2027-03", "2027-04"))
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"][0]["fall"]["tantieme_faelligkeit_monate"] = 3
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    closing_may(angaben)
+    month(angaben, "2027-06", tantieme_verzicht={"jahr": 2026, "am": "2027-06-10"})
+    june = la.resolve(angaben / "2027-06.yaml")
+    assert any("Verzicht auf die festgestellte Tantieme 2026" in c and "sonstiger_bezug fehlt" in c for c in june.changes)
+    assert "tantieme_verzicht" not in june.data
+    month(angaben, "2027-06", tantieme_verzicht={"jahr": 2026, "am": "2027-06-10"}, sonstiger_bezug="tantieme")
+    assert la.resolve(angaben / "2027-06.yaml").data["sonstiger_bezug"]["betrag"] == 3000
+    for m in ("2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06"):
+        assert book(angaben, m) == 0
+    month(angaben, "2027-08")  # contractual due month: nothing asked twice
+    assert not any("Tantieme" in c for c in la.resolve(angaben / "2027-08.yaml").changes)
+    # before the closing the waiver is only reported; the date must lie in its month file
+    month(angaben, "2027-09", tantieme_verzicht={"jahr": 2027, "am": "2027-09-01"})
+    assert any("vor Ende des Geschäftsjahres" in c for c in la.resolve(angaben / "2027-09.yaml").changes)
+    month(angaben, "2027-10", tantieme_verzicht={"jahr": 2027, "am": "2027-09-01"})
+    with pytest.raises(la.AngabenError, match="nicht in diesem Monat"):
+        la.resolve(angaben / "2027-10.yaml")

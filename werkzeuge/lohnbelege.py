@@ -43,6 +43,11 @@ Writes into ZIELORDNER:
   JJJJ-MM_korrektur-N.md        slip for a correction
   JJJJ_jahreskorrektur-N.md     slip for a correction of a past year as a whole
 
+A month paid in a later month (zahltag 2028-01-12 for December 2027) is
+filed in the Anmeldung of the payment month (§ 38 Abs. 3, § 41a Abs. 1 EStG)
+and stays in the journal and the Lohnsteuerbescheinigung of its own year
+(§ 38a Abs. 1 Satz 2 EStG); the fill-in aid then lists the years apart.
+
 Without a payment date (zahltag) or with master data missing, only drafts are
 written and nothing is booked. Unknown fields in the input file stop the run
 until they are fixed or confirmed with --trotz-warnung. Amounts come from
@@ -458,6 +463,14 @@ def verify_folder(folder: Path) -> int:
     return 1 if bad else 0
 
 
+def paid_in(month: str, zahltag) -> str:
+    """Month the wage of a month is paid in: the zahltag month if it is later."""
+    if str(zahltag or "offen") == "offen":
+        return month
+    paid = lk.iso_date(zahltag, "zahltag")[:7]
+    return max(month, paid)
+
+
 def next_payment(target: Path, month: str) -> str:
     """Month after the latest booked month: the next payment takes a correction."""
     latest = month
@@ -806,7 +819,11 @@ def main(argv: list[str]) -> int:
                 elif again and not opts["berichtigen"]:
                     filing = lk.filing_period(next_payment(target, r.month), rhythm)
                 else:
-                    filing = lk.filing_period(r.month, rhythm)
+                    # the tax is filed for the period of payment (§ 38 Abs. 3, § 41a Abs. 1),
+                    # the year it belongs to stays the wage month (§ 38a Abs. 1 Satz 2)
+                    # (one zahltag in a file over several months says nothing per month)
+                    paid = data.get("zahltag") if len(results) == 1 else None
+                    filing = lk.filing_period(paid_in(r.month, paid), rhythm)
                 if again and filing[0] > int(y):
                     # after the year end: one correction for the whole year (§ 41c Abs. 3)
                     booked_rows, slip = year_end_correction(

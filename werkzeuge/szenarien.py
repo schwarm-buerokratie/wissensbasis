@@ -287,7 +287,7 @@ def look(run: Run, m: str, agent: bool) -> None:
     ref = m if not booked or m > booked[-1] else la.next_month(booked[-1])
     try:
         r = la.resolve(run.month_file(m))
-        if agent and any("in diesem Monat fällig, sonstiger_bezug fehlt" in c for c in r.changes):
+        if agent and any("sonstiger_bezug fehlt (sonstiger_bezug: tantieme" in c for c in r.changes):
             run.extras.setdefault(m, {})["sonstiger_bezug"] = "tantieme"
             r = la.resolve(run.month_file(m))
         run.changes[m] = r.changes
@@ -389,6 +389,8 @@ def play_steps(scenario: dict, persons: dict, root: Path, switches: dict) -> Run
             extra = ["--korrektur"]
             if value.get("anmeldung"):
                 extra += ["--anmeldung", str(value["anmeldung"])]
+            if value.get("lohn_im_jahr_gezahlt"):
+                extra.append("--lohn-im-jahr-gezahlt")
             if run.book(m, extra=tuple(extra)) == 0:
                 run.corrected.append(m)
         elif kind == "bescheinigung_uebermittelt":
@@ -819,7 +821,20 @@ def c_getrennt(want, run, _):
     return result(years == sorted(int(y) for y in want["jahre"]), f"Anmeldung {want['zeitraum']} enthält {years}")
 
 
+def c_anmeldung_enthaelt(want, run, _):
+    """Wage months filed in each named Anmeldung: {2027-04: [2027-03, 2027-04]}."""
+    wrong = []
+    for zeitraum, months in want.items():
+        p = period(str(zeitraum), run.rhythm(run.last_month))
+        got = sorted({f"{r['abr_jahr']}-{int(r['abr_mon']):02d}" for r in run.all_journal()
+                      if (int(r["anm_jahr"]), int(r["anm_ztr"])) == p})
+        if got != sorted(months_of(months) if months else []):
+            wrong.append(f"{zeitraum}: {got}")
+    return result(not wrong, f"Anmeldungen enthalten {wrong}")
+
+
 CHECKS = {
+    "anmeldung_enthaelt": c_anmeldung_enthaelt,
     "nachforderung_nach_jahresarbeitslohn": c_nachforderung_jahr,
     "nachforderung_nach_jahreslohnsteuer": c_nachforderung_jahr,
     "erstattung_nur_jahresausgleich": c_erstattung_jahresausgleich,

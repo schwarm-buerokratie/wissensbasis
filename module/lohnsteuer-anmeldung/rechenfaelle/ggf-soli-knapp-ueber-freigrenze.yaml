@@ -1,0 +1,15 @@
+ausgedacht: true
+beschreibung: Jahreslohnsteuer knapp über der Freigrenze, Solidaritätszuschlag in der Milderungszone
+abrechnung:
+  monat: 2026-12
+  bruttolohn_monat: 6880.00
+  steuerklasse: 1
+  kirchensteuer: keine
+  bundesland: sachsen
+  krankenversicherung: privat
+  pkv_basisbeitrag_monat: 520
+# Lohnsteuer und Soli: BMF-Testschnittstelle PAP 2026, abgefragt am 29.12.2026.
+# Grenze lokal per Bisektion gesucht: 6873 Euro ohne, 6874 Euro mit Soli.
+erwartet:
+  lohnsteuer: 1698.91
+  soli: 0.36

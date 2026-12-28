@@ -7,7 +7,7 @@ Abläufe über mehrere Monate und über den Jahreswechsel, mit denen das Modul u
 - `person:` nennt eine Standardperson aus [`szenarien/personen.md`](../../szenarien/personen.md). Der erste Stand übernimmt deren Merkmale und Beispielwerte und nennt nur, was dazukommt oder abweicht.
 - Fehlt im ersten Stand `fall`, gilt für eine Person mit `rolle: ggf` und Zone `innen`: `{rechtsform: ug, beteiligung_prozent: 100, weitere_beschaeftigte: nein, rentenversicherungspflichtig: nein, sonderverguetungen: nein, tantieme: nein, elster_zertifikat: ja, elstam_angemeldet: ja}`, dazu `anmeldezeitraum: monat` und `lohnsteuer_vorjahr: 9000`.
 - `klassen` nennt die Klassen, um die es im Szenario geht. Der Schlüssel `grenzwert` nennt einen Grenzwert aus dem Feld `grenzwerte` einer Dimension. Merkmalsdimensionen, die dort fehlen, ergeben sich aus Person und erstem Stand.
-- `quellen` nennt ids aus [quellen.md](quellen.md) oder Verweise mit Präfix: `regel:`, `luecke:`, `unterlage:`, `frage:`, `stolperstein:` (Überschrift in [stolpersteine.md](stolpersteine.md)), `frist:` und `nachweis:` ([fristen-nachweise.md](fristen-nachweise.md)), `entscheidung:`.
+- `quellen` nennt ids aus [quellen.md](quellen.md) oder Verweise mit Präfix: `regel:`, `luecke:`, `unterlage:`, `frage:`, `stolperstein:` (Überschrift in [stolpersteine.md](stolpersteine.md)), `frist:` und `nachweis:` ([fristen-nachweise.md](fristen-nachweise.md)), `entscheidung:`, `rechenfall:` (Datei in [rechenfaelle/](rechenfaelle/) ohne Endung).
 - Schritte im `ablauf`:
 
 | Schritt | Bedeutung |
@@ -16,7 +16,7 @@ Abläufe über mehrere Monate und über den Jahreswechsel, mit denen das Modul u
 | `monatsdatei` | Inhalt einer Monatsdatei (`zahltag`, `elstam_abruf`, `jahresabschluss`, `sonstiger_bezug`, `abweichend`) |
 | `buchen` | Monate abrechnen, buchen und je Anmeldezeitraum anmelden, ohne dass sich etwas ändert |
 | `abrechnen` | den Monat abrechnen, in dem die Erwartung geprüft wird |
-| `korrektur` | Korrektur eines gebuchten Monats, optional mit `anmeldung` (Zeitraum, in dem die Differenz angemeldet wird) |
+| `korrektur` | Korrektur eines gebuchten Monats, optional mit `anmeldung` (Zeitraum, in dem die Differenz angemeldet wird) und `lohn_im_jahr_gezahlt: true` (Lohn des Vorjahres war gezahlt, nur falsch eingetragen) |
 | `bescheinigung_uebermittelt` | Lohnsteuerbescheinigung des Jahres ist übermittelt (§ 41b EStG) |
 | `dls_export` | Datenbestand der Digitalen LohnSchnittstelle für ein Jahr erzeugen |
 | `nicht_korrigieren` | die Gesellschaft macht von einem Recht zur Korrektur keinen Gebrauch |
@@ -50,6 +50,7 @@ Erlaubte Schlüssel unter `erwartet`. Sie beschreiben, was fachlich geschehen mu
 | `anzeige_finanzamt` | `{grund: …}` | Anzeige an das Betriebsstättenfinanzamt statt Korrektur | estg-41c Abs. 4 |
 | `anmeldezeitraum` | `{JJJJ: monat|quartal|jahr}` | Anmeldezeitraum des Jahres | regel:anmeldung_* |
 | `anmeldungen` | Zeiträume mit Frist | welche Anmeldungen bis wann abzugeben sind | estg-41a, frist:anmeldung_abgeben |
+| `anmeldung_enthaelt` | `{zeitraum: [Monate]}` | Lohnmonate, deren Steuer in der genannten Anmeldung steht, leere Liste für eine Anmeldung ohne Lohnsteuer | estg-38 Abs. 3, estg-41a |
 | `anmeldung_getrennt_nach_jahr` | `{zeitraum, jahre}` | eine Anmeldung enthält Lohnsteuer mehrerer Kalenderjahre getrennt | estg-41a Abs. 1 Satz 1 Nr. 1 |
 | `keine_weiteren_anmeldungen` | `{ab, mitteilung: true}` | Befreiung nach Mitteilung an das Finanzamt | estg-41a Abs. 1 Satz 4 |
 | `zufluss_monat` | Monat | Monat, in dem ein sonstiger Bezug zufließt | regel:tantieme_zufluss |
@@ -452,8 +453,8 @@ erwartet:
   rueckfrage: sperrminoritaet
   verweis: [sozialversicherungsstatus]
   gesperrt: 2027-01
-notiz: Nach regeln.md gilt eine Bedingung über ein unbeantwortetes Feld als nicht erfüllt, also beherrschend nein. 0010 spricht bei offener Weiche von einer Warnung mit möglicher Bestätigung per --trotz-warnung. Hier ist die Antwort nicht offen, sondern unbekannt. Die Patin entscheidet, ob unbekannt wie nein (Ablehnung) oder wie offen (Warnung) behandelt wird.
-offen: true
+notiz: Nach regeln.md gilt eine Bedingung über ein unbeantwortetes Feld als nicht erfüllt, also beherrschend nein. 0010 spricht bei offener Weiche von einer Warnung mit möglicher Bestätigung per --trotz-warnung. Hier ist die Antwort nicht offen, sondern unbekannt. 
+geklaert: Patin 29.12.2026. Unbekannt gilt wie nein. Das Werkzeug lehnt ab und fragt nach, ob der Gesellschaftsvertrag eine Sperrminorität gibt. Eine Warnung mit --trotz-warnung reicht nicht, weil ohne die Antwort der Sozialversicherungsstatus nicht feststeht.
 ```
 
 ```yaml schwarm:szenario
@@ -1695,13 +1696,14 @@ ablauf:
   - {buchen: 2027-01..2027-04}
   - {monatsdatei: {monat: 2027-05, jahresabschluss: {jahr: 2026, festgestellt: 2027-05-20, tantieme: 10000}}}
   - {buchen: 2027-05..2027-06}
-  - {monatsdatei: {monat: 2027-07, notizen: Verzicht auf die festgestellte Tantieme 2026 am 10.07.2027}}
-  - {abrechnen: 2027-07}
+  - {monatsdatei: {monat: 2027-07, tantieme_verzicht: {jahr: 2026, am: 2027-07-10}}}
+  - {buchen: 2027-07..2027-09}
 erwartet:
+  aenderung_erkannt: {2027-07: [Verzicht]}
   zufluss_monat: 2027-07
   sonstiger_bezug_in: 2027-07
-notiz: Ein Verzicht auf den schon entstandenen Anspruch ist eine verdeckte Einlage und Zufluss (begruendung tantieme-zufluss). Dass der Zufluss im Monat des Verzichts liegt und nicht erst bei der vertraglichen Fälligkeit, ist die naheliegende Lesart, aber nicht ausdrücklich belegt.
-offen: true
+notiz: Ein Verzicht auf den schon entstandenen Anspruch ist eine verdeckte Einlage und Zufluss (begruendung tantieme-zufluss). Dass der Zufluss im Monat des Verzichts liegt und nicht erst bei der vertraglichen Fälligkeit, ist die naheliegende Lesart, aber nicht ausdrücklich belegt. Im August, dem vertraglichen Fälligkeitsmonat, darf die Tantieme nicht ein zweites Mal verlangt werden.
+geklaert: Patin 29.12.2026. Zufluss im Monat des Verzichts. Die Monatsdatei trägt tantieme_verzicht mit jahr und am, der Änderungsbericht verlangt dort den sonstigen Bezug wie bei einer fälligen Tantieme.
 ```
 
 ```yaml schwarm:szenario
@@ -1771,14 +1773,14 @@ ausgedacht: true
 zone: innen
 person: ggf-allein
 klassen: {soli: unter_freigrenze, grenzwert: solzfrei}
-quellen: [pap-2026]
+quellen: [pap-2026, rechenfall:ggf-soli-knapp-unter-freigrenze]
 ablauf:
-  - {stand: {ab: 2027-01, bruttolohn_monat: 6700}}
-  - {abrechnen: 2027-01}
+  - {stand: {ab: 2026-12, bruttolohn_monat: 6870}}
+  - {abrechnen: 2026-12}
 erwartet:
   soli_faellt_an: nein
-notiz: Der Monatslohn ist grob geschätzt. Die Patin legt ihn per BMF-Testschnittstelle so fest, dass die Jahreslohnsteuer knapp unter SOLZFREI liegt, und legt dazu einen Rechenfall an.
-offen: true
+notiz: Monatslohn per BMF-Testschnittstelle festgelegt (Rechenfall ggf-soli-knapp-unter-freigrenze). Die Grenze liegt zwischen 6873 und 6874 Euro, der Wert ist auf zehn Euro gerundet.
+geklaert: Patin 29.12.2026, Wert über die BMF-Testschnittstelle bestätigt.
 ```
 
 ```yaml schwarm:szenario
@@ -1787,14 +1789,14 @@ ausgedacht: true
 zone: innen
 person: ggf-allein
 klassen: {soli: ueber_freigrenze, grenzwert: solzfrei}
-quellen: [pap-2026]
+quellen: [pap-2026, rechenfall:ggf-soli-knapp-ueber-freigrenze]
 ablauf:
-  - {stand: {ab: 2027-01, bruttolohn_monat: 7000}}
-  - {abrechnen: 2027-01}
+  - {stand: {ab: 2026-12, bruttolohn_monat: 6880}}
+  - {abrechnen: 2026-12}
 erwartet:
   soli_faellt_an: ja
-notiz: Wie soli-knapp-unter-freigrenze, Wert über einen Rechenfall festlegen.
-offen: true
+notiz: Monatslohn per BMF-Testschnittstelle festgelegt (Rechenfall ggf-soli-knapp-ueber-freigrenze). Die Grenze liegt zwischen 6873 und 6874 Euro, der Wert ist auf zehn Euro gerundet.
+geklaert: Patin 29.12.2026, Wert über die BMF-Testschnittstelle bestätigt.
 ```
 
 ```yaml schwarm:szenario
@@ -1909,14 +1911,16 @@ ablauf:
   - {buchen: 2026-01..2026-12}
   - {stand: {ab: 2026-01, beleg: 'Abgleich vom 01.02.2027, bruttolohn_monat war ohne den steuerpflichtigen Zuschuss eingetragen', steuerpflichtiger_kv_zuschuss_monat: 100}}
   - {abrechnen: 2027-02}
+  - {korrektur: {monat: 2026-12, lohn_im_jahr_gezahlt: true}}
 erwartet:
   veraltet: [2026-01..2026-12]
   korrektur_pflicht: muss
   nachforderung_nach_jahresarbeitslohn: true
+  anmeldung_getrennt_nach_jahr: {zeitraum: 2027, jahre: [2026, 2027]}
   hinweis: [korrektur-nach-jahresende]
   rueckfrage: bescheinigung_schon_uebermittelt
-notiz: Bei jährlicher Anmeldung fällt der schon angemeldete Zeitraum immer ins Vorjahr, deshalb grenze. In welche Anmeldung 2027 die Nachforderung gehört, wenn 2027 wieder jährlich angemeldet wird, steht nicht im Modul. Jahre um eins vorgezogen (28.12.2026), weil für 2028 kein Programmablaufplan hinterlegt ist; am Ablauf ändert das nichts.
-offen: true
+notiz: Bei jährlicher Anmeldung fällt der schon angemeldete Zeitraum immer ins Vorjahr, deshalb grenze. Der Lohn war gezahlt und nur falsch eingetragen, deshalb läuft die Korrektur mit --lohn-im-jahr-gezahlt. Jahre um eins vorgezogen (28.12.2026), weil für 2028 kein Programmablaufplan hinterlegt ist; am Ablauf ändert das nichts.
+geklaert: Patin 29.12.2026. Die Nachforderung gehört in die Jahresanmeldung 2027, getrennt nach den Jahren 2026 und 2027, wie bei monatlicher Anmeldung die Anmeldung der nächsten Lohnzahlung (R 41c.1 Abs. 6 LStR).
 ```
 
 ```yaml schwarm:szenario
@@ -1948,15 +1952,17 @@ person: ggf-allein
 klassen: {ereignis: zahltag_verschoben, grenzwert: dezemberlohn_drei_wochen, zeitraum: jahreswechsel, kenntnis: im_voraus}
 quellen: [estg-38a, estg-38, estg-41a, unterlage:kontoauszug_gehalt]
 ablauf:
-  - {stand: {ab: 2027-01}}
-  - {buchen: 2027-01..2027-11}
-  - {monatsdatei: {monat: 2027-12, zahltag: 2028-01-12}}
-  - {abrechnen: 2027-12}
+  - {stand: {ab: 2026-01}}
+  - {buchen: 2026-01..2026-11}
+  - {monatsdatei: {monat: 2026-12, zahltag: 2027-01-12}}
+  - {abrechnen: 2026-12}
+  - {buchen: 2027-01}
 erwartet:
-  lohnsteuerbescheinigung: {jahr: 2027, enthaelt: 2027-01..2027-12}
-  anmeldung_getrennt_nach_jahr: {zeitraum: 2028-01, jahre: [2027, 2028]}
-notiz: Laufender Lohn gilt im Jahr bezogen, in dem der Lohnzahlungszeitraum endet (§ 38a Abs. 1 Satz 2), einbehalten wird bei der Zahlung (§ 38 Abs. 3). Daraus folgt die Anmeldung Januar 2028 mit Lohnsteuer für 2027 getrennt (§ 41a Abs. 1 Satz 1 Nr. 1). Ob die Praxis stattdessen in der Dezember-Anmeldung 2027 anmeldet, prüft die Patin. Die Drei-Wochen-Grenze stammt aus den LStR, die nicht im Modul stehen.
-offen: true
+  lohnsteuerbescheinigung: {jahr: 2026, enthaelt: 2026-01..2026-12}
+  anmeldung_enthaelt: {2026-12: [], 2027-01: [2026-12, 2027-01]}
+  anmeldung_getrennt_nach_jahr: {zeitraum: 2027-01, jahre: [2026, 2027]}
+notiz: Laufender Lohn gilt im Jahr bezogen, in dem der Lohnzahlungszeitraum endet (§ 38a Abs. 1 Satz 2), einbehalten wird bei der Zahlung (§ 38 Abs. 3). Daraus folgt die Anmeldung Januar 2027 mit Lohnsteuer für 2026 getrennt (§ 41a Abs. 1 Satz 1 Nr. 1). Die Drei-Wochen-Grenze stammt aus den LStR, die nicht im Modul stehen. Jahre um eins vorgezogen (29.12.2026), weil für 2028 kein Programmablaufplan hinterlegt ist.
+geklaert: Patin 29.12.2026. Der Anmeldezeitraum folgt dem Zahltag, das Steuerjahr dem Lohnmonat. Die Dezember-Anmeldung 2026 bleibt ohne diesen Lohn, die Anmeldung Januar 2027 enthält ihn getrennt nach Jahren, und er gehört in die Lohnsteuerbescheinigung 2026.
 ```
 
 ```yaml schwarm:szenario
@@ -1991,10 +1997,9 @@ ablauf:
   - {abrechnen: 2027-03}
   - {buchen: 2027-04}
 erwartet:
-  differenz_in_anmeldung: 2027-04
-  anmeldungen: [{zeitraum: 2027-03, inhalt: keine_lohnsteuer_aus_maerzlohn}, {zeitraum: 2027-04, inhalt: maerz_und_april}]
-notiz: Nach § 38 Abs. 3 und § 41a Abs. 1 gehört die Lohnsteuer in den Zeitraum der Zahlung. Wird der Dauerauftrag nur verschoben, weil der Ausführungstag fehlt (unterlage kontoauszug_gehalt), entsteht genau dieser Fall. Patin prüft, ob die Anmeldung März dann null ist.
-offen: true
+  anmeldung_enthaelt: {2027-03: [], 2027-04: [2027-03, 2027-04]}
+notiz: Nach § 38 Abs. 3 und § 41a Abs. 1 gehört die Lohnsteuer in den Zeitraum der Zahlung. Wird der Dauerauftrag nur verschoben, weil der Ausführungstag fehlt (unterlage kontoauszug_gehalt), entsteht genau dieser Fall.
+geklaert: Patin 29.12.2026. Die Anmeldung März enthält keine Lohnsteuer aus dem Märzlohn, die Anmeldung April enthält März und April. Eine Anmeldung März ist trotzdem abzugeben, dann mit null (§ 41a Abs. 1).
 ```
 
 ### Neuer Programmablaufplan
@@ -2064,6 +2069,7 @@ erwartet:
   erstattung_nur_jahresausgleich: true
   rueckfrage: bescheinigung_schon_uebermittelt
 notiz: Die Lohnsteuerbescheinigung ist bis 28.02. fällig, die Korrektur ist nur bis zu ihrer Übermittlung zulässig. Ob die Gesellschaft mit der Bescheinigung warten darf, sagt weder BMF-Schreiben noch Modul.
+geklaert: Patin 29.12.2026. Die Bescheinigung wird nicht verzögert, sie geht bis Ende Februar raus (§ 41b Abs. 1). Kommt der Programmablaufplan später, bleibt nur die Nachforderung bis zur Übermittlung, danach der Weg über die Einkommensteuer. Offen bleibt das Szenario, bis der Programmablaufplan 2027 hinterlegt ist und der Runner es nachbilden kann.
 offen: true
 ```
 
