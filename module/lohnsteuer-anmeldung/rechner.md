@@ -38,7 +38,7 @@ auf dem committeten Stand. Das Skript schreibt nach [`pruefprotokolle/`](pruefpr
 uv run werkzeuge/lohnsteuer.py meine-abrechnung.yaml
 ```
 
-Die Datei mit den eigenen Angaben gehört **nicht** ins Repository, sondern in die Fallakte unter `angaben/` ([Entscheidung 0003](../../entscheidungen/0003-modul-und-fallakte.md)).
+Die Datei mit den eigenen Angaben gehört **nicht** ins Repository, sondern in die Fallakte unter `angaben/` ([Entscheidung 0003](../../entscheidungen/0003-modul-und-fallakte.md)). Dort liegen die Angaben auf zwei Ebenen, Stammdaten mit Gültigkeit und Monat (Abschnitt „Angaben in der Akte“). Liegt neben der Monatsdatei eine `stammdaten.yaml`, führt der Rechner beide zusammen. Die flache Datei, die dieser Abschnitt beschreibt, bleibt das Austauschformat: So sehen Rechenfälle und Beispiele aus, und so gibt `lohnangaben.py --flach` einen Monat aus.
 
 ## Eingabe
 
@@ -93,10 +93,50 @@ sonstiger_bezug:
 |---|---|---|
 | `bezeichnung` | ja | erscheint auf Verdienstabrechnung und im Lohnjournal, etwa „Tantieme 2026“ |
 | `betrag` | ja | Bruttobetrag in Euro laut festgestelltem Jahresabschluss |
-| `jahresarbeitslohn` | nein | voraussichtlicher Jahresarbeitslohn des Zuflussjahres ohne diesen Bezug (§ 39b Abs. 3 Satz 1 EStG). Ohne Angabe: zwölfmal Monatslohn plus `bisherige_sonstige_bezuege` |
-| `bisherige_sonstige_bezuege` | nein | im selben Kalenderjahr schon gezahlte sonstige Bezüge, Standard 0 |
+| `jahresarbeitslohn` | nein | voraussichtlicher Jahresarbeitslohn des Zuflussjahres ohne diesen Bezug (§ 39b Abs. 3 Satz 1 EStG). Ohne Angabe und mit Stammdaten: abgeleitet aus Lohnjournal und Ständen (siehe unten). Ohne Stammdaten: zwölfmal Monatslohn plus `bisherige_sonstige_bezuege` |
+| `bisherige_sonstige_bezuege` | nein | im selben Kalenderjahr schon gezahlte sonstige Bezüge. Ohne Angabe und mit Stammdaten: Summe der Lohnart 1200 im Lohnjournal, sonst 0 |
 
 Der PAP rechnet die Jahreslohnsteuer mit und ohne den Bezug, die Differenz ist die Lohnsteuer auf die Tantieme. Der Soli darauf fällt an, sobald die Jahreslohnsteuer mit Tantieme die Freigrenze übersteigt, dann ohne Milderungszone. Der Rechner zeigt die Steuer auf den Bezug in einer eigenen Zeile, die Anmeldung enthält die Summe. Im Lohnkonto steht die Tantieme als Lohnart 1200 (im DLS-Export Steuerschlüssel 3, sonstiger Bezug).
+
+## Angaben in der Akte: Stammdaten und Monat
+
+In der Akte liegen die Angaben nicht als eine Datei je Monat, sondern auf zwei Ebenen ([Entscheidung 0010](../../entscheidungen/0010-angaben-mit-gueltigkeit.md)). Vorlage: `akte-vorlage/angaben/stammdaten.yaml`.
+
+| Datei | Inhalt |
+|---|---|
+| `angaben/stammdaten.yaml` | Liste `staende`. Jeder Stand gilt ab seinem Monat (`ab: JJJJ-MM`), bis ein späterer Stand ein Feld ändert. Der erste ist vollständig, jeder weitere nennt nur die Änderung und unter `beleg`, woher sie kommt. Antworten auf die Fragen, die der Rechner nicht liest, stehen unter `fall:` |
+| `angaben/JJJJ-MM.yaml` | nur `monat`, `zahltag`, `elstam_abruf`, `sonstiger_bezug`, `abweichend` (gilt nur in diesem Monat) und `notizen` |
+
+```yaml
+# stammdaten.yaml (ausgedachte Werte, gekürzt)
+staende:
+  - ab: 2027-01
+    beleg: Geschäftsführervertrag vom 01.12.2026, ELStAM-Abruf vom 07.01.2027
+    fall: {rechtsform: ug, beteiligung_prozent: 100, weitere_beschaeftigte: nein, sonderverguetungen: nein, tantieme: ja, lohnsteuer_vorjahr: 9000}
+    arbeitgeber: {name: Beispiel UG (haftungsbeschränkt), steuernummer: 201/000/00000}
+    arbeitnehmer: {vorname: Alex, nachname: Muster, geburtsdatum: 1988-01-01, steuer_id: "00000000000"}
+    anmeldezeitraum: monat
+    bruttolohn_monat: 5000.00
+    steuerklasse: 1
+    krankenversicherung: privat
+    pkv_basisbeitrag_monat: 520.00
+  - ab: 2027-07
+    beleg: Gesellschafterbeschluss vom 20.06.2027
+    bruttolohn_monat: 5500.00
+```
+
+```bash
+uv run werkzeuge/lohnangaben.py <akte>/angaben 2027-07            # zusammengeführter Stand, Herkunft je Feld
+uv run werkzeuge/lohnangaben.py <akte>/angaben 2027-07 --flach    # nur die flache Datei
+```
+
+So wird zusammengeführt: alle Stände bis zum Monat der Reihe nach, Gruppen (`arbeitgeber`, `arbeitnehmer`, `sachbezug`, `fall`) Feld für Feld, darüber `abweichend` und die übrigen Felder der Monatsdatei. Ein ELStAM-Abruf gilt weiter, bis eine spätere Monatsdatei einen neuen nennt. Das Geburtsjahr nimmt der Rechner aus `arbeitnehmer.geburtsdatum`, `geburtsjahr` braucht es nicht.
+
+Das Werkzeug lehnt ab, was nach einem Fehler aussieht: ein Stammdatenfeld direkt in der Monatsdatei (gehört nach `stammdaten.yaml` oder unter `abweichend`), zwei Stände mit demselben `ab`, ein späterer Stand ohne `beleg`, eine Monatsdatei mit `monate`. Rechnet ein schon gebuchter Monat mit den heutigen Angaben anders als im Lohnjournal, weil ein Stand rückwirkend eingefügt wurde, nennt es die Monate. Dann ist eine Korrektur nötig.
+
+Für einen sonstigen Bezug leitet es die Jahreswerte ab, wenn die Monatsdatei sie nicht nennt (R 39b.6 Abs. 2 LStR): `bisherige_sonstige_bezuege` ist die Summe der Lohnart 1200 im Lohnjournal des Jahres vor dem Monat. `jahresarbeitslohn` ist der laufende Arbeitslohn der Vormonate laut Lohnjournal, dazu Monatslohn und steuerpflichtiger Zuschuss vom Zuflussmonat bis Dezember nach den bekannten Ständen, dazu die bisherigen sonstigen Bezüge. Monate vor `arbeitnehmer.eintritt` oder nach `austritt` zählen nicht. Ist ein Vormonat nicht gebucht, nimmt es ihn aus den Ständen an und sagt das.
+
+`lohnbelege.py` und `regeln_fuer_fall.py` lesen die Stammdaten ebenso. `lohnbelege.py` prüft mit den Antworten unter `fall` die Weichen `beherrschend` und `modul_passt` und bricht ab, wenn eine nicht zutrifft.
 
 ## Belege und Lohnkonto für den Monat
 
@@ -114,6 +154,7 @@ Das Skript nimmt die Beträge aus dem Rechner, bucht den Monat ins Lohnkonto und
 | `<zeitraum>_ausfuellhilfe.md` | jedes Feld der Lohnsteuer-Anmeldung mit Kennzahl und Wert, dazu Fälligkeit und Prüfpunkte vor dem Absenden |
 | `JJJJ-MM_verdienstabrechnung.md` | Abrechnung in Textform für die beschäftigte Person |
 | `JJJJ-MM_korrektur-N.md` | Korrekturabrechnung, nur bei `--korrektur` |
+| `JJJJ-MM_angaben.yaml` | die Angaben, mit denen gerechnet wurde, mit Herkunft je Feld. Bei einer Korrektur `JJJJ-MM_korrektur-N_angaben.yaml`. Ein Protokoll, geändert wird in `angaben/` |
 
 Jede dieser Dateien außer den CSV-Dateien endet mit einem Abschnitt **Herkunft**: Stand der Wissensbasis und des Moduls, die angewendeten Regeln mit Status und Fundstellen und die Quellen in ihrer Fassung mit Abrufdatum und Hash des Wortlauts ([Entscheidung 0006](../../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md), Abschnitt 6). So lässt sich jede Zahl bis zur Vorschrift zurückverfolgen.
 

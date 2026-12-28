@@ -10,7 +10,7 @@ angaben:
   elster_zertifikat: nein
   elstam_angemeldet: ja
   krankenversicherung: gesetzlich
-  kv_zuschuss_monat: 0
+  steuerpflichtiger_kv_zuschuss_monat: 0
 erwartet:
   beherrschend: ja
   modul_passt: ja

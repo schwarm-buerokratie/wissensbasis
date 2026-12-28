@@ -140,7 +140,7 @@ titel: Zuschuss zur Krankenversicherung ist steuerpflichtig
 wenn:
   alle:
     - beherrschend == ja
-    - kv_zuschuss_monat > 0
+    - steuerpflichtiger_kv_zuschuss_monat > 0
 status: ausgelegt
 begruendung: kv-zuschuss-ggf
 quellen: [estg-3-62, sgb5-257, bmf-vorsorgepauschale-2025]

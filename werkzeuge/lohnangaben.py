@@ -1,0 +1,431 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
+"""Merge the payroll input of one month from master data and the month file.
+
+Usage:
+  uv run werkzeuge/lohnangaben.py <akte>/angaben JJJJ-MM [--belege ORDNER] [--flach]
+
+A case file keeps its payroll input on two levels (entscheidungen/0010):
+
+  angaben/stammdaten.yaml   a list of states (staende); each starts in a month
+                            (ab: JJJJ-MM) and holds until a later state changes
+                            a field. The first state is complete, every later
+                            one names only what changes, and why (beleg).
+  angaben/JJJJ-MM.yaml      only what concerns this month: monat, zahltag,
+                            elstam_abruf, sonstiger_bezug, abweichend, notizen
+
+The result is the flat input the other payroll tools have always read
+(module/lohnsteuer-anmeldung/rechner.md). For a sonstiger Bezug the annual
+values (jahresarbeitslohn, bisherige_sonstige_bezuege) are derived from the
+wage journal of the year and the states, unless the month file names them.
+
+Without --flach the output also says where each field comes from. A month
+file without stammdaten.yaml next to it is returned unchanged (old format).
+The output contains salary data; print it only for the person.
+
+Exit codes: 0 ok, 1 error.
+"""
+
+from __future__ import annotations
+
+import sys
+from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).parent))
+import lohnkonto as lk  # noqa: E402
+from lohnsteuer import KNOWN_FIELDS, InputError  # noqa: E402
+
+STAMMDATEN = "stammdaten.yaml"
+# Groups merged field by field; every other value is replaced as a whole.
+GROUPS = ("arbeitgeber", "arbeitnehmer", "sachbezug", "fall")
+# The only keys of a month file next to stammdaten.yaml.
+MONTH_KEYS = {
+    "monat",
+    "zahltag",
+    "elstam_abruf",
+    "sonstiger_bezug",
+    "abweichend",
+    "notizen",
+}
+# Keys of a state that are not input fields.
+STATE_META = {"ab", "beleg"}
+# The first state must carry what the calculator cannot do without.
+REQUIRED_FIRST = ("bruttolohn_monat", "steuerklasse", "krankenversicherung")
+# Current wage of a month: the wage types in Steuerbrutto with tax key 2.
+CURRENT_WAGE = tuple(
+    nr for nr, w in lk.WAGE_TYPES.items() if w.taxable and w.tax_key == "2"
+)
+BONUS = tuple(nr for nr, w in lk.WAGE_TYPES.items() if w.tax_key == "3")
+
+
+class AngabenError(InputError):
+    pass
+
+
+@dataclass
+class Resolved:
+    data: dict
+    origin: dict[str, str] = field(default_factory=dict)
+    notes: list[str] = field(default_factory=list)
+    # first month of the master data now in force (for stammdaten-JJJJ.csv)
+    master_since: str = ""
+    flat: bool = False
+
+
+def month_str(value, where: str) -> str:
+    s = str(value)
+    if (
+        len(s) != 7
+        or s[4] != "-"
+        or not (s[:4] + s[5:]).isdigit()
+        or not 1 <= int(s[5:]) <= 12
+    ):
+        raise AngabenError(
+            f"{where}: Monat im Format JJJJ-MM erwartet, gefunden {value!r}"
+        )
+    return s
+
+
+def next_month(month: str) -> str:
+    y, m = int(month[:4]), int(month[5:])
+    return f"{y + m // 12}-{m % 12 + 1:02d}"
+
+
+def load_states(path: Path) -> list[dict]:
+    raw = yaml.safe_load(path.read_text()) or {}
+    states = raw.get("staende") if isinstance(raw, dict) else None
+    if not isinstance(states, list) or not states:
+        raise AngabenError(
+            f"{path.name}: braucht eine Liste 'staende' mit mindestens einem Stand"
+        )
+    seen: set[str] = set()
+    for i, st in enumerate(states):
+        if not isinstance(st, dict) or "ab" not in st:
+            raise AngabenError(f"{path.name}: Stand {i + 1} braucht 'ab: JJJJ-MM'")
+        st["ab"] = month_str(st["ab"], f"{path.name}, Stand {i + 1}")
+        if st["ab"] in seen:
+            raise AngabenError(f"{path.name}: zwei Stände ab {st['ab']}")
+        seen.add(st["ab"])
+        for g in GROUPS:
+            if g in st and not isinstance(st[g], dict):
+                raise AngabenError(
+                    f"{path.name}, Stand ab {st['ab']}: '{g}' muss eine Gruppe sein"
+                )
+        if "abweichend" in st or "monat" in st or "zahltag" in st:
+            raise AngabenError(
+                f"{path.name}, Stand ab {st['ab']}: monat, zahltag und abweichend gehören in die Monatsdatei"
+            )
+    states.sort(key=lambda s: s["ab"])
+    missing = [k for k in REQUIRED_FIRST if states[0].get(k) in (None, "")]
+    if missing:
+        raise AngabenError(
+            f"{path.name}: der erste Stand (ab {states[0]['ab']}) ist nicht vollständig, es fehlt {', '.join(missing)}"
+        )
+    for st in states[1:]:
+        if not str(st.get("beleg") or "").strip():
+            raise AngabenError(
+                f"{path.name}, Stand ab {st['ab']}: 'beleg' fehlt (woher kommt die Änderung?)"
+            )
+    return states
+
+
+def label(state: dict) -> str:
+    beleg = str(state.get("beleg") or "").strip()
+    return f"stammdaten ab {state['ab']}" + (f" ({beleg})" if beleg else "")
+
+
+def overlay(data: dict, origin: dict, values: dict, source: str) -> None:
+    for k, v in values.items():
+        if k in STATE_META:
+            continue
+        if k in GROUPS and isinstance(v, dict):
+            group = dict(data.get(k) or {})
+            for sk, sv in v.items():
+                group[sk] = sv
+                origin[f"{k}.{sk}"] = source
+            data[k] = group
+        else:
+            data[k] = v
+            origin[k] = source
+
+
+def state_for(states: list[dict], month: str) -> tuple[dict, dict]:
+    data: dict = {}
+    origin: dict = {}
+    active = [s for s in states if s["ab"] <= month]
+    if not active:
+        raise AngabenError(
+            f"Für {month} gilt noch kein Stand, der erste beginnt {states[0]['ab']}"
+        )
+    for st in active:
+        overlay(data, origin, st, label(st))
+    return data, origin
+
+
+def master_since(states: list[dict], month: str) -> str:
+    """First month of the master data (lohnkonto.MASTER_FIELDS) in force in month."""
+    since = ""
+    previous = None
+    acc: dict = {}
+    for st in (s for s in states if s["ab"] <= month):
+        overlay(acc, {}, st, "")
+        rec = lk.master_record({**acc, "elstam_abruf": None})
+        if rec != previous:
+            since = st["ab"]
+            previous = rec
+    return since
+
+
+def latest_elstam(folder: Path, month: str) -> tuple[str, str] | None:
+    """Latest elstam_abruf from the month files up to month: (date, month file)."""
+    found = None
+    for f in sorted(folder.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].yaml")):
+        if f.stem > month:
+            break
+        value = (yaml.safe_load(f.read_text()) or {}).get("elstam_abruf")
+        if value not in (None, ""):
+            found = (str(value), f.stem)
+    return found
+
+
+def monthly_wage(data: dict) -> Decimal:
+    return Decimal(str(data.get("bruttolohn_monat", 0) or 0)) + Decimal(
+        str(data.get("steuerpflichtiger_kv_zuschuss_monat", 0) or 0)
+    )
+
+
+def employed(data: dict, month: str) -> bool:
+    an = data.get("arbeitnehmer") or {}
+    start, end = an.get("eintritt"), an.get("austritt")
+    if start and str(start)[:7] > month:
+        return False
+    if end and str(end)[:7] < month:
+        return False
+    return True
+
+
+def annual_values(
+    states: list[dict], month: str, current: dict, journal: list[dict]
+) -> tuple[Decimal, Decimal, list[str]]:
+    """jahresarbeitslohn and bisherige_sonstige_bezuege for a bonus in month (R 39b.6 Abs. 2 LStR)."""
+    year = month[:4]
+    notes: list[str] = []
+    paid = Decimal("0.00")
+    bonus = Decimal("0.00")
+    estimated: list[str] = []
+    m = f"{year}-01"
+    while m < month:
+        booked = lk.booked(journal, m)
+        if booked:
+            paid += sum(
+                (booked.get(nr, Decimal("0")) for nr in CURRENT_WAGE), Decimal("0")
+            )
+            bonus += sum((booked.get(nr, Decimal("0")) for nr in BONUS), Decimal("0"))
+        elif any(s["ab"] <= m for s in states):
+            data, _ = state_for(states, m)
+            if employed(data, m):
+                paid += monthly_wage(data)
+                estimated.append(m)
+        m = next_month(m)
+    rest = Decimal("0.00")
+    m = month
+    while m[:4] == year:
+        data = current if m == month else state_for(states, m)[0]
+        if employed(data, m):
+            rest += monthly_wage(data)
+        m = next_month(m)
+    if estimated:
+        notes.append(
+            "Jahresarbeitslohn: "
+            + ", ".join(estimated)
+            + " nicht im Lohnjournal gebucht, aus den Stammdaten angenommen."
+        )
+    notes.append(
+        f"Jahresarbeitslohn ohne den sonstigen Bezug abgeleitet: {paid:.2f} € bisher, "
+        f"{rest:.2f} € von {month} bis Dezember, {bonus:.2f} € bisherige sonstige Bezüge."
+    )
+    return paid + rest + bonus, bonus, notes
+
+
+def default_belege(angaben: Path, month: str) -> Path:
+    return angaben.parent / "belege" / month[:4]
+
+
+def resolve(
+    month_file: Path, belege: Path | None = None, check_booked: bool = True
+) -> Resolved:
+    """Flat input for the month in month_file, merged with stammdaten.yaml beside it."""
+    raw = yaml.safe_load(month_file.read_text()) or {}
+    if not isinstance(raw, dict):
+        raise AngabenError(f"{month_file.name}: keine Angaben")
+    raw = raw.get("abrechnung", raw)
+    stamm = month_file.parent / STAMMDATEN
+    if month_file.name == STAMMDATEN or not stamm.exists():
+        return Resolved(raw, {k: month_file.name for k in raw}, flat=True)
+    if "monate" in raw or "monat" not in raw:
+        raise AngabenError(
+            f"{month_file.name}: neben stammdaten.yaml hat jede Monatsdatei genau einen 'monat'"
+        )
+    month = month_str(raw["monat"], month_file.name)
+    misplaced = [
+        k for k in raw if k not in MONTH_KEYS and (k in KNOWN_FIELDS or k == "fall")
+    ]
+    if misplaced:
+        raise AngabenError(
+            f"{month_file.name}: {', '.join(misplaced)} gehört in stammdaten.yaml "
+            "oder, wenn es nur in diesem Monat gilt, unter 'abweichend'"
+        )
+    abweichend = raw.get("abweichend") or {}
+    if not isinstance(abweichend, dict):
+        raise AngabenError(f"{month_file.name}: 'abweichend' muss eine Gruppe sein")
+    states = load_states(stamm)
+    data, origin = state_for(states, month)
+    overlay(data, origin, abweichend, f"{month_file.name}, abweichend")
+    rest = {k: v for k, v in raw.items() if k != "abweichend"}
+    overlay(data, origin, rest, month_file.name)
+    notes: list[str] = []
+    if "elstam_abruf" not in raw:
+        found = latest_elstam(month_file.parent, month)
+        if found:
+            data["elstam_abruf"] = found[0]
+            origin["elstam_abruf"] = f"{found[1]}.yaml"
+    belege = belege or default_belege(month_file.parent, month)
+    journal = lk.read(belege / f"lohnjournal-{month[:4]}.csv")
+    sb = data.get("sonstiger_bezug")
+    if isinstance(sb, dict) and "jahresarbeitslohn" not in sb:
+        annual, bonus, why = annual_values(states, month, data, journal)
+        sb = dict(sb)
+        sb["jahresarbeitslohn"] = annual
+        origin["sonstiger_bezug.jahresarbeitslohn"] = (
+            "abgeleitet aus Lohnjournal und Stammdaten"
+        )
+        if "bisherige_sonstige_bezuege" not in sb:
+            sb["bisherige_sonstige_bezuege"] = bonus
+            origin["sonstiger_bezug.bisherige_sonstige_bezuege"] = (
+                "abgeleitet aus dem Lohnjournal"
+            )
+        data["sonstiger_bezug"] = sb
+        notes += why
+    if check_booked:
+        stale = stale_months(month_file.parent, journal, month)
+        if stale:
+            notes.append(
+                f"Gebuchte Monate passen nicht mehr zu den Angaben ({', '.join(stale)}): "
+                "Lohn oder Lohnsteuer ergeben heute einen anderen Betrag als im Lohnjournal. "
+                "Hat sich ein Stand rückwirkend geändert, mit lohnbelege.py --korrektur nachrechnen."
+            )
+    since = master_since(states, month)
+    elstam_from = str(origin.get("elstam_abruf", ""))[:7]
+    if elstam_from[:4].isdigit() and elstam_from > since:
+        since = elstam_from  # a new ELStAM retrieval is a change of master data (DLS)
+    return Resolved(data, origin, notes, since)
+
+
+def stale_months(folder: Path, journal: list[dict], month: str) -> list[str]:
+    """Booked months before month whose wage or wage tax differ when computed again."""
+    from lohnsteuer import compute_month
+
+    booked_months = sorted(
+        {f"{r['abr_jahr']}-{int(r['abr_mon']):02d}" for r in journal} - {month}
+    )
+    stale = []
+    for m in (x for x in booked_months if x < month):
+        f = folder / f"{m}.yaml"
+        if not f.exists():
+            continue
+        try:
+            r = resolve(f, check_booked=False)
+            result = compute_month(r.data, m)
+        except InputError:
+            stale.append(m)
+            continue
+        booked = lk.booked(journal, m)
+        gross = Decimal(str(r.data.get("bruttolohn_monat", 0) or 0)).quantize(Decimal("0.01"))
+        if booked.get("1000", Decimal("0")) != gross or booked.get(
+            "9000", Decimal("0")
+        ) != result.total_wage_tax:
+            stale.append(m)
+    return stale
+
+
+def rule_answers(data: dict) -> dict:
+    """Answers for the rules of the module: top-level fields plus the group fall."""
+    answers = {k: v for k, v in data.items() if k not in GROUPS}
+    answers.update(data.get("fall") or {})
+    return answers
+
+
+def latest_answers(angaben: Path) -> dict:
+    """Rule answers of the newest state in angaben/stammdaten.yaml."""
+    states = load_states(angaben / STAMMDATEN)
+    data, _ = state_for(states, states[-1]["ab"])
+    return rule_answers(data)
+
+
+def plain(value):
+    if isinstance(value, dict):
+        return {k: plain(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [plain(v) for v in value]
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, Decimal):
+        return str(value)
+    return value
+
+
+def protocol(r: Resolved, month: str) -> str:
+    """The merged input with its origin, as kept beside the documents."""
+    head = (
+        f"# Angaben für {month}, zusammengeführt von werkzeuge/lohnangaben.py "
+        "(Entscheidung 0010).\n# Protokoll der Eingabe, nicht bearbeiten. "
+        "Geändert wird in angaben/.\n"
+    )
+    body = {"angaben": plain(r.data), "herkunft": r.origin}
+    if r.notes:
+        body["hinweise"] = r.notes
+    return head + yaml.safe_dump(body, allow_unicode=True, sort_keys=False)
+
+
+def main(argv: list[str]) -> int:
+    args = [a for a in argv if not a.startswith("--")]
+    flat = "--flach" in argv
+    belege = None
+    if "--belege" in argv:
+        i = argv.index("--belege")
+        if i + 1 >= len(argv):
+            print(__doc__)
+            return 1
+        belege = Path(argv[i + 1])
+        args = [a for a in args if a != argv[i + 1]]
+    if len(args) != 2:
+        print(__doc__)
+        return 1
+    folder, month = Path(args[0]), args[1]
+    try:
+        month = month_str(month, "Aufruf")
+        month_file = folder / f"{month}.yaml"
+        if not month_file.exists():
+            raise AngabenError(f"{month_file} fehlt (mindestens monat und zahltag)")
+        r = resolve(month_file, belege)
+    except (InputError, lk.LedgerError) as exc:
+        print(f"Fehler: {exc}")
+        return 1
+    if flat:
+        print(
+            yaml.safe_dump(plain(r.data), allow_unicode=True, sort_keys=False), end=""
+        )
+    else:
+        print(protocol(r, month), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

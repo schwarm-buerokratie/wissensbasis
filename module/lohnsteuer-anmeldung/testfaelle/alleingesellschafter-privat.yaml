@@ -10,7 +10,7 @@ angaben:
   elster_zertifikat: ja
   elstam_angemeldet: nein
   krankenversicherung: privat
-  kv_zuschuss_monat: 250
+  steuerpflichtiger_kv_zuschuss_monat: 250
 erwartet:
   beherrschend: ja
   modul_passt: ja

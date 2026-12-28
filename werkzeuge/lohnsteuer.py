@@ -9,7 +9,9 @@ Usage:
   uv run werkzeuge/lohnsteuer.py --pruefen module/<id>  run all rechenfaelle/*.yaml
   uv run werkzeuge/lohnsteuer.py --bmf abrechnung.yaml  compare with the BMF test interface
 
-The input format is described in module/lohnsteuer-anmeldung/rechner.md.
+The input format is described in module/lohnsteuer-anmeldung/rechner.md. A
+month file next to a stammdaten.yaml is merged with it first (lohnangaben.py,
+entscheidungen/0010).
 Nothing leaves the machine except with --bmf, which sends the PAP inputs to
 bmf-steuerrechner.de. The BMF allows that interface for testing only, so use
 it with invented test cases, never with real salary data.
@@ -80,6 +82,8 @@ KNOWN_FIELDS = {
     # payroll account and documents (lohnbelege.py, lohnkonto.py)
     "zahltag", "anmeldezeitraum", "elstam_abruf", "steuerfreier_sachbezug_monat",
     "arbeitgeber", "arbeitnehmer", "sachbezug",
+    # answers to the questions of the module (lohnangaben.py, entscheidungen/0010)
+    "fall",
     # free text, never read
     "notizen",
 }
@@ -194,6 +198,26 @@ def euro(cent) -> Decimal:
     return (Decimal(int(cent)) / 100).quantize(Decimal("0.01"))
 
 
+def birth_year(data: dict) -> int | None:
+    """geburtsjahr, or the year of arbeitnehmer.geburtsdatum (entscheidungen/0010)."""
+    if data.get("geburtsjahr") is not None:
+        return int(data["geburtsjahr"])
+    born = (data.get("arbeitnehmer") or {}).get("geburtsdatum")
+    if born:
+        return int(str(born)[:4])
+    return None
+
+
+def birth_warning(data: dict) -> list[str]:
+    born = (data.get("arbeitnehmer") or {}).get("geburtsdatum")
+    if data.get("geburtsjahr") is not None and born and int(str(born)[:4]) != int(data["geburtsjahr"]):
+        return [
+            f"geburtsjahr {data['geburtsjahr']} passt nicht zu arbeitnehmer.geburtsdatum. "
+            "geburtsjahr streichen, der Rechner nimmt das Jahr aus dem Geburtsdatum."
+        ]
+    return []
+
+
 def pap_inputs(data: dict, year: int) -> dict:
     """Map the human-readable input (rechner.md) to PAP 2026 input variables."""
     required = ["bruttolohn_monat", "steuerklasse", "krankenversicherung"]
@@ -240,7 +264,7 @@ def pap_inputs(data: dict, year: int) -> dict:
     else:
         raise InputError("krankenversicherung muss privat oder gesetzlich sein")
 
-    born = data.get("geburtsjahr")
+    born = birth_year(data)
     if born is not None:
         # ALTER1: 64th birthday completed before the start of the payroll year.
         # Born in year g, the 64th birthday falls in g + 64, so this holds from
@@ -280,7 +304,7 @@ def compute_month(data: dict, month: str) -> Result:
     if year not in PAP_FOR_YEAR:
         raise InputError(f"Für {year} ist kein Programmablaufplan hinterlegt")
     pap_class, note = PAP_FOR_YEAR[year]
-    warnings = field_warnings(data)
+    warnings = field_warnings(data) + birth_warning(data)
     p = pap_inputs(data, year)
     calc = pap_class(**p)
     calc.MAIN()
@@ -465,12 +489,16 @@ def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[0] == "--bmf":
         return bmf_compare(yaml.safe_load(Path(argv[1]).read_text()))
     if len(argv) == 1:
+        from lohnangaben import resolve  # merges stammdaten.yaml, see entscheidungen/0010
+
         try:
-            data = yaml.safe_load(Path(argv[0]).read_text())
-            results = compute(data.get("abrechnung", data))
-        except InputError as exc:
+            resolved = resolve(Path(argv[0]))
+            results = compute(resolved.data)
+        except ValueError as exc:  # InputError, also when raised via lohnangaben
             print(f"Fehler: {exc}")
             return 1
+        for note in resolved.notes:
+            results[0].notes.append(note)
         print(report(results), end="")
         return 2 if any(r.warnings for r in results) else 0
     print(__doc__)

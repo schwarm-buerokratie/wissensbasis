@@ -58,7 +58,7 @@ Die übrigen Regeln liest der Agent nicht. Er sagt der Person, wie viele Regeln 
 
 ### 4. Ein Werkzeug wählt für den Fall aus
 
-`werkzeuge/regeln_fuer_fall.py` nimmt ein Modul und die bisher bekannten Angaben eines Falls, etwa `angaben/JJJJ-MM.yaml` aus der Akte oder eine Teildatei während der Befragung. Es gibt zurück:
+`werkzeuge/regeln_fuer_fall.py` nimmt ein Modul und die bisher bekannten Angaben eines Falls, etwa den Ordner `angaben/` der Akte (jüngster Stand der Stammdaten, [Entscheidung 0010](0010-angaben-mit-gueltigkeit.md)) oder eine Teildatei während der Befragung. Es gibt zurück:
 
 - die zutreffenden Regeln mit id, Titel, Status und dem Text aus `wenn_ja`,
 - die offenen Regeln mit den Feldern, die noch fehlen,

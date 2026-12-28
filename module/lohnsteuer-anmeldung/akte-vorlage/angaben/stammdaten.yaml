@@ -1,0 +1,52 @@
+# Stammdaten der Lohnabrechnung (Entscheidung 0010, Felder in module/lohnsteuer-anmeldung/rechner.md).
+# Eine Liste von Ständen. Jeder gilt ab seinem Monat, bis ein späterer Stand ein Feld ändert.
+# Der erste Stand ist vollständig. Jeder weitere nennt nur, was sich ändert, und unter beleg, woher die Änderung kommt.
+# Werte aus den ELStAM übernehmen, nicht aus dem Gedächtnis. Leere Felder (null) ausfüllen oder löschen.
+staende:
+  - ab: null                     # erster Abrechnungsmonat, JJJJ-MM
+    beleg: null                  # z. B. Geschäftsführervertrag vom …, ELStAM-Abruf vom …
+    fall:                        # Antworten auf die Fragen in fragen.md, die der Rechner nicht liest
+      rechtsform: null           # gmbh, ug, andere
+      beteiligung_prozent: null
+      sperrminoritaet: null      # nur bei weniger als 50 %: ja oder nein
+      weitere_beschaeftigte: null
+      sonderverguetungen: null
+      tantieme: null
+      lohnsteuer_vorjahr: null   # Euro, bestimmt den Anmeldezeitraum
+    arbeitgeber:
+      name: null
+      strasse: null
+      plz: null
+      ort: null
+      steuernummer: null
+      finanzamt: null
+    arbeitnehmer:
+      personalnummer: "1"
+      vorname: null
+      nachname: null
+      geburtsdatum: null         # JJJJ-MM-TT, daraus nimmt der Rechner das Geburtsjahr
+      strasse: null
+      plz: null
+      ort: null
+      steuer_id: null
+      eintritt: null             # Beginn des Dienstvertrags, optional
+      berufsbezeichnung: Geschäftsführer
+    anmeldezeitraum: monat       # monat, quartal oder jahr, laut Finanzamt
+    bruttolohn_monat: null
+    steuerfreier_sachbezug_monat: 0
+    # sachbezug:                 # bei Sachbezug einzeln bezeichnen (§ 4 Abs. 2 Nr. 3 LStDV)
+    #   bezeichnung: …
+    #   abgabeort: …
+    #   entgelt: 0
+    steuerklasse: null
+    kinderfreibetraege: 0
+    kirchensteuer: keine         # keine, ev oder rk
+    bundesland: null
+    krankenversicherung: null    # privat oder gesetzlich
+    pkv_basisbeitrag_monat: null # bei privat, Basisbeitrag KV und PV laut ELStAM
+    steuerpflichtiger_kv_zuschuss_monat: 0
+
+  # Beispiel für eine spätere Änderung:
+  # - ab: JJJJ-MM
+  #   beleg: ELStAM-Abruf vom …
+  #   kinderfreibetraege: 0.5

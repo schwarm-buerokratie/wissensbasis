@@ -37,7 +37,7 @@ def make_module(
         "fassung: 2026\nart: fachliteratur\nabgerufen: '2026-12-26'\n```\n"
     )
     (tmp_path / "fragen.md").write_text(
-        "```yaml schwarm:frage\nid: monatlich\ntyp: ja_nein\nfrage: Monatlich?\n```\n"
+        "```yaml schwarm:frage\nid: monatlich\ntyp: ja_nein\nebene: stamm\nfrage: Monatlich?\n```\n"
     )
     (tmp_path / "regeln.md").write_text(rules + extra)
     module = Module(tmp_path)

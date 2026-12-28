@@ -1,6 +1,6 @@
 # 0010 Angaben mit Gültigkeit: Stammdaten, Monat, abgeleitete Jahreswerte
 
-- **Stand:** Entwurf zur Abstimmung, 28.12.2026. Nichts davon ist umgesetzt.
+- **Stand:** Angenommen am 28.12.2026 mit allen Empfehlungen zu den offenen Fragen, umgesetzt am selben Tag (Werkzeuge, Modul `lohnsteuer-anmeldung`, Aktenvorlage).
 - **Anlass:** Beim Einbau der Tantieme in das Modul `lohnsteuer-anmeldung` zeigte sich, dass die Eingabe der Lohnwerkzeuge eine flache Datei je Monat ist. Stammdaten, Steuermerkmale, Gehalt und Ereignisse des Monats stehen darin nebeneinander. Wer etwas ändert, muss es in jeder folgenden Monatsdatei nachziehen, und seit wann ein Wert gilt, steht nirgends. Für die Tantieme fehlt außerdem, was im Jahr schon gezahlt wurde. Das muss heute von Hand eingetragen werden, obwohl es im Lohnkonto steht.
 - **Berührt:** [0001](0001-modulformat-erster-entwurf.md) (Modulformat, Felder), [0003](0003-modul-und-fallakte.md) (Aufbau der Akte), [0006](0006-herkunft-und-nachpruefbarkeit.md) (Herkunft bis zum Beleg), [0009](0009-akte-und-betrieb.md) (jede Angabe an einem Ort).
 
@@ -92,8 +92,8 @@ staende:
       plz: "01067"
       ort: Dresden
       steuer_id: "00000000000"
+      lohnsteuer_vorjahr: 9000
     anmeldezeitraum: monat
-    lohnsteuer_vorjahr: 9000
     bruttolohn_monat: 5000.00
     steuerfreier_sachbezug_monat: 50.00
     sachbezug: {bezeichnung: Gutscheinkarte für den Einzelhandel, abgabeort: Dresden, entgelt: 0}
@@ -123,6 +123,7 @@ Regeln für das Format:
 - `ab` ist der erste Abrechnungsmonat, für den der Stand gilt (JJJJ-MM). Ein Tagesdatum aus einem Beleg, etwa aus dem ELStAM-Abruf, steht in `beleg`. Ab welchem Monat eine Änderung wirkt, entscheidet die Person mit dem Agenten nach den Regeln des Moduls.
 - `beleg` ist Pflicht ab dem zweiten Stand. So bleibt nachvollziehbar, warum sich ein Wert geändert hat, wie es das Lohnkonto ohnehin verlangt (§ 41 EStG, § 4 LStDV).
 - `geburtsjahr` entfällt, der Rechner nimmt es aus `arbeitnehmer.geburtsdatum`.
+- Antworten auf Fragen des Moduls, die der Rechner nicht liest, stehen unter `fall`. Felder, die der Rechner liest, stehen auf oberster Ebene, auch wenn sie Antworten auf Fragen sind (`bruttolohn_monat`, `steuerklasse`).
 - Ein Feld endet nicht von selbst. Wer etwas beenden will (Sachbezug fällt weg), setzt es im neuen Stand auf 0 oder `null`.
 
 ### 3. Format des Monats
@@ -140,7 +141,9 @@ abweichend:                 # gilt nur in diesem Monat, etwa ein anteiliger Lohn
 notizen: Tantieme fällig einen Monat nach Feststellung des Abschlusses 2026.
 ```
 
-Erlaubt sind nur `monat`, `zahltag`, `elstam_abruf`, `sonstiger_bezug`, `abweichend` und `notizen`. Steht ein Stammdatenfeld direkt in der Monatsdatei, meldet das Werkzeug: „gehört in stammdaten.yaml oder unter abweichend“. So wandert keine dauerhafte Änderung still in einen einzelnen Monat. Eine Monatsdatei ohne Ereignisse braucht nur `monat` und `zahltag`.
+Erlaubt sind nur `monat`, `zahltag`, `elstam_abruf`, `sonstiger_bezug`, `abweichend` und `notizen`. Neben Stammdaten hat jede Monatsdatei genau einen `monat`. Wer quartalsweise oder jährlich anmeldet, legt trotzdem eine Datei je Monat an.
+
+Der ELStAM-Abruf ist ein Ereignis, er steht in der Monatsdatei des Abrufs und gilt weiter, bis eine spätere Monatsdatei einen neuen nennt. Im Lohnkonto bleibt er in den Stammdatenzeilen, weil die Digitale LohnSchnittstelle das Datum des letzten Abrufs bei den Arbeitnehmerstammdaten führt (`ELSTAM_Abruf_Dat`). Ein neuer Abruf ergibt dort also eine neue Stammdatenzeile ab seinem Monat. Steht ein Stammdatenfeld direkt in der Monatsdatei, meldet das Werkzeug: „gehört in stammdaten.yaml oder unter abweichend“. So wandert keine dauerhafte Änderung still in einen einzelnen Monat. Eine Monatsdatei ohne Ereignisse braucht nur `monat` und `zahltag`.
 
 ### 4. Zusammenführen
 
@@ -166,7 +169,8 @@ Prüfungen beim Zusammenführen:
 
 - `ab` ist eindeutig und im Format JJJJ-MM, der erste Stand enthält alle Pflichtfelder des Rechners.
 - Ein Stand ohne `beleg` (außer dem ersten) ist ein Fehler.
-- Beginnt ein Stand in einem Monat, der im Lohnjournal schon gebucht ist, meldet das Werkzeug die betroffenen Monate und verweist auf `lohnbelege.py --korrektur`. Eine rückwirkende ELStAM-Änderung wird so nicht übersehen.
+- Jeder schon gebuchte Vormonat des Jahres wird mit den heutigen Ständen neu gerechnet. Weichen Lohn oder Lohnsteuer vom Lohnjournal ab, nennt das Werkzeug die Monate und verweist auf `lohnbelege.py --korrektur`. Eine rückwirkende ELStAM-Änderung wird so nicht übersehen, und ein Stand, der nur künftige Monate betrifft, löst keinen Alarm aus.
+- Stehen unter `fall` Antworten, prüft `lohnbelege.py` die Weichen `beherrschend` und `modul_passt`. Trifft eine nicht zu, bucht es nicht. Ist eine offen, gibt es eine Warnung, die wie jede Warnung das Buchen anhält, bis sie behoben oder mit `--trotz-warnung` bestätigt ist.
 - `stammdaten-JJJJ.csv` bekommt als `ab_monat` das `ab` des Standes statt des ersten gebuchten Monats. Eine neue Zeile entsteht nur noch, wenn ein neuer Stand beginnt, nicht schon, wenn ein Tippfehler korrigiert wurde.
 
 ### 5. Abgeleitete Jahreswerte
@@ -200,7 +204,7 @@ Zu 0001, offener Punkt „Gültigkeitszeiträume einzelner Regeln“: Diese Ents
 
 - Eine flache Monatsdatei ohne `stammdaten.yaml` daneben funktioniert wie bisher, mit allen Werkzeugen. Rechenfälle, Testfälle und `beispiel-abrechnung.yaml` im Modul bleiben flach. Sie sind das Austauschformat und das, was `--flach` ausgibt.
 - `vorjahresprobe.py` behält `monate` und `aenderungen`. Intern nutzt es dasselbe Zusammenführen, damit Gruppen feldweise zusammengeführt werden (Fehlerquelle 10).
-- `monate` mit mehreren Monaten geht weiter. Mit Stammdaten bekommt jeder Monat seinen eigenen Stand (Fehlerquelle 9).
+- `monate` mit mehreren Monaten geht in flachen Dateien weiter. Mit Stammdaten gibt es eine Datei je Monat, und jeder Monat bekommt seinen eigenen Stand (Fehlerquelle 9).
 - `geburtsjahr` wird weiter gelesen, wenn es da ist. Steht es neben `arbeitnehmer.geburtsdatum` und passt nicht dazu, gibt es eine Warnung.
 
 ### 8. Migration einer bestehenden Akte
@@ -216,22 +220,26 @@ Gilt für jede Akte im alten Format, als Erstes für die Akte, an der das Modul 
 
 Am besten migriert man, bevor der erste Monat ins Lohnjournal gebucht wird. Dann beginnen `stammdaten-JJJJ.csv` und die abgelegten Angaben gleich im neuen Format.
 
-## Umsetzung (nach Annahme)
+## Umsetzung
 
-1. `werkzeuge/lohnangaben.py` mit Zusammenführen, Herkunft je Feld und Prüfungen, mit Tests aus ausgedachten Ständen.
-2. `lohnbelege.py`: Ordner mit Stammdaten erkennen, `JJJJ-MM_angaben.yaml` ablegen, `ab_monat` aus dem Stand, Jahreswerte ableiten.
-3. `lohnsteuer.py`: `geburtsjahr` aus dem Geburtsdatum, Warnung bei Widerspruch.
-4. Modul: `ebene` an den Fragen, `kv_zuschuss_monat` an den Rechnernamen angleichen, `rechner.md` um das Format ergänzen, neue Vorlagen.
-5. `vorjahresprobe.py` auf das gemeinsame Zusammenführen umstellen.
-6. `pruefen.py`: kennt `ebene` und prüft die Vorlagen.
-7. Migration der ersten echten Akte nach Abschnitt 8.
+- `werkzeuge/lohnangaben.py`: Zusammenführen, Herkunft je Feld, Prüfungen, abgeleitete Jahreswerte, Prüfung gebuchter Monate. Tests in `werkzeuge/tests/test_lohnangaben.py`.
+- `lohnbelege.py`: führt zusammen, legt `JJJJ-MM_angaben.yaml` ab, nimmt `ab_monat` aus dem Stand, prüft die Weichen aus `fall`.
+- `lohnsteuer.py`: führt beim Aufruf mit einer Monatsdatei zusammen, nimmt das Geburtsjahr aus dem Geburtsdatum und warnt bei Widerspruch. `fall` ist ein bekanntes Feld.
+- `regeln_fuer_fall.py` nimmt den Ordner `angaben/` und liest den jüngsten Stand. `vorjahresprobe.py` führt `aenderungen` Feld für Feld zusammen.
+- `pruefen.py`: `ebene` an Fragen, ohne Angabe ein Hinweis, ein unbekannter Wert ein Fehler.
+- Modul: alle Fragen mit `ebene: stamm`, `kv_zuschuss_monat` heißt jetzt `steuerpflichtiger_kv_zuschuss_monat` wie im Rechner, `rechner.md` mit Abschnitt „Angaben in der Akte“, `SKILL.md` und Verfahrensdokumentation nachgezogen. Die Aktenvorlage bringt `angaben/stammdaten.yaml` mit leeren Feldern statt `vorlage.yaml` mit Musterwerten. Ein nicht ausgefüllter erster Stand wird abgelehnt.
 
-## Offen, zur Abstimmung mit dem Modulpaten
+## Entschieden am 28.12.2026
 
-1. **Keine Jahresdatei.** Reicht es, Anmeldezeitraum und Vorjahres-Lohnsteuer als Stände ab Januar zu führen und den Rest abzuleiten? Oder soll es trotzdem eine kleine `JJJJ.yaml` geben, weil das dem Denken in Jahren näher ist? Empfehlung: keine Jahresdatei.
-2. **Eine Datei oder eine je Stand.** Eine `stammdaten.yaml` mit Liste (Änderungen sieht man im Git-Verlauf und in einem Blick) oder ein Ordner `stammdaten/` mit einer Datei je `ab`? Empfehlung: eine Datei.
-3. **Monat oder Tag.** Reicht `ab` als Monat, mit dem Tagesdatum im `beleg`? Für eine monatliche Abrechnung ändert ein Tag nichts an der Rechnung. Empfehlung: Monat.
-4. **Antworten zum Fall in den Stammdaten.** Sollen `rechtsform`, `beteiligung_prozent` und die übrigen Weichen unter `fall` stehen, damit `lohnbelege.py` die Regeln im Herkunftsvermerk wirklich prüft statt sie festzuschreiben? Empfehlung: ja.
-5. **ELStAM-Abruf als Ereignis.** `elstam_abruf` steht heute in den Stammdatenzeilen des Lohnkontos, jeder neue Abruf wäre dort eine Änderung. Gehört er in die Monatsdatei und als eigene Spalte ins Journal? Empfehlung: Monatsdatei, Lohnkonto prüfen wir bei der Umsetzung gegen den DLS-Standard.
-6. **Zusammengeführte Angaben ablegen.** Soll `lohnbelege.py` je gebuchtem Monat `JJJJ-MM_angaben.yaml` in die Belege schreiben? Das verdoppelt Werte in der Akte, aber als unveränderliches Protokoll, nicht als zweite Quelle. Empfehlung: ja.
-7. **Zeitpunkt der Migration.** Vor der ersten Buchung im neuen Jahr, also vor dem ersten Zahltag? Empfehlung: ja, damit Lohnjournal und Stammdatenzeilen von Anfang an zum neuen Format passen.
+1. **Keine Jahresdatei.** Anmeldezeitraum und Vorjahres-Lohnsteuer sind Stände ab Januar, Jahresarbeitslohn und bisherige sonstige Bezüge werden abgeleitet.
+2. **Eine `stammdaten.yaml`** mit der Liste der Stände, kein Ordner mit einer Datei je Stand.
+3. **`ab` ist ein Monat**, das Tagesdatum steht im `beleg`.
+4. **Antworten zum Fall unter `fall`**, damit die Weichen beim Buchen geprüft werden.
+5. **ELStAM-Abruf in der Monatsdatei.** Im Lohnkonto bleibt er bei den Stammdaten, wie es der DLS-Standard verlangt (Abschnitt 3).
+6. **Zusammengeführte Angaben werden abgelegt**, als `JJJJ-MM_angaben.yaml` neben den Belegen.
+7. **Migration vor der ersten Buchung** im neuen Format, also vor dem ersten Zahltag 2027.
+
+## Offen
+
+- Ein gemeinsames Profil für Arbeitgeber und Arbeitnehmer über mehrere Akten (0003). Erst mit dem zweiten Modul, das es braucht.
+- Arbeitslohn aus einem früheren Dienstverhältnis im selben Jahr leitet das Werkzeug nicht ab. Dann `jahresarbeitslohn` selbst eintragen.

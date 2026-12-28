@@ -39,12 +39,13 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import lohnkonto as lk  # noqa: E402
 from herkunft import provenance  # noqa: E402
+from lohnangaben import protocol, resolve, rule_answers  # noqa: E402
 from lohnsteuer import InputError, Result, compute, warning_block  # noqa: E402
+from pruefen import Module  # noqa: E402
 
 D0 = Decimal("0.00")
 MODULE_DIR = Path(__file__).resolve().parent.parent / "module" / "lohnsteuer-anmeldung"
@@ -53,6 +54,36 @@ RHYTHM_RULE = {
     "quartal": "anmeldung_vierteljaehrlich",
     "jahr": "anmeldung_jaehrlich",
 }
+
+
+# Switches of the module checked against the answers in fall (entscheidungen/0010).
+SWITCHES = ("beherrschend", "modul_passt")
+
+
+def switch_warnings(data: dict) -> list[str]:
+    """Check the switches when stammdaten carry the answers under fall.
+
+    A switch that does not apply stops the run, an open one gives a warning.
+    Without fall (old input format) nothing is checked, as before.
+    """
+    if not data.get("fall"):
+        return []
+    module = Module(MODULE_DIR)
+    answers = rule_answers(data)
+    out = []
+    for rid in SWITCHES:
+        state = module.state(rid, answers)
+        if state is False:
+            raise InputError(
+                f"Regel {rid} trifft laut stammdaten.yaml (fall) nicht zu. "
+                "Das Modul rechnet diesen Fall nicht, bitte ein Steuerbüro fragen."
+            )
+        if state is None:
+            missing = module.missing_fields(module.rules[rid]["wenn"], answers, (rid,))
+            out.append(
+                f"Regel {rid} nicht prüfbar, unter fall fehlt: {', '.join(missing)}"
+            )
+    return out
 
 
 def provenance_note(data: dict, results: list[Result]) -> str:
@@ -427,10 +458,13 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     source, target = Path(opts["pos"][0]), Path(opts["pos"][1])
-    data = yaml.safe_load(source.read_text())
-    data = data.get("abrechnung", data)
     try:
+        resolved = resolve(source, target)
+        data = resolved.data
         results = compute(data)
+        for r in results:
+            r.notes.extend(resolved.notes)
+            r.warnings.extend(switch_warnings(data))
         rec = lk.master_record(data)
         zahltag = opts["zahltag"] or data.get("zahltag")
         pay_date = (
@@ -482,7 +516,17 @@ def main(argv: list[str]) -> int:
                     lk.append(
                         mpath,
                         lk.MASTER_COLUMNS,
-                        [{**rec, "aend_zahl": str(change), "ab_monat": first_month}],
+                        [
+                            {
+                                **rec,
+                                "aend_zahl": str(change),
+                                # the state's first month, within this year's file
+                                "ab_monat": min(
+                                    max(resolved.master_since or first_month, f"{y}-01"),
+                                    first_month,
+                                ),
+                            }
+                        ],
                     )
                     written.append(mpath)
             for r in (r for r in results if r.month[:4] == y):
@@ -520,6 +564,12 @@ def main(argv: list[str]) -> int:
                         {**x, "erfasst": "", "nr": ""} for x in rows
                     ]
                 filings.setdefault(filing, []).extend(r.notes)
+                inputs = target / (
+                    f"{r.month}_angaben.yaml" if count == 1 else f"{r.month}_korrektur-{count}_angaben.yaml"
+                )
+                if not draft or count == 1:
+                    inputs.write_text(protocol(resolved, r.month))
+                    written.append(inputs)
                 if count == 1:
                     slip = target / f"{r.month}_verdienstabrechnung.md"
                     slip.write_text(pay_slip(data, r, amounts, draft, warnings) + origin)

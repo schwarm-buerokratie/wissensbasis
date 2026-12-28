@@ -42,6 +42,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
+from lohnangaben import overlay  # noqa: E402
 from lohnsteuer import InputError, compute_month  # noqa: E402
 from pruefen import Module  # noqa: E402
 
@@ -548,9 +549,11 @@ def inputs_for(base: dict, month: str) -> dict:
         for k, v in base.items()
         if k not in {"monate", "aenderungen", "aus_ergebnis", "monat"}
     }
+    # Groups such as arbeitnehmer are merged field by field, as for
+    # stammdaten.yaml (lohnangaben.py, entscheidungen/0010).
     for since, change in sorted((base.get("aenderungen") or {}).items()):
         if str(since) <= month:
-            data.update(change)
+            overlay(data, {}, change, "")
     return data
 
 

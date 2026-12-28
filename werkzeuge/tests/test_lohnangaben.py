@@ -1,0 +1,286 @@
+"""Tests for lohnangaben.py (entscheidungen/0010) with invented values.
+
+Run: uv run --with pytest --with pyyaml pytest werkzeuge/tests
+"""
+
+from __future__ import annotations
+
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+import yaml
+
+TOOLS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(TOOLS))
+import lohnangaben as la  # noqa: E402
+import lohnbelege  # noqa: E402
+import lohnkonto as lk  # noqa: E402
+import regeln_fuer_fall  # noqa: E402
+import vorjahresprobe  # noqa: E402
+from lohnsteuer import compute_month  # noqa: E402
+
+EXAMPLE = TOOLS.parent / "module" / "lohnsteuer-anmeldung" / "beispiel-abrechnung.yaml"
+TEMPLATE = (
+    TOOLS.parent
+    / "module"
+    / "lohnsteuer-anmeldung"
+    / "akte-vorlage"
+    / "angaben"
+    / "stammdaten.yaml"
+)
+FALL = {
+    "rechtsform": "ug",
+    "beteiligung_prozent": 100,
+    "weitere_beschaeftigte": "nein",
+    "rentenversicherungspflichtig": "nein",
+    "sonderverguetungen": "nein",
+    "tantieme": "ja",
+    "lohnsteuer_vorjahr": 9000,
+}
+
+
+def first_state() -> dict:
+    data = yaml.safe_load(EXAMPLE.read_text())
+    for k in ("monat", "zahltag", "elstam_abruf", "geburtsjahr"):
+        data.pop(k)
+    return {
+        "ab": "2027-01",
+        "beleg": "Vertrag, ELStAM-Abruf",
+        "fall": dict(FALL),
+        **data,
+    }
+
+
+def write_case(tmp: Path, *later: dict, months=("2027-01",)) -> Path:
+    angaben = tmp / "akte" / "angaben"
+    angaben.mkdir(parents=True)
+    (angaben / "stammdaten.yaml").write_text(
+        yaml.safe_dump({"staende": [first_state(), *later]}, allow_unicode=True)
+    )
+    for m in months:
+        month(angaben, m)
+    return angaben
+
+
+def month(angaben: Path, m: str, **extra) -> Path:
+    path = angaben / f"{m}.yaml"
+    path.write_text(
+        yaml.safe_dump({"monat": m, "zahltag": f"{m}-28", **extra}, allow_unicode=True)
+    )
+    return path
+
+
+def book(angaben: Path, m: str) -> int:
+    return lohnbelege.main(
+        [str(angaben / f"{m}.yaml"), str(angaben.parent / "belege" / m[:4])]
+    )
+
+
+def test_merge_equals_flat_example(tmp_path: Path):
+    angaben = write_case(tmp_path)
+    month(angaben, "2027-01", elstam_abruf="2027-01-07")
+    r = la.resolve(angaben / "2027-01.yaml")
+    flat = yaml.safe_load(EXAMPLE.read_text())
+    assert (
+        compute_month(r.data, "2027-01").wage_tax
+        == compute_month(flat, "2027-01").wage_tax
+    )
+    assert r.data["arbeitnehmer"] == flat["arbeitnehmer"]
+    assert r.origin["steuerklasse"].startswith("stammdaten ab 2027-01")
+    assert r.origin["zahltag"] == "2027-01.yaml"
+
+
+def test_later_state_changes_one_field_of_a_group(tmp_path: Path):
+    angaben = write_case(
+        tmp_path,
+        {"ab": "2027-04", "beleg": "Umzug", "arbeitnehmer": {"ort": "Leipzig"}},
+        months=("2027-03", "2027-04"),
+    )
+    march = la.resolve(angaben / "2027-03.yaml").data
+    april = la.resolve(angaben / "2027-04.yaml")
+    assert march["arbeitnehmer"]["ort"] == "Dresden"
+    assert april.data["arbeitnehmer"]["ort"] == "Leipzig"
+    assert april.data["arbeitnehmer"]["nachname"] == "Muster"
+    assert "Umzug" in april.origin["arbeitnehmer.ort"]
+    assert april.master_since == "2027-04"
+
+
+def test_abweichend_only_in_its_month(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-02",))
+    month(angaben, "2027-01", abweichend={"bruttolohn_monat": 2500})
+    assert la.resolve(angaben / "2027-01.yaml").data["bruttolohn_monat"] == 2500
+    assert la.resolve(angaben / "2027-02.yaml").data["bruttolohn_monat"] == 5000
+
+
+@pytest.mark.parametrize(
+    "later, extra, message",
+    [
+        ({"ab": "2027-03", "steuerklasse": 3}, {}, "beleg"),
+        ({"ab": "2027-01", "beleg": "x", "steuerklasse": 3}, {}, "zwei Stände"),
+        ({"ab": "2027-3", "beleg": "x"}, {}, "JJJJ-MM"),
+        (None, {"steuerklasse": 3}, "gehört in stammdaten.yaml"),
+        (None, {"monate": ["2027-01"]}, "genau einen"),
+    ],
+)
+def test_rejects_what_looks_wrong(tmp_path: Path, later, extra, message):
+    angaben = write_case(tmp_path, *([later] if later else []))
+    month(angaben, "2027-01", **extra)
+    with pytest.raises(la.AngabenError, match=message):
+        la.resolve(angaben / "2027-01.yaml")
+
+
+def test_template_is_rejected_until_filled(tmp_path: Path):
+    angaben = tmp_path / "angaben"
+    angaben.mkdir()
+    (angaben / "stammdaten.yaml").write_text(TEMPLATE.read_text())
+    month(angaben, "2027-01")
+    with pytest.raises(la.AngabenError):
+        la.resolve(angaben / "2027-01.yaml")
+
+
+def test_flat_file_without_stammdaten_unchanged():
+    r = la.resolve(EXAMPLE)
+    assert r.flat
+    assert r.data == yaml.safe_load(EXAMPLE.read_text())
+
+
+def test_elstam_retrieval_carries_forward(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-02", "2027-03"))
+    month(angaben, "2027-01", elstam_abruf="2027-01-07")
+    month(angaben, "2027-03", elstam_abruf="2027-03-04")
+    feb = la.resolve(angaben / "2027-02.yaml")
+    assert str(feb.data["elstam_abruf"]) == "2027-01-07"
+    assert feb.origin["elstam_abruf"] == "2027-01.yaml"
+    assert la.resolve(angaben / "2027-03.yaml").master_since == "2027-03"
+
+
+def test_birth_year_from_birth_date():
+    flat = yaml.safe_load(EXAMPLE.read_text())
+    without = {k: v for k, v in flat.items() if k != "geburtsjahr"}
+    old = {**flat, "geburtsjahr": 1950}
+    old_by_date = {
+        **without,
+        "arbeitnehmer": {**flat["arbeitnehmer"], "geburtsdatum": "1950-05-01"},
+    }
+    assert (
+        compute_month(without, "2027-01").pap_inputs
+        == compute_month(flat, "2027-01").pap_inputs
+    )
+    assert compute_month(old_by_date, "2027-01").pap_inputs.get("ALTER1") == 1
+    assert any("geburtsjahr" in w for w in compute_month(old, "2027-01").warnings)
+
+
+def test_annual_values_from_journal_and_states(tmp_path: Path):
+    months = [f"2027-{m:02d}" for m in range(1, 9)]
+    angaben = write_case(
+        tmp_path,
+        {
+            "ab": "2027-07",
+            "beleg": "Gesellschafterbeschluss",
+            "bruttolohn_monat": 5500.00,
+        },
+        months=months,
+    )
+    for m in months:
+        assert book(angaben, m) == 0
+    bonus = month(
+        angaben,
+        "2027-09",
+        sonstiger_bezug={"bezeichnung": "Tantieme 2026", "betrag": 3000},
+    )
+    sb = la.resolve(bonus).data["sonstiger_bezug"]
+    # six months at 5000 and two at 5500 booked, September to December at 5500
+    assert sb["jahresarbeitslohn"] == Decimal("63000.00")
+    assert sb["bisherige_sonstige_bezuege"] == Decimal("0.00")
+    assert book(angaben, "2027-09") == 0
+    month(angaben, "2027-10")
+    assert book(angaben, "2027-10") == 0
+    second = month(
+        angaben, "2027-11", sonstiger_bezug={"bezeichnung": "Prämie", "betrag": 500}
+    )
+    sb2 = la.resolve(second).data["sonstiger_bezug"]
+    assert sb2["bisherige_sonstige_bezuege"] == Decimal("3000.00")
+    assert sb2["jahresarbeitslohn"] == Decimal("66000.00")
+
+
+def test_unbooked_months_estimated_with_note(tmp_path: Path):
+    angaben = write_case(tmp_path)
+    bonus = month(
+        angaben, "2027-03", sonstiger_bezug={"bezeichnung": "Tantieme", "betrag": 1000}
+    )
+    r = la.resolve(bonus)
+    assert r.data["sonstiger_bezug"]["jahresarbeitslohn"] == Decimal("60000.00")
+    assert any("2027-01, 2027-02 nicht im Lohnjournal" in n for n in r.notes)
+
+
+def test_explicit_annual_value_wins(tmp_path: Path):
+    angaben = write_case(tmp_path)
+    bonus = month(
+        angaben,
+        "2027-03",
+        sonstiger_bezug={
+            "bezeichnung": "Tantieme",
+            "betrag": 1000,
+            "jahresarbeitslohn": 40000,
+        },
+    )
+    r = la.resolve(bonus)
+    assert r.data["sonstiger_bezug"]["jahresarbeitslohn"] == 40000
+    assert "abgeleitet" not in r.origin.get("sonstiger_bezug.jahresarbeitslohn", "")
+
+
+def test_booking_writes_protocol_and_state_month(tmp_path: Path):
+    angaben = write_case(
+        tmp_path,
+        {"ab": "2027-02", "beleg": "ELStAM-Abruf, Kind", "kinderfreibetraege": 0.5},
+        months=("2027-01", "2027-02"),
+    )
+    belege = angaben.parent / "belege" / "2027"
+    assert book(angaben, "2027-01") == 0
+    assert book(angaben, "2027-02") == 0
+    protocol = yaml.safe_load((belege / "2027-02_angaben.yaml").read_text())
+    assert protocol["angaben"]["kinderfreibetraege"] == 0.5
+    assert "Kind" in protocol["herkunft"]["kinderfreibetraege"]
+    rows = lk.read(belege / "stammdaten-2027.csv")
+    assert [r["ab_monat"] for r in rows] == ["2027-01", "2027-02"]
+
+
+def test_retroactive_state_flags_booked_months(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02", "2027-03"))
+    assert book(angaben, "2027-01") == 0
+    assert book(angaben, "2027-02") == 0
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"].append(
+        {"ab": "2027-02", "beleg": "ELStAM rückwirkend", "steuerklasse": 3}
+    )
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    notes = la.resolve(angaben / "2027-03.yaml").notes
+    assert any("2027-02" in n and "--korrektur" in n for n in notes)
+    assert not any("2027-01" in n for n in notes if "passen nicht" in n)
+
+
+def test_switch_from_fall_stops_booking(tmp_path: Path):
+    angaben = write_case(tmp_path)
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"][0]["fall"].update(beteiligung_prozent=30, sperrminoritaet="nein")
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    assert book(angaben, "2027-01") == 1
+    assert not (angaben.parent / "belege" / "2027" / "lohnjournal-2027.csv").exists()
+
+
+def test_rules_read_answers_from_stammdaten(tmp_path: Path):
+    angaben = write_case(tmp_path)
+    answers = regeln_fuer_fall.load_answers(angaben)
+    assert answers["beteiligung_prozent"] == 100
+    assert answers["krankenversicherung"] == "privat"
+    assert "fall" not in answers
+
+
+def test_vorjahresprobe_merges_groups_field_by_field():
+    base = yaml.safe_load(EXAMPLE.read_text())
+    base["aenderungen"] = {"2027-05": {"arbeitnehmer": {"ort": "Leipzig"}}}
+    data = vorjahresprobe.inputs_for(base, "2027-06")
+    assert data["arbeitnehmer"]["ort"] == "Leipzig"
+    assert data["arbeitnehmer"]["nachname"] == "Muster"

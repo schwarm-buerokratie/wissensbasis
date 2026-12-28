@@ -63,6 +63,8 @@ REQUIRED_KEYS = {
     "begruendung": ["id", "these", "schritte"],
 }
 RULE_STATUS = {"belegt", "ausgelegt", "vermutet"}
+# Where an answer lives in the case file: stammdaten.yaml or the month file (entscheidungen/0010)
+FIELD_LEVELS = {"stamm", "monat"}
 # A switch decides the branch; checked more strictly (entscheidungen/0008)
 RULE_ROLES = {"weiche"}
 # Kinds of sources, ranked as in entscheidungen/0006 section 2, plus technical ones
@@ -170,6 +172,13 @@ class Module:
         for fid, field in self.fields.items():
             if field["typ"] == "auswahl" and not field.get("optionen"):
                 self.errors.append(f"frage {fid}: auswahl ohne optionen")
+            # Level of the answer in the case file (entscheidungen/0010)
+            if "ebene" not in field:
+                self.hints.append(f"frage {fid}: ohne ebene (stamm oder monat)")
+            elif field["ebene"] not in FIELD_LEVELS:
+                self.errors.append(
+                    f"frage {fid}: ebene '{field['ebene']}' nicht in {sorted(FIELD_LEVELS)}"
+                )
 
     def _check_sources(self) -> None:
         for qid, src in self.blocks["quelle"].items():

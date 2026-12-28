@@ -14,9 +14,9 @@ Vorlage aus dem Modul `lohnsteuer-anmeldung`. Ausfüllen, wo `<...>` steht, und 
 
 ## 2. Anwenderdokumentation: Ablauf je Monat
 
-1. ELStAM in Mein ELSTER prüfen (Arbeitgeberbereich), bei Änderung die Eingabedatei anpassen.
-2. Eingabedatei `angaben/JJJJ-MM.yaml` aus dem Vormonat kopieren, Monat und Zahltag setzen.
-3. `uv run werkzeuge/lohnbelege.py angaben/JJJJ-MM.yaml belege/JJJJ` im Repository `wissensbasis` aufrufen. Das Skript rechnet nach dem amtlichen Programmablaufplan und hängt die Buchung an das Lohnjournal an.
+1. ELStAM in Mein ELSTER prüfen (Arbeitgeberbereich). Bei einer Änderung in `angaben/stammdaten.yaml` einen neuen Stand mit `ab` und `beleg` anhängen, alte Stände bleiben stehen.
+2. Monatsdatei `angaben/JJJJ-MM.yaml` mit Monat und Zahltag anlegen, dazu nur, was diesen Monat betrifft (Tantieme, Datum eines neuen ELStAM-Abrufs).
+3. `uv run werkzeuge/lohnbelege.py angaben/JJJJ-MM.yaml belege/JJJJ` im Repository `wissensbasis` aufrufen. Das Skript führt Stammdaten und Monatsdatei zusammen, rechnet nach dem amtlichen Programmablaufplan, hängt die Buchung an das Lohnjournal an und legt die verwendeten Angaben als `JJJJ-MM_angaben.yaml` neben die Belege.
 4. Gehalt in Höhe der Auszahlung laut Verdienstabrechnung überweisen.
 5. Werte der Ausfüllhilfe in Mein ELSTER übertragen, Lohnsteuer-Anmeldung bis zum 10. des Folgemonats absenden und die Steuer zahlen.
 6. Übertragungsprotokoll aus ELSTER als PDF nach `belege/JJJJ/` legen.

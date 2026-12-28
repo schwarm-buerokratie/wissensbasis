@@ -4,9 +4,10 @@
 # ///
 """Select the rules of a module that matter for one case (entscheidungen/0008).
 
-Usage: uv run werkzeuge/regeln_fuer_fall.py module/<id> [angaben.yaml] [--json]
+Usage: uv run werkzeuge/regeln_fuer_fall.py module/<id> [angaben.yaml | <akte>/angaben] [--json]
 
-Reads the answers known so far (a file from the case file, a partial file while
+Reads the answers known so far (the newest state in <akte>/angaben/stammdaten.yaml,
+with the group fall, or a file from the case file, a partial file while
 asking, or a test case with `angaben:`) and evaluates every rule three-valued:
 applies, does not apply, or open because a field is missing. Switches
 (`rolle: weiche`) come first; the rules of the branch are listed only once all
@@ -34,6 +35,11 @@ STATE_WORDS = {True: "trifft zu", False: "trifft nicht zu", None: "offen"}
 def load_answers(path: Path | None) -> dict:
     if path is None:
         return {}
+    if path.is_dir() or path.name == "stammdaten.yaml":
+        # newest state of the case file's master data (entscheidungen/0010)
+        from lohnangaben import latest_answers
+
+        return latest_answers(path if path.is_dir() else path.parent)
     data = yaml.safe_load(path.read_text()) or {}
     if isinstance(data.get("angaben"), dict):
         data = data["angaben"]

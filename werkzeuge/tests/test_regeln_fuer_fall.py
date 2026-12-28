@@ -26,7 +26,7 @@ FULL = {
     "elster_zertifikat": "ja",
     "elstam_angemeldet": "ja",
     "krankenversicherung": "privat",
-    "kv_zuschuss_monat": 0,
+    "steuerpflichtiger_kv_zuschuss_monat": 0,
 }
 
 
