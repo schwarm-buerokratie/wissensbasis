@@ -713,3 +713,18 @@ def test_flow_chart_2023_corrected_and_only_until_june():
     assert lohnsteuer.compute_month(data, "2023-06").wage_tax < lohnsteuer.euro(original.getLstlzz())
     with pytest.raises(lohnsteuer.InputError, match="nur bis 2023-06"):
         lohnsteuer.compute_month(data, "2023-07")
+
+
+def test_disguised_scenario_rules():
+    import pruefen
+
+    ok = {"id": "x", "ausgedacht": False, "herkunft": "verfremdet", "zugestimmt": True,
+          "ablauf": [{"stand": {"ab": "2026-01", "bruttolohn_monat": 4500, "pkv_basisbeitrag_monat": 0}},
+                     {"neuer_pap": {"jahr": 2027}}, {"abrechnen": "2026-07"}],
+          "erwartet": {"lohnsteuer_je_monat": {"2026-07": 612.33}}}
+    assert pruefen.disguise_problems(ok) == []
+    bad = {**ok, "ablauf": [{"stand": {"ab": "2026-01", "bruttolohn_monat": 4512.5,
+                                       "pkv_basisbeitrag_monat": 395,
+                                       "beleg": "ELStAM-Abruf vom 05.07.2026"}}]}
+    problems = " ".join(pruefen.disguise_problems(bad))
+    assert "Betrag mit Cent" in problems and "nicht auf 10" in problems and "Tagesdatum" in problems

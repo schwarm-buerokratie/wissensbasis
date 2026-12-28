@@ -45,6 +45,50 @@ PERSONAL_PATTERNS = {
         r"\b\d{2}/\d{2}/\d\.\d{6}\.\d\b|\b\d{8}[A-Z]\d{3}\b"
     ),
 }
+# Inputs of a disguised scenario (0013 Abschnitt 4): day dates and amounts
+# with cents would carry real values; money is rounded to whole tens.
+DAY_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})\b")
+CENTS = re.compile(r"\d,\d{2}\b")
+ROUND_TO = 10
+# field names that hold money (rechner.md), not years or counts
+MONEY_KEY = re.compile(r"betrag|lohn|beitrag|zuschuss|tantieme|vorjahr|freibetrag|_monat$")
+
+
+def walk(value, path=""):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from walk(v, f"{path}.{k}" if path else str(k))
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from walk(v, f"{path}[{i}]")
+    else:
+        yield path, value
+
+
+def disguise_problems(block: dict) -> list[str]:
+    """Day dates anywhere, cents and unround money in the steps (ablauf).
+
+    Expected amounts (erwartet) may have cents: they come from the BMF interface
+    for the replaced inputs, not from the case.
+    """
+    out = []
+    for path, value in walk(block):
+        if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+            text = str(value)
+            if DAY_DATE.search(text):
+                out.append(f"{path}: Tagesdatum, nur Monat erlaubt")
+    for path, value in walk(block.get("ablauf", []), "ablauf"):
+        if isinstance(value, bool):
+            continue
+        if isinstance(value, float) and value != int(value):
+            out.append(f"{path}: Betrag mit Cent")
+        elif isinstance(value, str) and CENTS.search(value) and not re.search(r"\d,00\b", value):
+            out.append(f"{path}: Betrag mit Cent")
+        elif isinstance(value, (int, float)) and MONEY_KEY.search(path.rsplit(".", 1)[-1]) and value % ROUND_TO:
+            out.append(f"{path}: Betrag nicht auf {ROUND_TO} € gerundet")
+    return out
+
+
 BLOCK = re.compile(r"^```yaml schwarm:(\w+)\n(.*?)^```", re.M | re.S)
 CONDITION = re.compile(r"^(\w+)\s*(<=|>=|==|!=|<|>|\bin\b)\s*(.+)$")
 REQUIRED_META = ["id", "titel", "art", "reifegrad", "stand"]
@@ -205,6 +249,7 @@ class Module:
                 for cond in iter_conditions(gap["wann"]):
                     self._check_condition(f"luecke {gid}", cond)
         self._check_coverage()
+        self._check_scenarios()
         self._check_documents()
         for fid, field in self.fields.items():
             if field["typ"] == "auswahl" and not field.get("optionen"):
@@ -446,6 +491,28 @@ class Module:
             for gid in block.get("luecken") or []:
                 if gid not in self.blocks["luecke"]:
                     self.errors.append(f"{where}: Lücke '{gid}' nicht in luecken.md")
+
+    def _check_scenarios(self) -> None:
+        """Real cases may enter the repository only disguised (entscheidungen/0013)."""
+        for sid, block in self.blocks["szenario"].items():
+            where = f"szenario {sid}"
+            made_up = block.get("ausgedacht")
+            origin = block.get("herkunft")
+            if made_up is True:
+                if origin is not None:
+                    self.errors.append(f"{where}: herkunft nur bei ausgedacht: false")
+                continue
+            if made_up is not False:
+                self.errors.append(f"{where}: ausgedacht muss true oder false sein")
+                continue
+            if origin != "verfremdet":
+                self.errors.append(
+                    f"{where}: ausgedacht: false nur mit herkunft: verfremdet, echte Werte bleiben in der Akte"
+                )
+                continue
+            if block.get("zugestimmt") is not True:
+                self.errors.append(f"{where}: ohne Zustimmung der Person (zugestimmt: true)")
+            self.errors += [f"{where}: {e}" for e in disguise_problems(block)]
 
     def _check_condition(self, where: str, cond: str) -> None:
         match = CONDITION.match(str(cond))
