@@ -569,23 +569,28 @@ def test_dls_retroactive_change_as_in_bzst_example_1_2(tmp_path: Path):
 
 
 def test_correction_across_the_year_in_both_years_and_one_filing(tmp_path: Path):
-    """December 2026 corrected in February 2027 (BZSt example 2, DLS FAQ Nr. 11)."""
+    """2026 corrected in February 2027 (BZSt example 2, DLS FAQ Nr. 11): after the
+    year end as a whole year on the Jahresarbeitslohn, booked to December."""
     import lohn_dls
 
-    angaben = write_case(tmp_path, months=("2026-12", "2027-01", "2027-02"))
+    year = tuple(f"2026-{i:02d}" for i in range(1, 13))
+    angaben = write_case(tmp_path, months=(*year, "2027-01", "2027-02"))
     stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
-    stamm["staende"][0]["ab"] = "2026-12"
+    stamm["staende"][0]["ab"] = "2026-01"
     (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
     belege = angaben.parent / "belege"
-    assert book(angaben, "2026-12") == 0
-    assert book(angaben, "2027-01") == 0
-    add_state(angaben, {"ab": "2026-12", "beleg": "ELStAM Februar, Kind", "kinderfreibetraege": 1.0})
-    args = [str(angaben / "2026-12.yaml"), str(belege / "2026"), "--korrektur", "--anmeldung", "2027-02"]
-    # § 41c Abs. 3 EStG: after the end of the year only after an explicit check
-    assert lohnbelege.main(args + ["--aenderungen-bestaetigt"]) == 1
+    for m in (*year, "2027-01"):
+        assert book(angaben, m) == 0
+    add_state(angaben, {"ab": "2026-01", "beleg": "ELStAM Februar, PKV-Beitrag gesenkt", "pkv_basisbeitrag_monat": 300})
     for m in ("2026-12", "2027-01"):
         args = [str(angaben / f"{m}.yaml"), str(belege / m[:4]), "--korrektur", "--anmeldung", "2027-02"]
-        assert lohnbelege.main(args + ["--aenderungen-bestaetigt", "--trotz-warnung"]) == 0
+        assert lohnbelege.main(args + ["--aenderungen-bestaetigt"]) == 0
+    # § 41c Abs. 3 EStG: 2026 is corrected as a year, one slip, and not again
+    assert (belege / "2026" / "2026_jahreskorrektur-1.md").exists()
+    assert not (belege / "2026" / "2026-12_korrektur-2.md").exists()
+    rows = [r for r in lk.read(belege / "2026" / "lohnjournal-2026.csv") if r["bemerkung"].startswith("Jahreskorrektur")]
+    assert rows and all(Decimal(r["betrag"]) > 0 for r in rows if r["la_nr"] in lk.TAXES)
+    assert la.stale_months(angaben, lk.read(belege / "2026" / "lohnjournal-2026.csv"), "2027-02") == []
     assert book(angaben, "2027-02") == 0
     assert not (belege / "2026" / "2027-02_ausfuellhilfe.md").exists()
     journal = lk.read(belege / "2026" / "lohnjournal-2026.csv") + lk.read(
@@ -595,6 +600,7 @@ def test_correction_across_the_year_in_both_years_and_one_filing(tmp_path: Path)
     aid = (belege / "2027" / "2027-02_ausfuellhilfe.md").read_text()
     church = f"{sums['9020']:.2f}".replace(".", ",")
     assert f"| Evangelische Kirchensteuer | 61 | {church} |" in aid
+    assert "| 2026 |" in aid and "| 2027 |" in aid  # tax of both years shown apart
     for y in ("2026", "2027"):
         assert lohn_dls.main([str(belege / y), y, str(tmp_path / "dls")]) == 0
     assert "2026;12;2027;2;2" in dls_keys(tmp_path / "dls" / "2027" / "arbeitnehmerstammdaten.csv")
@@ -728,3 +734,40 @@ def test_disguised_scenario_rules():
                                        "beleg": "ELStAM-Abruf vom 05.07.2026"}}]}
     problems = " ".join(pruefen.disguise_problems(bad))
     assert "Betrag mit Cent" in problems and "nicht auf 10" in problems and "Tagesdatum" in problems
+
+
+def test_year_end_refund_certificate_and_changed_wage(tmp_path: Path, capsys):
+    """§ 41c Abs. 3 und 4 EStG: no refund after the year end, nothing after the
+    Lohnsteuerbescheinigung, a changed wage only if it was paid in the year."""
+    year = tuple(f"2026-{i:02d}" for i in range(1, 13))
+    angaben = write_case(tmp_path, months=(*year, "2027-01"))
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"][0]["ab"] = "2026-01"
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    belege = angaben.parent / "belege"
+    for m in year:
+        assert book(angaben, m) == 0
+    journal = belege / "2026" / "lohnjournal-2026.csv"
+    before = len(lk.read(journal))
+    correct = [str(angaben / "2026-03.yaml"), str(belege / "2026"), "--korrektur",
+               "--anmeldung", "2027-01", "--aenderungen-bestaetigt"]
+
+    add_state(angaben, {"ab": "2026-01", "beleg": "PKV höher", "pkv_basisbeitrag_monat": 900})
+    capsys.readouterr()
+    assert lohnbelege.main(correct) == 0
+    assert "§ 42b" in capsys.readouterr().out
+    assert len(lk.read(journal)) == before  # nothing refunded
+    assert la.stale_months(angaben, lk.read(journal), "2027-01") == []  # settled as computed
+
+    add_state(angaben, {"ab": "2026-01", "beleg": "PKV niedriger", "pkv_basisbeitrag_monat": 100})
+    (belege / "2026" / "lohnsteuerbescheinigung-2026.yaml").write_text("uebermittelt: 2027-01-20\n")
+    assert lohnbelege.main(correct) == 1
+    assert "§ 41c Abs. 4" in capsys.readouterr().out
+    (belege / "2026" / "lohnsteuerbescheinigung-2026.yaml").unlink()
+
+    add_state(angaben, {"ab": "2026-01", "beleg": "Zuschuss fehlte", "steuerpflichtiger_kv_zuschuss_monat": 100})
+    assert lohnbelege.main(correct) == 1
+    assert "--lohn-im-jahr-gezahlt" in capsys.readouterr().out
+    assert lohnbelege.main(correct + ["--lohn-im-jahr-gezahlt"]) == 0
+    rows = [r for r in lk.read(journal) if r["bemerkung"].startswith("Jahreskorrektur")]
+    assert {"1010", "9000"} <= {r["la_nr"] for r in rows}

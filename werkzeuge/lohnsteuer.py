@@ -415,6 +415,71 @@ def compute_month(data: dict, month: str) -> Result:
     return result
 
 
+# Features that decide the tax table; a correction after the year end needs
+# them to be the same in every month of the year (see compute_year).
+YEAR_UNIFORM = ("STKL", "ZKF", "R", "KRV", "PKV", "KVZ", "PVZ", "PVS", "PVA", "ALV", "ALTER1", "AJAHR")
+
+
+@dataclass
+class YearResult:
+    year: int
+    months: list[str]
+    wage: Decimal  # Jahresarbeitslohn: taxable wage of the months plus sonstige Bezüge
+    wage_tax: Decimal
+    solidarity: Decimal
+    church_tax: Decimal
+    church: str  # keine, ev or rk
+
+
+def compute_year(datas: dict[str, dict], year: int) -> YearResult:
+    """Jahreslohnsteuer on the Jahresarbeitslohn of the booked months (§ 41c Abs. 3
+    Satz 2 EStG, R 41c.1 Abs. 6 LStR), for a correction after the year end.
+
+    The flow chart runs once with the annual payroll period (LZZ 1). Wage,
+    allowances and sonstige Bezüge are summed; the PKV contributions, which the
+    flow chart takes as monthly amounts times twelve, enter as their sum over the
+    booked months divided by twelve. Features that select the table must be the
+    same all year, otherwise the year needs a person who knows § 42b (Lücke
+    korrektur-nach-jahresende).
+    """
+    if year not in PAP_FOR_YEAR:
+        raise InputError(f"Für {year} ist kein Programmablaufplan hinterlegt")
+    months = sorted(datas)
+    inputs, bonus = [], 0
+    for m in months:
+        data = {k: v for k, v in datas[m].items() if k != "sonstiger_bezug"}
+        inputs.append(pap_inputs(data, year))
+        sb = datas[m].get("sonstiger_bezug")
+        if isinstance(sb, dict) and "betrag" in sb:
+            bonus += cents(sb["betrag"])
+    differ = [k for k in YEAR_UNIFORM if len({str(p.get(k)) for p in inputs}) > 1]
+    lands = {datas[m].get("bundesland") for m in months}
+    if differ or len(lands) > 1:
+        raise InputError(
+            f"Steuermerkmale ändern sich im Jahr {year} ({', '.join(differ or ['bundesland'])}). "
+            "Die Jahreslohnsteuer dafür rechnet das Werkzeug nicht (Lücke korrektur-nach-jahresende)."
+        )
+    p = dict(inputs[0])
+    p["LZZ"] = 1
+    p["RE4"] = sum(x["RE4"] for x in inputs) + bonus
+    p["LZZFREIB"] = sum(x["LZZFREIB"] for x in inputs)
+    p["LZZHINZU"] = sum(x["LZZHINZU"] for x in inputs)
+    for key in ("PKPV", "PKPVAGZ"):
+        if key in p:
+            p[key] = Decimal(sum(x.get(key, 0) for x in inputs)) / 12
+    pap_class, _ = PAP_FOR_YEAR[year]
+    calc = pap_class(**p)
+    calc.MAIN()
+    church = str(datas[months[-1]].get("kirchensteuer", "keine"))
+    church_tax = Decimal("0.00")
+    if p["R"]:
+        rate = 8 if datas[months[-1]].get("bundesland") in CHURCH_RATE_8 else 9
+        church_tax = (euro(calc.getBk()) * rate / 100).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    return YearResult(
+        year, months, euro(p["RE4"]), euro(calc.getLstlzz()), euro(calc.getSolzlzz()), church_tax, church
+    )
+
+
 def months_of(data: dict) -> list[str]:
     months = data.get("monate") or ([data["monat"]] if "monat" in data else [])
     if not months:

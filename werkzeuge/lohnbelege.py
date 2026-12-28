@@ -25,6 +25,14 @@ Options:
   --trotz-warnung        book although the input file has unknown fields;
                          slips, fill-in aid and journal get a note saying so
 
+A correction whose filing falls into a later year corrects the whole past
+year after § 41c Abs. 3 EStG: Jahreslohnsteuer on the Jahresarbeitslohn,
+more tax is withheld at the next payment, less tax is not refunded (only in
+the Lohnsteuer-Jahresausgleich, § 42b EStG). It is refused once
+lohnsteuerbescheinigung-JJJJ.yaml (uebermittelt: JJJJ-MM-TT) lies beside the
+journal of that year. A changed wage of the past year stops it, unless
+--lohn-im-jahr-gezahlt says the wage was paid then and only entered wrong.
+
 Writes into ZIELORDNER:
   stammdaten-JJJJ.csv           master data, one row per change (append only)
   lohnjournal-JJJJ.csv          wage account bookings (append only, § 41 EStG,
@@ -33,6 +41,7 @@ Writes into ZIELORDNER:
   <zeitraum>_ausfuellhilfe.md   values for the Lohnsteuer-Anmeldung in Mein ELSTER
   JJJJ-MM_verdienstabrechnung.md pay slip in text form
   JJJJ-MM_korrektur-N.md        slip for a correction
+  JJJJ_jahreskorrektur-N.md     slip for a correction of a past year as a whole
 
 Without a payment date (zahltag) or with master data missing, only drafts are
 written and nothing is booked. Unknown fields in the input file stop the run
@@ -51,7 +60,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import lohnkonto as lk  # noqa: E402
 from herkunft import provenance  # noqa: E402
-from lohnangaben import next_month, protocol, resolve, rule_answers, summary  # noqa: E402
+from lohnangaben import next_month, plain, protocol, resolve, rule_answers, summary  # noqa: E402
 from lohnsteuer import InputError, Result, compute, warning_block  # noqa: E402
 from pruefen import module_cached  # noqa: E402
 
@@ -157,6 +166,7 @@ def fill_aid(
     notes: list[str],
     draft: str,
     warnings: list[str] = (),
+    by_year: dict[str, dict] | None = None,
 ) -> str:
     employer = data.get("arbeitgeber", {})
     tax, soli = sums["9000"], sums["9010"]
@@ -186,6 +196,19 @@ def fill_aid(
         f"| Gesamtbetrag | 83 | {fmt(total)} (rechnet ELSTER) |",
         "",
     ]
+    if by_year and len(by_year) > 1:
+        lines += [
+            "Die Summen enthalten Steuer mehrerer Kalenderjahre. Getrennt nach dem Jahr, in dem der "
+            "Arbeitslohn bezogen wurde (§ 41a Abs. 1 Satz 1 Nr. 1 EStG, R 41c.1 Abs. 6 Satz 5 LStR):",
+            "",
+            "| Jahr | Lohnsteuer | Soli | Kirchensteuer |",
+            "|---|---:|---:|---:|",
+            *[
+                f"| {y} | {fmt(v['9000'])} | {fmt(v['9010'])} | {fmt(v['9020'] + v['9021'])} |"
+                for y, v in sorted(by_year.items())
+            ],
+            "",
+        ]
     if amended:
         lines += [
             "Berichtigte Anmeldung: Die Werte oben sind die **vollständigen neuen Summen** des Zeitraums, nicht nur die Differenz. "
@@ -444,6 +467,184 @@ def next_payment(target: Path, month: str) -> str:
     return next_month(latest)
 
 
+YEAR_END_NOTE = "Jahreskorrektur nach dem Jahresarbeitslohn (§ 41c Abs. 3 EStG)"
+WAGE_TYPES_OF_YEAR = ("1000", "1010", "1100", "1200")
+
+
+def certificate_sent(target: Path, year: str) -> str:
+    """Date the Lohnsteuerbescheinigung of a year was sent, from
+    lohnsteuerbescheinigung-JJJJ.yaml next to the journal; empty if not."""
+    import yaml
+
+    f = target / f"lohnsteuerbescheinigung-{year}.yaml"
+    if not f.exists():
+        return ""
+    return str((yaml.safe_load(f.read_text()) or {}).get("uebermittelt") or "")
+
+
+def year_inputs(source: Path, target: Path, year: str, journal: list[dict]) -> dict[str, dict]:
+    """Current input of every booked month of a year, from the month files beside source."""
+    from lohnangaben import resolve as resolve_month
+
+    months = sorted(
+        {f"{r['abr_jahr']}-{int(r['abr_mon']):02d}" for r in journal if r["abr_jahr"] == year}
+    )
+    out = {}
+    for m in months:
+        f = source.parent / f"{m}.yaml"
+        if not f.exists():
+            raise lk.LedgerError(f"Jahreskorrektur {year}: Monatsdatei {f.name} fehlt")
+        out[m] = resolve_month(f, target, check_booked=False).data
+    return out
+
+
+def year_end_correction(
+    source: Path,
+    target: Path,
+    year: str,
+    journal: list[dict],
+    filing: tuple[int, int],
+    pay_date: str,
+    change: int,
+    data: dict,
+    draft: str,
+    wage_was_paid: bool = False,
+) -> tuple[list[dict], Path | None]:
+    """Correct a past year as a whole (§ 41c Abs. 3 EStG, R 41c.1 Abs. 6 und 7 LStR).
+
+    Jahreslohnsteuer on the Jahresarbeitslohn against the tax withheld. More tax
+    is withheld at the next payment and booked to the year as a correction of
+    December, filed in the period of the payment. Less tax is not refunded: that
+    is only possible in the Lohnsteuer-Jahresausgleich (§ 42b EStG). Once the
+    Lohnsteuerbescheinigung is sent, nothing may change (§ 41c Abs. 3 Satz 1).
+    """
+    import yaml
+
+    from lohnsteuer import compute_year
+
+    datas = year_inputs(source, target, year, journal)
+    sums: dict[str, Decimal] = {}
+    for r in journal:
+        if r["abr_jahr"] == year:
+            sums[r["la_nr"]] = sums.get(r["la_nr"], D0) + Decimal(r["betrag"])
+    expected: dict[str, Decimal] = {}
+    for m, d in datas.items():
+        sb = d.get("sonstiger_bezug")
+        bonus = Decimal(str(sb["betrag"])) if isinstance(sb, dict) and "betrag" in sb else D0
+        for k, v in lk.amounts_for_month(d, D0, D0, D0, bonus).items():
+            expected[k] = expected.get(k, D0) + v
+    wage_diff = {
+        k: expected.get(k, D0) - sums.get(k, D0) for k in WAGE_TYPES_OF_YEAR
+        if expected.get(k, D0) != sums.get(k, D0)
+    }
+    changed = [lk.WAGE_TYPES[k].name for k in wage_diff]
+    if changed and not wage_was_paid:
+        raise lk.LedgerError(
+            f"Jahreskorrektur {year}: Der Arbeitslohn des Jahres hat sich geändert ({', '.join(changed)}). "
+            "Eine Nachzahlung für das Vorjahr ist ein sonstiger Bezug des Zahlungsjahres "
+            "(Regel nachzahlung_vorjahr), eine Kürzung prüft eine Beratung (Lücke rueckwirkende-verguetung). "
+            "War der Lohn im Jahr schon gezahlt und nur falsch eingetragen, mit --lohn-im-jahr-gezahlt."
+        )
+    try:
+        annual = compute_year(datas, int(year))
+    except InputError as exc:
+        raise lk.LedgerError(
+            f"Jahreskorrektur {year}: {exc} Zu wenig einbehaltene Steuer ist trotzdem nach dem "
+            "Jahresarbeitslohn nachzufordern, zu viel einbehaltene erstattet der Arbeitgeber nach Ablauf "
+            "des Jahres nur im Lohnsteuer-Jahresausgleich (§ 41c Abs. 3 Satz 3, § 42b EStG)."
+        ) from exc
+    church_key = {"ev": "9020", "rk": "9021"}.get(annual.church)
+    target_tax = {"9000": annual.wage_tax, "9010": annual.solidarity}
+    if church_key:
+        target_tax[church_key] = annual.church_tax
+    diff = {k: v - sums.get(k, D0) for k, v in target_tax.items()}
+    more = {k: v for k, v in diff.items() if v > 0}
+    less = {k: v for k, v in diff.items() if v < 0}
+    pkv = expected.get("8000", D0) - sums.get("8000", D0)
+    sent = certificate_sent(target, year)
+    names = lambda d: ", ".join(f"{lk.WAGE_TYPES[k].name} {fmt(v)} €" for k, v in d.items())  # noqa: E731
+    if sent:
+        if more:
+            raise lk.LedgerError(
+                f"Jahreskorrektur {year} nicht zulässig: Die Lohnsteuerbescheinigung ist am {sent} übermittelt "
+                f"(§ 41c Abs. 3 Satz 1 EStG). Zu wenig einbehalten: {names(more)}. Das ist dem "
+                "Betriebsstättenfinanzamt unverzüglich anzuzeigen (§ 41c Abs. 4 Satz 1 Nr. 2 EStG), "
+                "es fordert ab 10 Euro bei der Person nach (Lücke korrektur-nach-bescheinigung)."
+            )
+        raise lk.LedgerError(
+            f"Jahreskorrektur {year} nicht zulässig: Die Lohnsteuerbescheinigung ist am {sent} übermittelt "
+            "(§ 41c Abs. 3 Satz 1 EStG). "
+            + (f"Zu viel einbehalten: {names(less)}. Erstatten kann nur das Finanzamt über die "
+               "Einkommensteuerveranlagung der Person. " if less else "")
+            + "Eine Anzeige ist nicht nötig, sie betrifft nur zu wenig einbehaltene Steuer (Lücke korrektur-nach-bescheinigung)."
+        )
+    print(
+        f"Jahreskorrektur {year} nach dem Jahresarbeitslohn ({fmt(annual.wage)} €, Monate "
+        f"{annual.months[0]} bis {annual.months[-1]}): Jahreslohnsteuer {fmt(annual.wage_tax)} €, "
+        f"Soli {fmt(annual.solidarity)} €"
+        + (f", Kirchensteuer {fmt(annual.church_tax)} €" if church_key else "")
+        + ". Nur zulässig, solange die Lohnsteuerbescheinigung nicht übermittelt ist (§ 41c Abs. 3 Satz 1 EStG)."
+    )
+    if less:
+        print(
+            f"Zu viel einbehalten für {year}: {names({k: -v for k, v in less.items()})}. Nach Ablauf des Jahres "
+            "erstattet der Arbeitgeber nur im Lohnsteuer-Jahresausgleich (§ 41c Abs. 3 Satz 3, § 42b EStG), "
+            "das Werkzeug macht ihn nicht (Lücke lohnsteuer-jahresausgleich). Sonst erstattet das "
+            "Finanzamt über die Einkommensteuerveranlagung. Nichts gebucht."
+        )
+    protocols = sorted(target.glob(f"{year}_jahreskorrektur-*_angaben.yaml"))
+    snapshot = {"jahr": int(year), "monate": plain(datas)}
+    if protocols and yaml.safe_load(protocols[-1].read_text()) == snapshot:
+        print(f"{year}: Jahreskorrektur mit diesen Angaben schon gerechnet, unverändert")
+        return [], None
+    count = lk.last_count(journal, f"{year}-12") + 1
+    rows = []
+    extra = list(wage_diff.items()) if wage_was_paid else []
+    # the PKV figure follows the tax: without anything withheld the year stays as booked
+    pkv_row = [("8000", pkv)] if pkv and (more or extra) else []
+    for k, v in [*extra, *more.items(), *pkv_row]:
+        rows.append(
+            {
+                "abr_jahr": year,
+                "abr_mon": "12",
+                "anm_jahr": str(filing[0]),
+                "anm_ztr": str(filing[1]),
+                "abr_zahl": str(count),
+                "aend_zahl": str(change),
+                "zahl_datum": pay_date,
+                "la_nr": k,
+                "la_bez": lk.WAGE_TYPES[k].name,
+                "betrag": f"{v:.2f}",
+                "bemerkung": YEAR_END_NOTE,
+            }
+        )
+    withheld = sum(more.values(), D0)
+    if withheld:
+        rows.append({**rows[0], "la_nr": "9900", "la_bez": lk.WAGE_TYPES["9900"].name,
+                     "betrag": f"{-withheld:.2f}"})
+    if draft:
+        if more:
+            raise lk.LedgerError("Eine Jahreskorrektur braucht Zahltag und vollständige Stammdaten.")
+        return [], None
+    if rows:
+        lk.append(target / f"lohnjournal-{year}.csv", lk.JOURNAL_COLUMNS, rows)
+    n = len(protocols) + 1
+    (target / f"{year}_jahreskorrektur-{n}_angaben.yaml").write_text(
+        yaml.safe_dump(snapshot, allow_unicode=True, sort_keys=False)
+    )
+    if not rows:
+        return [], None
+    slip = target / f"{year}_jahreskorrektur-{n}.md"
+    slip.write_text(
+        correction_slip(data, f"{year} (Jahreskorrektur)", count, rows, lk.period_label(*filing))
+        + "\nDie Steuer ist nach dem Jahresarbeitslohn ermittelt und bei der nächsten Lohnzahlung "
+        f"einzubehalten. Sie ist Steuer des Jahres {year}: in der Lohnsteuerbescheinigung {year} mit "
+        "der übrigen Steuer zusammen, in der Anmeldung getrennt nach Jahren (R 41c.1 Abs. 6 LStR).\n"
+    )
+    print(f"Nachträglich einzubehalten für {year}: {names(more)}, angemeldet in {lk.period_label(*filing)}.")
+    return rows, slip
+
+
 def parse_args(argv: list[str]) -> dict:
     opts = {
         "korrektur": False,
@@ -451,6 +652,7 @@ def parse_args(argv: list[str]) -> dict:
         "aenderungen_bestaetigt": False,
         "anmeldung": None,
         "berichtigen": False,
+        "lohn_im_jahr": False,
         "zahltag": None,
         "pos": [],
     }
@@ -462,6 +664,8 @@ def parse_args(argv: list[str]) -> dict:
             opts["trotz_warnung"] = True
         elif a == "--berichtigen":
             opts["berichtigen"] = True
+        elif a == "--lohn-im-jahr-gezahlt":
+            opts["lohn_im_jahr"] = True
         elif a == "--aenderungen-bestaetigt":
             opts["aenderungen_bestaetigt"] = True
         elif a in ("--anmeldung", "--zahltag"):
@@ -583,15 +787,21 @@ def main(argv: list[str]) -> int:
                     filing = lk.filing_period(next_payment(target, r.month), rhythm)
                 else:
                     filing = lk.filing_period(r.month, rhythm)
-                if again and filing[0] > int(y) and not opts["trotz_warnung"]:
-                    raise lk.LedgerError(
-                        f"Korrektur für {r.month} nach Ende des Jahres: Nach § 41c Abs. 3 EStG "
-                        "ist nachträglich nach dem Jahresarbeitslohn einzubehalten, erstattet wird "
-                        "nur im Lohnsteuer-Jahresausgleich. Das Werkzeug rechnet monatsweise "
-                        "(Lücke korrektur-nach-jahresende). Ist die Lohnsteuerbescheinigung schon "
-                        "übermittelt, ist gar keine Korrektur mehr zulässig "
-                        "(Lücke korrektur-nach-bescheinigung). Nur nach Prüfung mit --trotz-warnung."
+                if again and filing[0] > int(y):
+                    # after the year end: one correction for the whole year (§ 41c Abs. 3)
+                    booked_rows, slip = year_end_correction(
+                        source, target, y, journals[y], filing, pay_date or "offen", change, data, draft,
+                        opts["lohn_im_jahr"],
                     )
+                    if booked_rows:
+                        journals[y] = lk.read(target / f"lohnjournal-{y}.csv")
+                        filings.setdefault(filing, []).append(
+                            f"Enthält nachträglich einbehaltene Steuer für {y} nach dem Jahresarbeitslohn "
+                            "(§ 41c Abs. 3 Satz 2 EStG). Sie gehört in die Lohnsteuerbescheinigung "
+                            f"{y} und ist getrennt nach Jahren anzugeben (R 41c.1 Abs. 6 LStR)."
+                        )
+                        written.append(slip)
+                    continue
                 rows, count = lk.plan_booking(
                     journals[y],
                     r.month,
@@ -671,6 +881,11 @@ def main(argv: list[str]) -> int:
                 notes,
                 draft,
                 warnings,
+                {
+                    y: lk.filed_sums([r for r in all_rows if r["abr_jahr"] == y], filing)
+                    for y in sorted({r["abr_jahr"] for r in all_rows
+                                     if (int(r["anm_jahr"]), int(r["anm_ztr"])) == filing})
+                },
             )
             + origin
         )

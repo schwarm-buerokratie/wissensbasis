@@ -728,6 +728,19 @@ def summary(r: Resolved) -> str:
     return "\n".join(lines) + "\n"
 
 
+def settled_year(folder: Path, month: str, data: dict) -> bool:
+    """True if a past month is covered by a correction of its whole year
+    (lohnbelege.py, § 41c Abs. 3) that was computed from the same input."""
+    protocols = sorted(
+        default_belege(folder, month).glob(f"{month[:4]}_jahreskorrektur-*_angaben.yaml"),
+        key=lambda f: int(f.name.split("-")[1].split("_")[0]),
+    )
+    if not protocols:
+        return False
+    snapshot = yaml.safe_load(protocols[-1].read_text()) or {}
+    return (snapshot.get("monate") or {}).get(month) == plain(data)
+
+
 def stale_months(folder: Path, journal: list[dict], month: str) -> list[str]:
     """Booked months before month whose wage or taxes differ when computed again.
 
@@ -755,6 +768,8 @@ def stale_months(folder: Path, journal: list[dict], month: str) -> list[str]:
             result = compute_month(data, m)
         except InputError:
             stale.append(m)
+            continue
+        if m[:4] < month[:4] and settled_year(folder, m, data):
             continue
         booked = lk.booked(journal, m)
         zero = Decimal("0")

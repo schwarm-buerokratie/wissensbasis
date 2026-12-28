@@ -232,7 +232,14 @@ uv run werkzeuge/lohnbelege.py <akte>/angaben/2027-01.yaml <akte>/belege/2027 --
 
 Die Differenz kommt in die Anmeldung der nächsten Lohnzahlung, also des Monats nach dem zuletzt gebuchten Monat (Regel `korrektur_naechste_lohnzahlung`, R 41c.1 Abs. 4 LStR). Die Anmeldungen der korrigierten Monate bleiben stehen. `--anmeldung JJJJ-MM` legt den Zeitraum ausdrücklich fest. `--berichtigen` bucht die Korrektur in den korrigierten Monat selbst, als berichtigte Anmeldung (Kennzahl 10). Das ist nur für einen Fehler beim Übertragen nach ELSTER gedacht.
 
-Fällt die Anmeldung der Korrektur in ein späteres Kalenderjahr als der korrigierte Monat, hält das Werkzeug an: Nach Jahresende ist nach dem Jahresarbeitslohn nachzufordern, eine Erstattung geht nur im Lohnsteuer-Jahresausgleich, und nach übermittelter Lohnsteuerbescheinigung ist keine Korrektur mehr zulässig (§ 41c Abs. 3 EStG). Das Werkzeug rechnet weiter monatsweise. Es bucht deshalb nur mit `--trotz-warnung`, nachdem das geprüft ist (Lücken `korrektur-nach-jahresende` und `korrektur-nach-bescheinigung`). Eine Korrektur für Dezember, die im Januar angemeldet wird, steht im Lohnjournal des alten Jahres, die Ausfüllhilfe liegt im Belegordner des neuen Jahres.
+Fällt die Anmeldung der Korrektur in ein späteres Kalenderjahr als der korrigierte Monat, korrigiert das Werkzeug das ganze Vorjahr auf einmal (§ 41c Abs. 3 EStG, R 41c.1 Abs. 6 und 7 LStR). Es rechnet die Jahreslohnsteuer auf den Jahresarbeitslohn aller gebuchten Monate mit dem Jahrestarif und stellt sie der einbehaltenen Steuer gegenüber, ebenso Soli und Kirchensteuer.
+
+- **Mehr Steuer:** Die Differenz wird bei der nächsten Lohnzahlung einbehalten. Im Lohnjournal des alten Jahres steht sie als Korrektur des Dezembers mit der Bemerkung „Jahreskorrektur nach dem Jahresarbeitslohn“, angemeldet im Zeitraum der Zahlung. Die Ausfüllhilfe weist die Steuer dann getrennt nach Jahren aus, der Beleg heißt `JJJJ_jahreskorrektur-N.md`.
+- **Weniger Steuer:** Erstattet wird nichts. Das geht nach Jahresende nur im Lohnsteuer-Jahresausgleich (§ 42b EStG, Lücke `lohnsteuer-jahresausgleich`), sonst über die Einkommensteuerveranlagung der Person.
+- **Bescheinigung übermittelt:** Liegt neben dem Lohnjournal des Jahres `lohnsteuerbescheinigung-JJJJ.yaml` mit `uebermittelt: JJJJ-MM-TT`, lehnt das Werkzeug ab und nennt bei zu wenig einbehaltener Steuer die Anzeige an das Finanzamt (§ 41c Abs. 4 EStG).
+- **Grenzen:** Wechseln Steuerklasse, Kinderfreibeträge, Kirche oder Versicherungsart im Jahr, hält es an (Lücke `korrektur-nach-jahresende`). Hat sich der Arbeitslohn des Jahres geändert, ebenso. War er damals schon gezahlt und nur falsch eingetragen, bucht es mit `--lohn-im-jahr-gezahlt` die Lohndifferenz mit.
+
+Jede Jahreskorrektur hinterlässt `JJJJ_jahreskorrektur-N_angaben.yaml` mit den Angaben aller Monate. Solange sie gelten, meldet die Änderungsanzeige die Monate des Jahres nicht mehr als nachzurechnen, auch wenn nichts gebucht wurde. Eine Korrektur für Dezember, die im Januar angemeldet wird, steht im Lohnjournal des alten Jahres, die Ausfüllhilfe liegt im Belegordner des neuen Jahres.
 
 ### Prüfsummen
 

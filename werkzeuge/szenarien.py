@@ -73,11 +73,6 @@ AGENT_KEYS = {
     "nach_bestaetigung",
 }
 MISSING_KEYS = {
-    "anzeige_finanzamt",
-    "nachforderung_nach_jahresarbeitslohn",
-    "nachforderung_nach_jahreslohnsteuer",
-    "erstattung_nur_jahresausgleich",
-    "anmeldung_getrennt_nach_jahr",
     "keine_weiteren_anmeldungen",
 }
 # words of the change report for keys the catalogue uses in aenderung_erkannt
@@ -396,6 +391,12 @@ def play_steps(scenario: dict, persons: dict, root: Path, switches: dict) -> Run
                 extra += ["--anmeldung", str(value["anmeldung"])]
             if run.book(m, extra=tuple(extra)) == 0:
                 run.corrected.append(m)
+        elif kind == "bescheinigung_uebermittelt":
+            folder = run.belege(f"{value}-12")
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / f"lohnsteuerbescheinigung-{value}.yaml").write_text(
+                f"uebermittelt: {int(value) + 1}-02-20\n"
+            )
         elif kind == "neuer_pap" and int(value["jahr"]) in switches:
             PAP_FOR_YEAR[int(value["jahr"])] = (switches[int(value["jahr"])][1], None)
         elif kind == "dls_export":
@@ -773,7 +774,57 @@ def c_soli_je_monat(want, run, _):
     return exact_per_month(want, run, "9010")
 
 
+
+def year_end_rows(run: Run) -> list[dict]:
+    return [r for r in run.all_journal() if r.get("bemerkung", "").startswith("Jahreskorrektur")]
+
+
+def said(run: Run) -> str:
+    return " ".join(" ".join(v) for v in run.texts.values()) + " ".join(run.errors)
+
+
+def c_nachforderung_jahr(want, run, _):
+    rows = year_end_rows(run)
+    monthly_late = [
+        r for r in corrections(run)
+        if int(r["anm_jahr"]) > int(r["abr_jahr"]) and not r.get("bemerkung", "").startswith("Jahreskorrektur")
+    ]
+    if monthly_late:
+        return "FEHLER", "Vorjahr monatsweise korrigiert"
+    taxes = [r for r in rows if r["la_nr"] in lk.TAXES and Decimal(r["betrag"]) > 0]
+    return result(bool(taxes) == bool(want), "keine Nachforderung nach dem Jahresarbeitslohn gebucht")
+
+
+def c_erstattung_jahresausgleich(want, run, _):
+    refunded = [
+        r for r in corrections(run)
+        if int(r["anm_jahr"]) > int(r["abr_jahr"]) and r["la_nr"] in lk.TAXES and Decimal(r["betrag"]) < 0
+    ]
+    return result(not refunded and "§ 42b" in said(run), "Erstattung über eine Anmeldung des neuen Jahres")
+
+
+def c_anzeige(want, run, _):
+    told = "§ 41c Abs. 4" in said(run)
+    if want is None:
+        return result(not told, "Anzeige verlangt, obwohl nichts nachzufordern ist")
+    if want.get("grund") != "bescheinigung_uebermittelt":
+        return "fehlt", f"Anzeige wegen {want.get('grund')} kennt das Werkzeug nicht"
+    return result(told, "keine Anzeige nach § 41c Abs. 4 verlangt")
+
+
+def c_getrennt(want, run, _):
+    p = period(str(want["zeitraum"]), run.rhythm(run.last_month))
+    years = sorted({int(r["abr_jahr"]) for r in run.all_journal()
+                    if (int(r["anm_jahr"]), int(r["anm_ztr"])) == p})
+    return result(years == sorted(int(y) for y in want["jahre"]), f"Anmeldung {want['zeitraum']} enthält {years}")
+
+
 CHECKS = {
+    "nachforderung_nach_jahresarbeitslohn": c_nachforderung_jahr,
+    "nachforderung_nach_jahreslohnsteuer": c_nachforderung_jahr,
+    "erstattung_nur_jahresausgleich": c_erstattung_jahresausgleich,
+    "anzeige_finanzamt": c_anzeige,
+    "anmeldung_getrennt_nach_jahr": c_getrennt,
     "lohnsteuer_je_monat": c_lohnsteuer_je_monat,
     "soli_je_monat": c_soli_je_monat,
     "veraltet": c_veraltet,

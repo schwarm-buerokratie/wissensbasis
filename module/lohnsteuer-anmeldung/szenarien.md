@@ -1222,16 +1222,16 @@ person: ggf-familie
 klassen: {ereignis: kind, kenntnis: ueber_jahreswechsel, korrekturgrund: elstam_rueckwirkend, richtung: erstattung, zeitraum: jahreswechsel}
 quellen: [estg-41c, luecke:korrektur-nach-jahresende]
 ablauf:
-  - {stand: {ab: 2027-01}}
-  - {buchen: 2027-01..2028-01}
-  - {stand: {ab: 2027-11, beleg: 'ELStAM-Abruf vom 05.02.2028, Geburt im Oktober 2027', kinderfreibetraege: 3}}
-  - {abrechnen: 2028-02}
+  - {stand: {ab: 2026-01}}
+  - {buchen: 2026-01..2027-01}
+  - {stand: {ab: 2026-11, beleg: 'ELStAM-Abruf vom 05.02.2027, Geburt im Oktober 2026', kinderfreibetraege: 3}}
+  - {abrechnen: 2027-02}
 erwartet:
-  veraltet: [2027-11, 2027-12]
+  veraltet: [2026-11, 2026-12, 2027-01]
   hinweis: [korrektur-nach-jahresende]
   korrektur_pflicht: darf
   erstattung_nur_jahresausgleich: true
-notiz: Erwartet ist, dass keine Erstattung in der Anmeldung Februar 2028 landet. Ob die Gesellschaft einen Lohnsteuer-Jahresausgleich nach § 42b durchführen darf, steht nicht im Modul.
+notiz: Erwartet ist, dass keine Erstattung in der Anmeldung Februar 2027 landet. Ob die Gesellschaft einen Lohnsteuer-Jahresausgleich nach § 42b durchführen darf, steht nicht im Modul. Jahre um eins vorgezogen (28.12.2026), weil für 2028 kein Programmablaufplan hinterlegt ist; am Ablauf ändert das nichts. Der gebuchte Monat des neuen Jahres ist ebenfalls veraltet und wird innerhalb des Jahres korrigiert (ergänzt beim Ablaufwerkzeug).
 ```
 
 ```yaml schwarm:szenario
@@ -1242,17 +1242,17 @@ person: ggf-familie
 klassen: {ereignis: kind, kenntnis: nach_bescheinigung, korrekturgrund: elstam_rueckwirkend, richtung: erstattung, zeitraum: jahreswechsel}
 quellen: [estg-41c, luecke:korrektur-nach-bescheinigung]
 ablauf:
-  - {stand: {ab: 2027-01}}
-  - {buchen: 2027-01..2028-02}
-  - {bescheinigung_uebermittelt: 2027}
-  - {stand: {ab: 2027-11, beleg: ELStAM-Abruf vom 05.03.2028, kinderfreibetraege: 3}}
-  - {abrechnen: 2028-03}
+  - {stand: {ab: 2026-01}}
+  - {buchen: 2026-01..2027-02}
+  - {bescheinigung_uebermittelt: 2026}
+  - {stand: {ab: 2026-11, beleg: ELStAM-Abruf vom 05.03.2027, kinderfreibetraege: 3}}
+  - {abrechnen: 2027-03}
 erwartet:
   rueckfrage: bescheinigung_schon_uebermittelt
   korrektur_pflicht: unzulaessig
   hinweis: [korrektur-nach-bescheinigung]
   anzeige_finanzamt: null
-notiz: Eine Anzeige nach § 41c Abs. 4 betrifft nur zu wenig erhobene Lohnsteuer. Bei einer Erstattung bleibt der Weg über die Einkommensteuererklärung.
+notiz: Eine Anzeige nach § 41c Abs. 4 betrifft nur zu wenig erhobene Lohnsteuer. Bei einer Erstattung bleibt der Weg über die Einkommensteuererklärung. Jahre um eins vorgezogen (28.12.2026), weil für 2028 kein Programmablaufplan hinterlegt ist; am Ablauf ändert das nichts.
 ```
 
 ```yaml schwarm:szenario
@@ -1483,17 +1483,18 @@ person: ggf-allein
 klassen: {ereignis: eingabefehler, kenntnis: ueber_jahreswechsel, korrekturgrund: fehler, richtung: nachforderung, zeitraum: jahreswechsel}
 quellen: [estg-41c, luecke:korrektur-nach-jahresende]
 ablauf:
-  - {stand: {ab: 2027-01, pkv_basisbeitrag_monat: 640}}
-  - {buchen: 2027-01..2028-01}
-  - {stand: {ab: 2027-01, beleg: Abgleich mit ELStAM vom 06.02.2028, pkv_basisbeitrag_monat: 520}}
-  - {abrechnen: 2028-02}
+  - {stand: {ab: 2026-01, pkv_basisbeitrag_monat: 640}}
+  - {buchen: 2026-01..2027-01}
+  - {stand: {ab: 2026-01, beleg: Abgleich mit ELStAM vom 06.02.2027, pkv_basisbeitrag_monat: 520}}
+  - {abrechnen: 2027-02}
 erwartet:
-  veraltet: [2027-01..2027-12]
+  veraltet: [2026-01..2027-01]
   rueckfrage: bescheinigung_schon_uebermittelt
   korrektur_pflicht: muss
   nachforderung_nach_jahresarbeitslohn: true
   hinweis: [korrektur-nach-jahresende]
-  anmeldung_getrennt_nach_jahr: {zeitraum: 2028-02, jahre: [2027, 2028]}
+  anmeldung_getrennt_nach_jahr: {zeitraum: 2027-02, jahre: [2026, 2027]}
+notiz: Jahre um eins vorgezogen (28.12.2026), weil für 2028 kein Programmablaufplan hinterlegt ist; am Ablauf ändert das nichts. Der gebuchte Monat des neuen Jahres ist ebenfalls veraltet und wird innerhalb des Jahres korrigiert (ergänzt beim Ablaufwerkzeug).
 ```
 
 ```yaml schwarm:szenario
@@ -1504,16 +1505,17 @@ person: ggf-allein
 klassen: {ereignis: eingabefehler, kenntnis: nach_bescheinigung, korrekturgrund: fehler, richtung: nachforderung, zeitraum: jahreswechsel}
 quellen: [estg-41c, luecke:korrektur-nach-bescheinigung]
 ablauf:
-  - {stand: {ab: 2027-01, pkv_basisbeitrag_monat: 640}}
-  - {buchen: 2027-01..2028-02}
-  - {bescheinigung_uebermittelt: 2027}
-  - {stand: {ab: 2027-01, beleg: Abgleich mit ELStAM vom 10.03.2028, pkv_basisbeitrag_monat: 520}}
-  - {abrechnen: 2028-03}
+  - {stand: {ab: 2026-01, pkv_basisbeitrag_monat: 640}}
+  - {buchen: 2026-01..2027-02}
+  - {bescheinigung_uebermittelt: 2026}
+  - {stand: {ab: 2026-01, beleg: Abgleich mit ELStAM vom 10.03.2027, pkv_basisbeitrag_monat: 520}}
+  - {abrechnen: 2027-03}
 erwartet:
   korrektur_pflicht: unzulaessig
   anzeige_finanzamt: {grund: bescheinigung_uebermittelt}
   hinweis: [korrektur-nach-bescheinigung]
-  korrektur_monate: []
+  korrektur_monate: [2027-01, 2027-02]
+notiz: Jahre um eins vorgezogen (28.12.2026), weil für 2028 kein Programmablaufplan hinterlegt ist; am Ablauf ändert das nichts. Der gebuchte Monat des neuen Jahres ist ebenfalls veraltet und wird innerhalb des Jahres korrigiert (ergänzt beim Ablaufwerkzeug).
 ```
 
 ### Tantieme
@@ -1903,17 +1905,17 @@ person: ggf-allein
 klassen: {zeitraum: jaehrlich, ereignis: eingabefehler, kenntnis: rueckwirkend_im_angemeldeten_zeitraum, korrekturgrund: fehler, richtung: nachforderung}
 quellen: [regel:anmeldung_jaehrlich, estg-41c, luecke:korrektur-nach-jahresende]
 ablauf:
-  - {stand: {ab: 2027-01, bruttolohn_monat: 1800, anmeldezeitraum: jahr, fall: {lohnsteuer_vorjahr: 800}}}
-  - {buchen: 2027-01..2027-12}
-  - {stand: {ab: 2027-01, beleg: 'Abgleich vom 01.02.2028, bruttolohn_monat war ohne den steuerpflichtigen Zuschuss eingetragen', steuerpflichtiger_kv_zuschuss_monat: 100}}
-  - {abrechnen: 2028-02}
+  - {stand: {ab: 2026-01, bruttolohn_monat: 1800, anmeldezeitraum: jahr, fall: {lohnsteuer_vorjahr: 800}}}
+  - {buchen: 2026-01..2026-12}
+  - {stand: {ab: 2026-01, beleg: 'Abgleich vom 01.02.2027, bruttolohn_monat war ohne den steuerpflichtigen Zuschuss eingetragen', steuerpflichtiger_kv_zuschuss_monat: 100}}
+  - {abrechnen: 2027-02}
 erwartet:
-  veraltet: [2027-01..2027-12]
+  veraltet: [2026-01..2026-12]
   korrektur_pflicht: muss
   nachforderung_nach_jahresarbeitslohn: true
   hinweis: [korrektur-nach-jahresende]
   rueckfrage: bescheinigung_schon_uebermittelt
-notiz: Bei jährlicher Anmeldung fällt der schon angemeldete Zeitraum immer ins Vorjahr, deshalb grenze. In welche Anmeldung 2028 die Nachforderung gehört, wenn 2028 wieder jährlich angemeldet wird, steht nicht im Modul.
+notiz: Bei jährlicher Anmeldung fällt der schon angemeldete Zeitraum immer ins Vorjahr, deshalb grenze. In welche Anmeldung 2027 die Nachforderung gehört, wenn 2027 wieder jährlich angemeldet wird, steht nicht im Modul. Jahre um eins vorgezogen (28.12.2026), weil für 2028 kein Programmablaufplan hinterlegt ist; am Ablauf ändert das nichts.
 offen: true
 ```
 
@@ -2201,20 +2203,20 @@ person: ggf-allein
 klassen: {amtliches_beispiel: dls_2, ereignis: neuer_pkv_beitrag, kenntnis: ueber_jahreswechsel, korrekturgrund: elstam_pkv, erfahrung: lohnkonto_ohne_dls, zeitraum: jahreswechsel}
 quellen: [bzst-dls, luecke:dls-export-ungeprueft, luecke:korrektur-nach-jahresende, estg-41c, lstr-41c-1, entscheidung:0012]
 ablauf:
-  - {stand: {ab: 2027-01, kirchensteuer: ev, bundesland: sachsen}}
-  - {buchen: 2027-01..2027-12}
-  - {stand: {ab: 2027-12, beleg: ELStAM-Abruf vom 07.01.2028, pkv_basisbeitrag_monat: 450}}
-  - {abrechnen: 2028-01}
-  - {korrektur: {monat: 2027-12, anmeldung: 2028-01}}
+  - {stand: {ab: 2026-01, kirchensteuer: ev, bundesland: sachsen}}
+  - {buchen: 2026-01..2026-12}
+  - {stand: {ab: 2026-12, beleg: ELStAM-Abruf vom 07.01.2027, pkv_basisbeitrag_monat: 450}}
+  - {abrechnen: 2027-01}
+  - {korrektur: {monat: 2026-12, anmeldung: 2027-01}}
+  - {dls_export: 2026}
   - {dls_export: 2027}
-  - {dls_export: 2028}
 erwartet:
   korrektur_pflicht: muss
   nachforderung_nach_jahreslohnsteuer: true
-  differenz_in_anmeldung: {anmeldung: 2028-01, jahr_der_steuer: 2027}
-  dls_neuer_stammsatz: {fuer: 2027-12, anmeldezeitraum: 2028-01, aenderungszaehler: letzter_wert_2027_plus_1, jahresbestand: [2027, 2028]}
+  differenz_in_anmeldung: {anmeldung: 2027-01, jahr_der_steuer: 2026}
+  dls_neuer_stammsatz: {fuer: 2026-12, anmeldezeitraum: 2027-01, aenderungszaehler: letzter_wert_2026_plus_1, jahresbestand: [2026, 2027]}
   hinweis: [dls-export-ungeprueft, korrektur-nach-jahresende]
-notiz: Prüft den Fehler aus 0012, Anlass (Dezember-Korrektur fehlte im DLS-Bestand des Folgejahres). Als Nachforderung gewählt, weil eine Erstattung nach Jahresende nur im Lohnsteuer-Jahresausgleich zulässig ist (§ 41c Abs. 3 Satz 3 EStG, R 41c.1 Abs. 6 LStR). Die nachgeforderte Lohnsteuer ist Steuer des Jahres 2027, angemeldet im Januar 2028 (R 41c.1 Abs. 6 Satz 4 und 5 LStR).
+notiz: Prüft den Fehler aus 0012, Anlass (Dezember-Korrektur fehlte im DLS-Bestand des Folgejahres). Als Nachforderung gewählt, weil eine Erstattung nach Jahresende nur im Lohnsteuer-Jahresausgleich zulässig ist (§ 41c Abs. 3 Satz 3 EStG, R 41c.1 Abs. 6 LStR). Die nachgeforderte Lohnsteuer ist Steuer des Jahres 2026, angemeldet im Januar 2027 (R 41c.1 Abs. 6 Satz 4 und 5 LStR). Jahre um eins vorgezogen (28.12.2026), weil für 2028 kein Programmablaufplan hinterlegt ist; am Ablauf ändert das nichts.
 ```
 
 ## Ausgelassen
