@@ -1,6 +1,6 @@
 # 0012 Szenarien: Abläufe über die Zeit aus dem Umfang des Moduls ableiten
 
-- **Stand:** Angenommen am 28.12.2026. Umgesetzt sind bisher die Quelle § 41c EStG und die Lücken aus „Was beim Aufstellen aufgefallen ist“, Blocktypen und Katalog folgen
+- **Stand:** Angenommen am 28.12.2026. Umgesetzt am selben Tag: Quelle § 41c EStG und neue Lücken, Blocktypen in `pruefen.py`, Standardpersonen, erster Katalog für das Lohnmodul, Ablaufwerkzeug `werkzeuge/szenarien.py`. Offen: Zählung der Pflichtkombinationen nach Abschnitt 4
 - **Anlass:** Die Fehler der letzten Tage lagen alle in Abläufen über mehrere Monate oder über den Jahreswechsel. Eine Korrektur ab dem ersten Monat ließ sich nicht erfassen. Die Prüfung auf veraltete Monate verglich Soli und Kirchensteuer nicht. Eine Dezember-Korrektur fehlte im DLS-Bestand des Folgejahres. Gefunden wurden sie, weil gezielt nachgefragt wurde, nicht durch die Tests. Die Tests schreibt bisher derselbe Agent, der den Code schreibt, und der einzige echte Fall ist der der Modulpatin. Beides prüft, was das Werkzeug ohnehin tut.
 - **Ergänzt:** [0001](0001-modulformat-erster-entwurf.md) (Blocktypen), [0006](0006-herkunft-und-nachpruefbarkeit.md) (Lücken, Herkunft), [0007](0007-abdeckung-aus-echten-faellen.md) (echte Fälle), [0010](0010-angaben-mit-gueltigkeit.md) (Stände und Monate), [0011](0011-unterlagen.md) (Unterlagen).
 
@@ -190,6 +190,12 @@ Damit Szenarien nicht nur den beherrschenden Gesellschafter-Geschäftsführer ke
 ## Nachtrag 28.12.2026: Abgleich mit dem ersten Katalog
 
 Der erste Katalog (`module/lohnsteuer-anmeldung/szenarien.md`) hat Fehler in den Tabellen oben gefunden, sie sind dort berichtigt: Rentenversicherungspflicht ist `aussen`, ein als steuerfrei eingetragener Zuschuss ist ein Fehler mit Warnung, für den Kirchensteuersatz zählt die Betriebsstätte, die Drei-Wochen-Frist steht in R 39b.2 LStR. Neu im Modul sind die Quellen § 8 EStG und R 39b.2, R 39b.5 und R 41c.1 LStR sowie die Lücken `andere-rechtsform`, `korrektur-nach-austritt` und `lohn-nach-jahreswechsel`.
+
+## Nachtrag 28.12.2026: Ablaufwerkzeug
+
+`uv run werkzeuge/szenarien.py module/<id>` spielt jedes Szenario in einer frischen, vorübergehenden Akte nach: Stände nach `angaben/stammdaten.yaml`, Buchungen mit `lohnbelege.py`, Export mit `lohn_dls.py`. Jede Erwartung bekommt `ok`, `FEHLER`, `offen` (abweichend, aber das Szenario ist selbst noch offen), `Agent` (betrifft den Agenten oder die Person, etwa eine Rückfrage) oder `fehlt` (das Werkzeug kennt es noch nicht). Wo ein Szenario keinen Korrekturschritt nennt, korrigiert das Ablaufwerkzeug veraltete Monate so, wie das Werkzeug es von sich aus tut. Damit prüft die Erwartung an den Anmeldezeitraum den Standard des Werkzeugs. In Routinemonaten trägt es eine fällige Tantieme ein, wie es der Agent täte. Die Ausgabe nennt Monate, Felder und ids, keine Beträge. Ein Verzeichnis mit eigenen `szenarien`-Dateien, etwa in der Akte, nimmt es genauso (0013).
+
+Der erste Lauf hat 54 von 92 Szenarien bestanden. Die Abweichungen haben fünf Fehler im Werkzeug gezeigt, die behoben sind: Korrektur bei der nächsten Lohnzahlung statt als berichtigte Anmeldung, rückwirkend geänderte Felder ohne Namen, keine Meldung bei einer Änderung ohne Betragswirkung, keine Sperre für Sachbezug über 50 €, andere Einmalzahlungen und Dezemberlohn nach drei Wochen, keine Sperre für Korrekturen nach Jahresende. Dazu kamen drei Fehler im Katalog selbst. Jetzt bestehen alle 92, drei Erwartungen in offenen Szenarien weichen ab, 23 Erwartungen kennt das Werkzeug noch nicht (vor allem die Korrektur nach dem Jahresarbeitslohn und die Anzeige an das Finanzamt), 104 betreffen den Agenten.
 
 ## Nicht entschieden
 

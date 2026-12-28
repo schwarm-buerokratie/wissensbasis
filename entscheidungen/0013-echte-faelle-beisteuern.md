@@ -1,6 +1,6 @@
 # 0013 Echte Fälle beisteuern
 
-- **Stand:** Entwurf, 28.12.2026
+- **Stand:** Angenommen am 28.12.2026. Umsetzung (Ablaufwerkzeug, Fehler melden, `herkunft: verfremdet` in `pruefen.py`) folgt
 - **Anlass:** Der Szenario-Katalog nach [0012](0012-szenarien.md) prüft Abläufe mit ausgedachten Werten. Er findet Lücken in Modul und Werkzeug, sagt aber nicht, ob unsere Auslegung der Praxis entspricht. Beträge lassen sich gegen die BMF-Testschnittstelle prüfen, Abläufe nicht: Welche Anmeldung eine Korrektur enthält oder wie ein Lohnprogramm eine Heirat im Juni abrechnet, zeigen nur echte Abrechnungen. Bisher ist genau ein echter Fall eingeflossen, der eigene Fall der Modulpatin, ein Jahr ohne Änderung ([abdeckung.md](../module/lohnsteuer-anmeldung/abdeckung.md)).
 - **Ergänzt:** [0007](0007-abdeckung-aus-echten-faellen.md) (Abdeckung), [0012](0012-szenarien.md) (Szenarien), [Konzept: Validierung mit Altfällen](../konzepte/validierung-mit-altfaellen.md), [Konzept: Welche Daten sieht der Agent?](../konzepte/datenschutz-agent-und-akte.md).
 - **Ersetzt:** den offenen Punkt „Beigesteuerte Rechenfälle mit echten Beträgen“ aus 0007.

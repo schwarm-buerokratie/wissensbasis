@@ -115,7 +115,7 @@ folge: Beim ELStAM-Abruf nachsehen, ob ein Freibetrag oder Hinzurechnungsbetrag 
 id: korrektur-nach-jahresende
 art: bekannt
 wann: immer
-was: Nach Ablauf des Kalenderjahres ist nachträglich einzubehaltende Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln, und Lohnsteuer darf nur noch im Lohnsteuer-Jahresausgleich nach § 42b EStG erstattet werden (§ 41c Abs. 3 Satz 2 und 3 EStG, R 41c.1 Abs. 6 LStR). Die nachträglich einbehaltene Lohnsteuer gehört getrennt nach Jahren in die Anmeldung des Zeitraums, in dem sie einbehalten wurde, und in die Lohnsteuerbescheinigung des Vorjahres. Das Belegwerkzeug korrigiert auch Vorjahresmonate monatsweise und meldet die Differenz in einer Anmeldung des neuen Jahres an, gleich ob nachzuzahlen oder zu erstatten ist.
+was: Nach Ablauf des Kalenderjahres ist nachträglich einzubehaltende Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln, und Lohnsteuer darf nur noch im Lohnsteuer-Jahresausgleich nach § 42b EStG erstattet werden (§ 41c Abs. 3 Satz 2 und 3 EStG, R 41c.1 Abs. 6 LStR). Die nachträglich einbehaltene Lohnsteuer gehört getrennt nach Jahren in die Anmeldung des Zeitraums, in dem sie einbehalten wurde, und in die Lohnsteuerbescheinigung des Vorjahres. Das Belegwerkzeug korrigiert Vorjahresmonate nur monatsweise. Es hält deshalb an, wenn die Anmeldung einer Korrektur in ein späteres Jahr fällt, und bucht nur mit `--trotz-warnung`.
 folge: Eine Korrektur, die das Vorjahr betrifft, nicht ohne Prüfung mit dem Werkzeug abschließen. Ergibt sich eine Erstattung, an eine Beratung verweisen oder den Lohnsteuer-Jahresausgleich prüfen.
 ```
 
@@ -139,7 +139,7 @@ folge: Bei einer Korrektur nach dem Austritt nicht buchen, sondern die Anzeige a
 id: lohn-nach-jahreswechsel
 art: bekannt
 wann: immer
-was: Lohn für Zeiträume des Vorjahres, der in den ersten drei Wochen des neuen Jahres zufließt, ist laufender Arbeitslohn des Vorjahres. Fließt er später zu, ist er ein sonstiger Bezug des neuen Jahres (R 39b.2 Abs. 1 Nr. 7 und Abs. 2 LStR). Das Belegwerkzeug ordnet einen Monat nach seinem Lohnzahlungszeitraum zu und prüft den Zahltag dafür nicht.
+was: Lohn für Zeiträume des Vorjahres, der in den ersten drei Wochen des neuen Jahres zufließt, ist laufender Arbeitslohn des Vorjahres. Fließt er später zu, ist er ein sonstiger Bezug des neuen Jahres (R 39b.2 Abs. 1 Nr. 7 und Abs. 2 LStR). Das Belegwerkzeug warnt, wenn der Zahltag für Dezember nach dem 21. Januar liegt, und bucht dann nur mit `--trotz-warnung`. Als sonstigen Bezug des neuen Jahres rechnet es den Lohn nicht.
 folge: Wird Lohn für Dezember nach dem 21. Januar gezahlt, nicht als Dezember buchen, sondern an eine Beratung verweisen oder als sonstigen Bezug des neuen Jahres prüfen.
 ```
 

@@ -580,9 +580,12 @@ def test_correction_across_the_year_in_both_years_and_one_filing(tmp_path: Path)
     assert book(angaben, "2026-12") == 0
     assert book(angaben, "2027-01") == 0
     add_state(angaben, {"ab": "2026-12", "beleg": "ELStAM Februar, Kind", "kinderfreibetraege": 1.0})
+    args = [str(angaben / "2026-12.yaml"), str(belege / "2026"), "--korrektur", "--anmeldung", "2027-02"]
+    # § 41c Abs. 3 EStG: after the end of the year only after an explicit check
+    assert lohnbelege.main(args + ["--aenderungen-bestaetigt"]) == 1
     for m in ("2026-12", "2027-01"):
         args = [str(angaben / f"{m}.yaml"), str(belege / m[:4]), "--korrektur", "--anmeldung", "2027-02"]
-        assert lohnbelege.main(args + ["--aenderungen-bestaetigt"]) == 0
+        assert lohnbelege.main(args + ["--aenderungen-bestaetigt", "--trotz-warnung"]) == 0
     assert book(angaben, "2027-02") == 0
     assert not (belege / "2026" / "2027-02_ausfuellhilfe.md").exists()
     journal = lk.read(belege / "2026" / "lohnjournal-2026.csv") + lk.read(
@@ -596,3 +599,50 @@ def test_correction_across_the_year_in_both_years_and_one_filing(tmp_path: Path)
         assert lohn_dls.main([str(belege / y), y, str(tmp_path / "dls")]) == 0
     assert "2026;12;2027;2;2" in dls_keys(tmp_path / "dls" / "2027" / "arbeitnehmerstammdaten.csv")
     assert "2026;12;2027;2;28.12.2026;2;2" in dls_keys(tmp_path / "dls" / "2027" / "lohnkontendaten.csv")
+
+
+def test_scope_warnings_stop_booking(tmp_path: Path, capsys):
+    """Sachbezug over 50 €, other one-off payments, December paid after three weeks."""
+    angaben = write_case(tmp_path, months=("2027-11", "2027-12"))
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"][0]["steuerfreier_sachbezug_monat"] = 51
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    assert book(angaben, "2027-11") == 1
+    assert "Lücke sonderverguetungen" in capsys.readouterr().out
+    stamm["staende"][0]["steuerfreier_sachbezug_monat"] = 50
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    month(angaben, "2027-11", sonstiger_bezug={"bezeichnung": "Weihnachtsgeld 2027", "betrag": 2000})
+    assert book(angaben, "2027-11") == 1
+    assert "keine Tantieme" in capsys.readouterr().out
+    month(angaben, "2027-12")
+    (angaben / "2027-12.yaml").write_text(yaml.safe_dump({"monat": "2027-12", "zahltag": "2028-02-05"}))
+    assert book(angaben, "2027-12") == 1
+    assert "lohn-nach-jahreswechsel" in capsys.readouterr().out
+
+
+def test_retroactive_change_names_fields_even_without_amounts(tmp_path: Path):
+    """Decision of the Patin, 28.12.2026: show it, but ask for no correction."""
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02", "2027-03"))
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"][0]["kirchensteuer"] = "keine"
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    assert book(angaben, "2027-01") == 0
+    assert book(angaben, "2027-02") == 0
+    add_state(angaben, {"ab": "2027-02", "beleg": "ELStAM April, Kind", "kinderfreibetraege": 1.0})
+    r = la.resolve(angaben / "2027-03.yaml")
+    text = " ".join(r.changes)
+    assert "Rückwirkend geändert für gebuchte Monate (2027-02): kinderfreibetraege" in text
+    assert "Korrektur ist nicht nötig" in text
+    add_state(angaben, {"ab": "2027-02", "beleg": "PKV-Nachmeldung", "pkv_basisbeitrag_monat": 600})
+    text = " ".join(la.resolve(angaben / "2027-03.yaml").changes)
+    assert "(2027-02): kinderfreibetraege, pkv_basisbeitrag_monat" in text
+    assert "--korrektur" in text
+
+
+def test_scenario_runner_on_two_scenarios(capsys):
+    import szenarien
+
+    module = TOOLS.parent / "module" / "lohnsteuer-anmeldung"
+    args = [str(module), "--id", "kind-spaet-gemeldet", "--id", "falscher-pkv-wert-entdeckt"]
+    assert szenarien.main(args) == 0
+    assert "FEHLER 0" in capsys.readouterr().out

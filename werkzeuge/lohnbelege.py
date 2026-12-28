@@ -11,8 +11,11 @@ Usage:
 Options:
   --korrektur            book a month again; the difference is appended
   --anmeldung JJJJ-MM    Lohnsteuer-Anmeldung that takes the correction
-                         (default: the corrected month itself, which means a
-                         berichtigte Anmeldung for that month)
+                         (default: the next payment, the month after the
+                         latest booked month, R 41c.1 Abs. 4 LStR)
+  --berichtigen          put the correction into the corrected month's own
+                         Anmeldung (berichtigte Anmeldung); only for an
+                         error in transferring the values to ELSTER
   --zahltag JJJJ-MM-TT   payment date of the correction (default: zahltag)
   --aenderungen-bestaetigt
                          book a month that differs from the previous one
@@ -48,9 +51,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import lohnkonto as lk  # noqa: E402
 from herkunft import provenance  # noqa: E402
-from lohnangaben import protocol, resolve, rule_answers, summary  # noqa: E402
+from lohnangaben import next_month, protocol, resolve, rule_answers, summary  # noqa: E402
 from lohnsteuer import InputError, Result, compute, warning_block  # noqa: E402
-from pruefen import Module  # noqa: E402
+from pruefen import module_cached  # noqa: E402
 
 D0 = Decimal("0.00")
 MODULE_DIR = Path(__file__).resolve().parent.parent / "module" / "lohnsteuer-anmeldung"
@@ -73,7 +76,7 @@ def switch_warnings(data: dict) -> list[str]:
     """
     if not data.get("fall"):
         return []
-    module = Module(MODULE_DIR)
+    module = module_cached(MODULE_DIR)
     answers = rule_answers(data)
     out = []
     for rid in SWITCHES:
@@ -432,12 +435,22 @@ def verify_folder(folder: Path) -> int:
     return 1 if bad else 0
 
 
+def next_payment(target: Path, month: str) -> str:
+    """Month after the latest booked month: the next payment takes a correction."""
+    latest = month
+    for y in (int(month[:4]), int(month[:4]) + 1):
+        for row in lk.read(lk.year_file(target, "lohnjournal", str(y))):
+            latest = max(latest, f"{row['abr_jahr']}-{int(row['abr_mon']):02d}")
+    return next_month(latest)
+
+
 def parse_args(argv: list[str]) -> dict:
     opts = {
         "korrektur": False,
         "trotz_warnung": False,
         "aenderungen_bestaetigt": False,
         "anmeldung": None,
+        "berichtigen": False,
         "zahltag": None,
         "pos": [],
     }
@@ -447,6 +460,8 @@ def parse_args(argv: list[str]) -> dict:
             opts["korrektur"] = True
         elif a == "--trotz-warnung":
             opts["trotz_warnung"] = True
+        elif a == "--berichtigen":
+            opts["berichtigen"] = True
         elif a == "--aenderungen-bestaetigt":
             opts["aenderungen_bestaetigt"] = True
         elif a in ("--anmeldung", "--zahltag"):
@@ -561,10 +576,22 @@ def main(argv: list[str]) -> int:
                     r.total_church_tax,
                     r.bonus,
                 )
+                again = opts["korrektur"] and lk.last_count(journals[y], r.month) > 0
                 if opts["anmeldung"]:
                     filing = lk.filing_period(opts["anmeldung"], rhythm)
+                elif again and not opts["berichtigen"]:
+                    filing = lk.filing_period(next_payment(target, r.month), rhythm)
                 else:
                     filing = lk.filing_period(r.month, rhythm)
+                if again and filing[0] > int(y) and not opts["trotz_warnung"]:
+                    raise lk.LedgerError(
+                        f"Korrektur für {r.month} nach Ende des Jahres: Nach § 41c Abs. 3 EStG "
+                        "ist nachträglich nach dem Jahresarbeitslohn einzubehalten, erstattet wird "
+                        "nur im Lohnsteuer-Jahresausgleich. Das Werkzeug rechnet monatsweise "
+                        "(Lücke korrektur-nach-jahresende). Ist die Lohnsteuerbescheinigung schon "
+                        "übermittelt, ist gar keine Korrektur mehr zulässig "
+                        "(Lücke korrektur-nach-bescheinigung). Nur nach Prüfung mit --trotz-warnung."
+                    )
                 rows, count = lk.plan_booking(
                     journals[y],
                     r.month,

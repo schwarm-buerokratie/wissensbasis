@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from lohnkonto import program_version
-from pruefen import REPO_ROOT, Module
+from pruefen import REPO_ROOT, Module, module_cached
 
 MATURITY = {0: "Idee", 1: "Entwurf", 2: "erprobt", 3: "bewährt"}
 
@@ -42,7 +42,7 @@ def provenance(
     module_dir: Path, rule_ids: list[str], extra_sources: list[str] | None = None
 ) -> list[str]:
     """Markdown lines of the note. Unknown rule or source ids are skipped."""
-    module = Module(module_dir)
+    module = module_cached(module_dir)
     rules = [(rid, module.rules[rid]) for rid in rule_ids if rid in module.rules]
     source_ids = list(extra_sources or [])
     for _, rule in rules:

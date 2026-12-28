@@ -419,7 +419,9 @@ def resolve(
         notes += why
     stale: list[str] = []
     if check_booked:
-        stale = stale_months(month_file.parent, journal, month)
+        # December of the year before can be stale too (correction across the year)
+        before = lk.read(lk.year_file(belege, "lohnjournal", str(int(month[:4]) - 1)))
+        stale = stale_months(month_file.parent, before + journal, month)
         if stale:
             stale_note = (
                 f"Gebuchte Monate passen nicht mehr zu den Angaben ({', '.join(stale)}): "
@@ -432,9 +434,90 @@ def resolve(
     if elstam_from[:4].isdigit() and elstam_from > since:
         since = elstam_from  # a new ELStAM retrieval is a change of master data (DLS)
     changes, reminders = change_report(month_file, raw, states, data, journal, closed, belege)
+    retro: list[str] = []
     if check_booked and stale:
-        changes.append(stale_note)
+        _, retro = retro_fields(month_file.parent, stale)
+        changes.append(
+            f"Rückwirkend geändert für gebuchte Monate ({', '.join(stale)}): "
+            f"{', '.join(retro) or 'Felder unbekannt'}. {stale_note}"
+        )
+    elif check_booked and journal:
+        booked = sorted({f"{r['abr_jahr']}-{int(r['abr_mon']):02d}" for r in journal} - {month})
+        touched, retro = retro_fields(month_file.parent, [m for m in booked if m < month])
+        if retro:
+            changes.append(
+                f"Rückwirkend geändert für gebuchte Monate ({', '.join(touched)}): {', '.join(retro)}. "
+                "Die gebuchten Beträge ändern sich dadurch nicht, eine Korrektur ist nicht nötig. "
+                "Im Lohnkonto und im DLS-Export erscheint der neue Stand mit der nächsten Buchung."
+            )
+    changes += gap_notes(data, states, month, retro, bool(changes))
     return Resolved(data, origin, notes, since, changes=changes, reminders=reminders)
+
+
+# Keys of a month that are not master data; ignored when comparing a booking with today.
+NOT_MASTER = {"monat", "zahltag", "elstam_abruf", "sonstiger_bezug", "jahresabschluss", "notizen"}
+
+
+def retro_fields(angaben: Path, stale: list[str]) -> tuple[list[str], list[str]]:
+    """Months and fields whose value at booking (protocol beside the slips) differs from today."""
+    fields: set[str] = set()
+    touched: list[str] = []
+    for m in stale:
+        folder = default_belege(angaben, m)
+        files = sorted(
+            folder.glob(f"{m}_*angaben.yaml"),
+            key=lambda f: int(f.name.split("korrektur-")[1].split("_")[0]) if "korrektur-" in f.name else 1,
+        )
+        if not files or not (angaben / f"{m}.yaml").exists():
+            continue
+        old = (yaml.safe_load(files[-1].read_text()) or {}).get("angaben") or {}
+        try:
+            new = plain(resolve(angaben / f"{m}.yaml", check_booked=False).data)
+        except InputError:
+            continue
+        a, b = flat_fields(old), flat_fields(new)
+        diff = {
+            k for k in a.keys() | b.keys()
+            if k.split(".")[0] not in NOT_MASTER and same(a.get(k)) != same(b.get(k))
+        }
+        if diff:
+            touched.append(m)
+            fields |= diff
+    return touched, sorted(fields)
+
+
+def gap_notes(data: dict, states: list[dict], month: str, retro: list[str], changed: bool) -> list[str]:
+    """Gaps of the module (luecken.md) that apply, named in months with a change."""
+    if not changed:
+        return []
+    from pruefen import eval_node3, module_cached
+
+    module = module_cached(DEFAULT_MODULE)
+    answers = rule_answers(data)
+    prev = previous_month(month)
+    first = not any(s["ab"] <= prev for s in states)
+    now_fields = set(retro)
+    if not first:
+        before = flat_fields(state_for(states, prev)[0])
+        after = flat_fields(state_for(states, month)[0])
+        now_fields |= {k for k in before.keys() | after.keys() if same(before.get(k)) != same(after.get(k))}
+    names = {k.split(".")[-1] for k in now_fields}
+    out = []
+    for lid, gap in module.blocks["luecke"].items():
+        wann = gap.get("wann")
+        if wann in (None, "immer"):
+            continue
+        if eval_node3(wann, lambda n: answers.get(n)) is not True:
+            continue
+        if first or any(n in str(wann) for n in names):
+            out.append(f"Lücke {lid} trifft zu, siehe luecken.md.")
+    if "bruttolohn_monat" in retro:
+        out.append(
+            "Gehalt rückwirkend geändert: Beim beherrschenden Gesellschafter-Geschäftsführer "
+            "muss die Erhöhung vorher vereinbart sein (Lücke rueckwirkende-verguetung). "
+            "Nachzahlungen im Jahr werden den Monaten zugerechnet (Regel nachzahlung_im_jahr)."
+        )
+    return out
 
 
 def tantieme_from_closing(
@@ -604,9 +687,9 @@ def change_report(
 def reminders_for(
     month: str, data: dict, journal: list[dict], raw: dict, module_dir: Path
 ) -> list[str]:
-    from pruefen import Module, eval_node3
+    from pruefen import eval_node3, module_cached
 
-    module = Module(module_dir)
+    module = module_cached(module_dir)
     answers = rule_answers(data)
     groups = {"alle"}
     if data.get("fall"):

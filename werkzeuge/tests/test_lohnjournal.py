@@ -72,6 +72,15 @@ def test_correction_appends_difference(booked: Path, tmp_path: Path):
     assert lk.total(second, "1000") == Decimal("100.00")
     assert lk.total(rows, "1000") == Decimal("5100.00")
     assert (booked / "2027-01_korrektur-2.md").exists()
+    # R 41c.1 Abs. 4 LStR: the difference goes into the next payment's Anmeldung
+    assert second[0]["anm_ztr"] == "2"
+    assert "ja (1 eintragen)" not in (booked / "2027-02_ausfuellhilfe.md").read_text()
+
+
+def test_correction_as_amended_filing_only_on_request(booked: Path, tmp_path: Path):
+    raised = variant(tmp_path, "mehr", bruttolohn_monat=5100.00)
+    args = [str(raised), str(booked), "--korrektur", "--berichtigen", "--zahltag", "2027-02-26"]
+    assert lohnbelege.main(args) == 0
     assert "ja (1 eintragen)" in (booked / "2027-01_ausfuellhilfe.md").read_text()
 
 

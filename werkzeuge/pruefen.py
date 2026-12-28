@@ -96,6 +96,23 @@ COVERAGE_SOURCES = {"steuerbuero", "lohnprogramm", "bescheid", "selbst"}
 COVERAGE_RESULT = {"gleich", "abweichung_erklaert", "offen", "nicht_abgedeckt"}
 
 
+def module_cached(path: Path) -> "Module":
+    """Read-only Module for tools that load it on every call (lohnangaben, lohnbelege).
+
+    Cached per path and modification time of its Markdown files, so a changed
+    module is read again.
+    """
+    stamp = tuple(sorted((f.name, f.stat().st_mtime_ns) for f in Path(path).glob("*.md")))
+    key = (str(Path(path).resolve()), stamp)
+    if key not in _MODULE_CACHE:
+        _MODULE_CACHE.clear()
+        _MODULE_CACHE[key] = Module(Path(path))
+    return _MODULE_CACHE[key]
+
+
+_MODULE_CACHE: dict = {}
+
+
 class Module:
     def __init__(self, path: Path):
         self.path = path

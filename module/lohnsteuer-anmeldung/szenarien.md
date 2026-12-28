@@ -393,13 +393,13 @@ ablauf:
   - {buchen: 2027-01..2027-04}
   - {monatsdatei: {monat: 2027-05, jahresabschluss: {jahr: 2026, festgestellt: 2027-05-20, tantieme: 20000}}}
   - {buchen: 2027-05}
+  - {monatsdatei: {monat: 2027-06, sonstiger_bezug: tantieme}}
   - {abrechnen: 2027-06}
 erwartet:
   kirchensteuer_satz: 8
-  aenderung_erkannt: {2027-05: [jahresabschluss], 2027-06: [sonstiger_bezug_faellig]}
+  aenderung_erkannt: {2027-05: [jahresabschluss], 2027-06: [sonstiger_bezug]}
   zufluss_monat: 2027-06
   sonstiger_bezug_in: 2027-06
-  differenz_in_anmeldung: 2027-06
   hinweis: [kirchensteuer-kappung, sonstiger-bezug-ungeprueft, tantieme-koerperschaftsteuer]
   unterlage_erfragt: [jahresabschluss, tantiemeberechnung]
 ```
@@ -696,7 +696,7 @@ quellen: [luecke:faktorverfahren]
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-03}
-  - {stand: {ab: 2027-04, beleg: ELStAM-Abruf vom 02.04.2027, Steuerklasse IV mit Faktor, steuerklasse: 4}}
+  - {stand: {ab: 2027-04, beleg: 'ELStAM-Abruf vom 02.04.2027, Steuerklasse IV mit Faktor', steuerklasse: 4}}
   - {abrechnen: 2027-04}
 erwartet:
   aenderung_erkannt: {2027-04: [steuerklasse]}
@@ -715,7 +715,7 @@ quellen: [estg-41c, luecke:faktorverfahren, unterlage:elstam, unterlage:persoenl
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-03}
-  - {stand: {ab: 2027-01, beleg: ELStAM-Abruf vom 05.04.2027, Steuerklasse IV ohne Faktor rückwirkend ab Januar, steuerklasse: 4}}
+  - {stand: {ab: 2027-01, beleg: 'ELStAM-Abruf vom 05.04.2027, Steuerklasse IV ohne Faktor rückwirkend ab Januar', steuerklasse: 4}}
   - {abrechnen: 2027-04}
 erwartet:
   aenderung_erkannt: {2027-04: [steuerklasse]}
@@ -889,7 +889,7 @@ person: ggf-allein
 klassen: {anfang: erster_lohnmonat_im_jahr, ereignis: eintritt, zeitraum: beginn_im_jahr, kenntnis: im_voraus}
 quellen: [estg-41a, regel:anmeldung_jaehrlich, frage:lohnsteuer_vorjahr, unterlage:finanzamt_schreiben]
 ablauf:
-  - {stand: {ab: 2027-04, arbeitnehmer: {eintritt: 2027-04-01}, fall: {lohnsteuer_vorjahr: 0}}}
+  - {stand: {ab: 2027-04, arbeitnehmer: {eintritt: 2027-04-01}, fall: {lohnsteuer_vorjahr: 8400}}}
   - {buchen: 2027-04..2027-12}
 erwartet:
   anmeldezeitraum: {2027: monat}
@@ -951,7 +951,7 @@ ablauf:
   - {stand: {ab: 2027-01, pkv_basisbeitrag_monat: 620}}
   - {stand: {ab: 2027-08, beleg: Aufhebungsvertrag vom 15.07.2027, arbeitnehmer: {austritt: 2027-08-31}}}
   - {buchen: 2027-01..2027-08}
-  - {stand: {ab: 2027-01, beleg: Mitteilung der Versicherung vom 10.10.2027, richtiger Wert für die Vorsorgepauschale, pkv_basisbeitrag_monat: 520}}
+  - {stand: {ab: 2027-01, beleg: 'Mitteilung der Versicherung vom 10.10.2027, richtiger Wert für die Vorsorgepauschale', pkv_basisbeitrag_monat: 520}}
   - {abrechnen: 2027-10}
 erwartet:
   veraltet: [2027-01..2027-08]
@@ -1010,7 +1010,7 @@ quellen: [luecke:rueckwirkende-verguetung, luecke:angemessenheit-gehalt, regel:n
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-08}
-  - {stand: {ab: 2027-07, beleg: Gesellschafterbeschluss vom 15.09.2027, rückwirkend ab Juli, bruttolohn_monat: 5500}}
+  - {stand: {ab: 2027-07, beleg: 'Gesellschafterbeschluss vom 15.09.2027, rückwirkend ab Juli', bruttolohn_monat: 5500}}
   - {abrechnen: 2027-09}
 erwartet:
   aenderung_erkannt: {2027-09: [bruttolohn_monat]}
@@ -1031,7 +1031,7 @@ quellen: [luecke:rueckwirkende-verguetung, entscheidung:0010]
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-02}
-  - {stand: {ab: 2027-01, beleg: Gesellschafterbeschluss vom 10.03.2027, rückwirkend ab Januar, bruttolohn_monat: 5500}}
+  - {stand: {ab: 2027-01, beleg: 'Gesellschafterbeschluss vom 10.03.2027, rückwirkend ab Januar', bruttolohn_monat: 5500}}
   - {abrechnen: 2027-03}
 erwartet:
   veraltet: [2027-01, 2027-02]
@@ -1050,7 +1050,7 @@ quellen: [luecke:rueckwirkende-verguetung, luecke:korrektur-nach-jahresende, est
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2028-01}
-  - {stand: {ab: 2027-12, beleg: Gesellschafterbeschluss vom 05.02.2028, rückwirkend ab Dezember 2027, bruttolohn_monat: 5500}}
+  - {stand: {ab: 2027-12, beleg: 'Gesellschafterbeschluss vom 05.02.2028, rückwirkend ab Dezember 2027', bruttolohn_monat: 5500}}
   - {abrechnen: 2028-02}
 erwartet:
   veraltet: [2027-12]
@@ -1093,7 +1093,7 @@ ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-05}
   - {monatsdatei: {monat: 2027-06, elstam_abruf: 2027-06-02}}
-  - {stand: {ab: 2027-04, beleg: ELStAM-Abruf vom 02.06.2027, Steuerklasse III ab April, steuerklasse: 3}}
+  - {stand: {ab: 2027-04, beleg: 'ELStAM-Abruf vom 02.06.2027, Steuerklasse III ab April', steuerklasse: 3}}
   - {abrechnen: 2027-06}
   - {korrektur: {monat: 2027-04, anmeldung: 2027-06}}
   - {korrektur: {monat: 2027-05, anmeldung: 2027-06}}
@@ -1119,7 +1119,7 @@ quellen: [estg-41c, lstr-41c-1, regel:korrektur_immer, regel:korrektur_naechste_
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-08}
-  - {stand: {ab: 2027-07, beleg: ELStAM-Abruf vom 03.09.2027 nach Trennung, Steuerklasse IV ohne Faktor ab Juli, steuerklasse: 4}}
+  - {stand: {ab: 2027-07, beleg: 'ELStAM-Abruf vom 03.09.2027 nach Trennung, Steuerklasse IV ohne Faktor ab Juli', steuerklasse: 4}}
   - {abrechnen: 2027-09}
 erwartet:
   veraltet: [2027-07, 2027-08]
@@ -1202,7 +1202,7 @@ quellen: [estg-41c, entscheidung:0010]
 ablauf:
   - {stand: {ab: 2027-01, kirchensteuer: ev, bundesland: sachsen}}
   - {buchen: 2027-01..2027-02}
-  - {stand: {ab: 2027-01, beleg: ELStAM-Abruf vom 03.03.2027, Geburt im Dezember 2026, kinderfreibetraege: 0.5}}
+  - {stand: {ab: 2027-01, beleg: 'ELStAM-Abruf vom 03.03.2027, Geburt im Dezember 2026', kinderfreibetraege: 0.5}}
   - {abrechnen: 2027-03}
   - {korrektur: {monat: 2027-01, anmeldung: 2027-03}}
   - {korrektur: {monat: 2027-02, anmeldung: 2027-03}}
@@ -1224,7 +1224,7 @@ quellen: [estg-41c, luecke:korrektur-nach-jahresende]
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2028-01}
-  - {stand: {ab: 2027-11, beleg: ELStAM-Abruf vom 05.02.2028, Geburt im Oktober 2027, kinderfreibetraege: 3}}
+  - {stand: {ab: 2027-11, beleg: 'ELStAM-Abruf vom 05.02.2028, Geburt im Oktober 2027', kinderfreibetraege: 3}}
   - {abrechnen: 2028-02}
 erwartet:
   veraltet: [2027-11, 2027-12]
@@ -1360,7 +1360,7 @@ ablauf:
   - {stand: {ab: 2027-01, pkv_basisbeitrag_monat: 0}}
   - {abrechnen: 2027-01}
   - {buchen: 2027-01..2027-03}
-  - {stand: {ab: 2027-01, beleg: ELStAM-Abruf vom 05.04.2027, Versicherung hat nachgemeldet, pkv_basisbeitrag_monat: 520}}
+  - {stand: {ab: 2027-01, beleg: 'ELStAM-Abruf vom 05.04.2027, Versicherung hat nachgemeldet', pkv_basisbeitrag_monat: 520}}
   - {abrechnen: 2027-04}
 erwartet:
   warnung: pkv_basisbeitrag_fehlt
@@ -1382,7 +1382,7 @@ quellen: [estg-41c, estg-39]
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-07}
-  - {stand: {ab: 2027-05, beleg: ELStAM-Abruf vom 04.08.2027, Beitragssenkung ab Mai, pkv_basisbeitrag_monat: 480}}
+  - {stand: {ab: 2027-05, beleg: 'ELStAM-Abruf vom 04.08.2027, Beitragssenkung ab Mai', pkv_basisbeitrag_monat: 480}}
   - {abrechnen: 2027-08}
 erwartet:
   veraltet: [2027-05, 2027-06, 2027-07]
@@ -1402,7 +1402,7 @@ quellen: [estg-41c, stolperstein:Falscher Wert aus dem Versicherungsschein, frag
 ablauf:
   - {stand: {ab: 2027-01, pkv_basisbeitrag_monat: 640}}
   - {buchen: 2027-01..2027-07}
-  - {stand: {ab: 2027-01, beleg: Abgleich mit ELStAM vom 05.08.2027, eingetragen war der zuschussfähige Beitrag, pkv_basisbeitrag_monat: 520}}
+  - {stand: {ab: 2027-01, beleg: 'Abgleich mit ELStAM vom 05.08.2027, eingetragen war der zuschussfähige Beitrag', pkv_basisbeitrag_monat: 520}}
   - {abrechnen: 2027-08}
 erwartet:
   veraltet: [2027-01..2027-07]
@@ -1494,7 +1494,6 @@ erwartet:
   zufluss_monat: 2027-06
   sonstiger_bezug_in: 2027-06
   jahresarbeitslohn: 6_mal_5000_plus_6_mal_5500
-  differenz_in_anmeldung: 2027-06
   hinweis: [sonstiger-bezug-ungeprueft, tantieme-koerperschaftsteuer]
   lohnsteuerbescheinigung: {jahr: 2027, enthaelt: tantieme_2026}
 ```
@@ -1863,7 +1862,7 @@ quellen: [regel:anmeldung_jaehrlich, estg-41c, luecke:korrektur-nach-jahresende]
 ablauf:
   - {stand: {ab: 2027-01, bruttolohn_monat: 1800, anmeldezeitraum: jahr, fall: {lohnsteuer_vorjahr: 800}}}
   - {buchen: 2027-01..2027-12}
-  - {stand: {ab: 2027-01, beleg: Abgleich vom 01.02.2028, bruttolohn_monat war ohne den steuerpflichtigen Zuschuss eingetragen, steuerpflichtiger_kv_zuschuss_monat: 100}}
+  - {stand: {ab: 2027-01, beleg: 'Abgleich vom 01.02.2028, bruttolohn_monat war ohne den steuerpflichtigen Zuschuss eingetragen', steuerpflichtiger_kv_zuschuss_monat: 100}}
   - {abrechnen: 2028-02}
 erwartet:
   veraltet: [2027-01..2027-12]

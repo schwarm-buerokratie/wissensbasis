@@ -147,6 +147,31 @@ def field_warnings(data: dict) -> list[str]:
     return warnings
 
 
+def scope_warnings(data: dict, month: str) -> list[str]:
+    """Cases outside the module that look like ordinary input (luecken.md)."""
+    out = []
+    benefit = Decimal(str(data.get("steuerfreier_sachbezug_monat", 0) or 0))
+    if benefit > 50:
+        out.append(
+            "steuerfreier_sachbezug_monat über 50 €: Die Freigrenze ist überschritten, damit ist "
+            "der ganze Sachbezug steuerpflichtig (§ 8 Abs. 2 Satz 11 EStG). Das deckt das Modul "
+            "nicht ab (Lücke sonderverguetungen)."
+        )
+    sb = data.get("sonstiger_bezug")
+    if isinstance(sb, dict) and "tantieme" not in str(sb.get("bezeichnung", "")).lower():
+        out.append(
+            f"sonstiger_bezug '{sb.get('bezeichnung')}' ist keine Tantieme. Andere Einmalzahlungen "
+            "deckt das Modul nicht ab (Lücke sonderverguetungen)."
+        )
+    pay = str(data.get("zahltag") or "")
+    if month.endswith("-12") and pay[:10] > f"{int(month[:4]) + 1}-01-21":
+        out.append(
+            "Lohn für Dezember wird später als drei Wochen nach Jahresende gezahlt. Dann ist er "
+            "ein sonstiger Bezug des neuen Jahres (R 39b.2 Abs. 2 LStR, Lücke lohn-nach-jahreswechsel)."
+        )
+    return out
+
+
 def warning_block(warnings: list[str]) -> list[str]:
     if not warnings:
         return []
@@ -304,7 +329,7 @@ def compute_month(data: dict, month: str) -> Result:
     if year not in PAP_FOR_YEAR:
         raise InputError(f"Für {year} ist kein Programmablaufplan hinterlegt")
     pap_class, note = PAP_FOR_YEAR[year]
-    warnings = field_warnings(data) + birth_warning(data)
+    warnings = field_warnings(data) + birth_warning(data) + scope_warnings(data, month)
     p = pap_inputs(data, year)
     calc = pap_class(**p)
     calc.MAIN()
