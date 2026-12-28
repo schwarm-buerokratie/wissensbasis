@@ -74,6 +74,14 @@ Wer echte Fälle beisteuert, ist eine eigene Rolle im Beitragsweg, neben Contrib
 - `pruefen.py` erlaubt `ausgedacht: false` nur mit `herkunft: verfremdet` und prüft dann, dass keine Tagesdaten und keine Werte mit Cent-Beträgen im Block stehen.
 - `abdeckung_merkmale` in `modul.yaml` bekommt Merkmale für die Art der Änderung und den Zeitpunkt der Kenntnis, damit eine Szenario-Klasse als „an einem echten Fall bestätigt“ gelten kann.
 
+## Nachtrag: erster echter Fall (28.12.2026)
+
+Aus den alten Verdienstabrechnungen der Modulpatin von 2021 bis 2026 hat der Agent zuerst eine Zeitleiste ohne Beträge gezogen: Gehaltsänderungen, Pausen, sonstige Bezüge und vier Rückrechnungen. Steuerklasse, Kinder und Konfession blieben über die ganzen Jahre gleich. Drei der Rückrechnungen senken die Lohnsteuer bei unverändertem Bruttolohn, das spricht für einen geänderten Programmablaufplan oder geänderte Vorsorgedaten. Die Sachbezugszeilen, die sich dabei mit änderten, waren Nettoabzüge und hatten keine Steuerwirkung.
+
+Die jüngste Rückrechnung ist jetzt ein privates Szenario in der Akte (`<akte>/szenarien/`): Die Kanzlei hatte sechs Monate ohne PKV-Basisbeitrag gerechnet und sie in der siebten Abrechnung zurückgerechnet, nachdem der Beitrag in den ELStAM stand. Die Erstattung lief über die laufende Anmeldung, nicht über berichtigte Anmeldungen der Vormonate. Das entspricht der Regel `korrektur_naechste_lohnzahlung`. Die Werkzeuge treffen alle sieben Monate auf den Cent, die Lohnsteuer der ersten Buchung und die nach der Korrektur. Damit sind die Klassen `elstam_pkv`, `rueckwirkend_im_jahr`, `erstattung` und `pkv_fehlt_in_elstam` an einem echten Fall bestätigt.
+
+Das Szenario trägt echte Werte und bleibt deshalb in der Akte. Der Agent hat sie per Skript aus den Abrechnungen in die Datei geschrieben, ohne sie zu lesen. Dafür kennt das Ablaufwerkzeug die Erwartung `lohnsteuer_je_monat`, deren Meldung nur Monate und relative Abweichungen nennt. Eine verfremdete Fassung fürs Repository folgt, wenn `pruefen.py` `herkunft: verfremdet` prüfen kann.
+
 ## Nicht entschieden
 
 - Ob ein verfremdetes Szenario ein ausgedachtes mit gleichen Klassen ersetzt oder daneben steht.

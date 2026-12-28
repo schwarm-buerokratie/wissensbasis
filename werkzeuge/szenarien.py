@@ -25,7 +25,11 @@ Where the scenario has no `korrektur` step, the runner corrects stale months
 the way the tools do by default, so the expectation on the filing period
 tests that default.
 
-Output names months, fields and ids only, never amounts.
+Real cases in an Akte (0013) may expect exact amounts with
+`lohnsteuer_je_monat: {JJJJ-MM: neu}` or `{JJJJ-MM: {alt: .., neu: ..}}`
+(first booking and value after all corrections).
+
+Output names months, fields, ids and relative deviations only, never amounts.
 Exit codes: 0 no FEHLER, 1 at least one FEHLER, 2 usage error.
 """
 
@@ -690,7 +694,38 @@ def c_kein_ueberschreiben(want, run, _):
     )
 
 
+def month_rows(run: Run, month: str) -> list[dict]:
+    y, m = month.split("-")
+    return [r for r in run.all_journal() if r["abr_jahr"] == y and int(r["abr_mon"]) == int(m)]
+
+
+def c_lohnsteuer_je_monat(want, run, _):
+    """Exact Lohnsteuer per month (real cases, 0013): a number is the final value
+    after all corrections, {alt, neu} also checks the first booking.
+
+    The detail names months and relative deviations only, never amounts.
+    """
+    wrong = []
+    for m, v in per_month(want, run).items():
+        rows = [r for r in month_rows(run, m) if r["la_nr"] == "9000"]
+        if not rows:
+            wrong.append(f"{m} nicht gebucht")
+            continue
+        final = sum((Decimal(r["betrag"]) for r in rows), Decimal("0"))
+        first = sum((Decimal(r["betrag"]) for r in rows if int(r["abr_zahl"]) == 1), Decimal("0"))
+        pairs = [("neu", final, v.get("neu"))] if isinstance(v, dict) else [("neu", final, v)]
+        if isinstance(v, dict) and "alt" in v:
+            pairs.append(("alt", first, v["alt"]))
+        for label, got, exp in pairs:
+            exp = Decimal(str(exp))
+            if abs(got - exp) > Decimal("0.01"):
+                rel = abs(got - exp) / exp if exp else Decimal("1")
+                wrong.append(f"{m} {label} weicht um {rel:.1%} ab")
+    return result(not wrong, "; ".join(wrong))
+
+
 CHECKS = {
+    "lohnsteuer_je_monat": c_lohnsteuer_je_monat,
     "veraltet": c_veraltet,
     "aenderung_erkannt": c_aenderung,
     "keine_aenderung": c_keine_aenderung,

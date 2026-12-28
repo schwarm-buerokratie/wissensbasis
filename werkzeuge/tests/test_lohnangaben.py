@@ -646,3 +646,34 @@ def test_scenario_runner_on_two_scenarios(capsys):
     args = [str(module), "--id", "kind-spaet-gemeldet", "--id", "falscher-pkv-wert-entdeckt"]
     assert szenarien.main(args) == 0
     assert "FEHLER 0" in capsys.readouterr().out
+
+
+def test_scenario_runner_checks_exact_wage_tax_without_printing_amounts():
+    import tempfile
+    from decimal import Decimal
+
+    import szenarien
+
+    module = TOOLS.parent / "module" / "lohnsteuer-anmeldung"
+    scenario = next(
+        s for s in szenarien.load_blocks(module / "szenarien.md", "szenario")
+        if s["id"] == "pkv-rueckwirkend-im-jahr-muss"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        run = szenarien.play(scenario, {}, Path(tmp))
+
+        def tax(month, first_only):
+            rows = [r for r in szenarien.month_rows(run, month) if r["la_nr"] == "9000"]
+            return sum(
+                (Decimal(r["betrag"]) for r in rows if not first_only or int(r["abr_zahl"]) == 1),
+                Decimal("0"),
+            )
+
+        want = {"2027-05": {"alt": tax("2027-05", True), "neu": tax("2027-05", False)},
+                "2027-08": tax("2027-08", False)}
+        assert want["2027-05"]["alt"] != want["2027-05"]["neu"]
+        assert szenarien.c_lohnsteuer_je_monat(want, run, None)[0] == "ok"
+        wrong = {"2027-05": {"alt": want["2027-05"]["alt"], "neu": want["2027-05"]["neu"] + 1}}
+        status, detail = szenarien.c_lohnsteuer_je_monat(wrong, run, None)
+        assert status == "FEHLER" and "2027-05 neu" in detail
+        assert str(want["2027-05"]["neu"]) not in detail

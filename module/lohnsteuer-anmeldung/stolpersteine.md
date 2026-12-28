@@ -8,7 +8,7 @@ Angestellte bekommen den Arbeitgeberzuschuss zur Krankenversicherung steuerfrei.
 
 ## PKV-Beitrag fehlt in den ELStAM
 
-Seit 2026 liest die Gesellschaft die PKV-Beiträge aus den ELStAM, statt eine Bescheinigung der Versicherung abzutippen. Hat die Versicherung nichts gemeldet oder hat man der Übermittlung widersprochen, steht dort nichts. Der PAP rechnet dann ohne Beiträge, und die Lohnsteuer fällt spürbar zu hoch aus. Vor der ersten eigenen Abrechnung den Abruf prüfen.
+Seit 2026 liest die Gesellschaft die PKV-Beiträge aus den ELStAM, statt eine Bescheinigung der Versicherung abzutippen. Hat die Versicherung nichts gemeldet oder hat man der Übermittlung widersprochen, steht dort nichts. Der PAP rechnet dann ohne Beiträge, und die Lohnsteuer fällt spürbar zu hoch aus. Vor der ersten eigenen Abrechnung den Abruf prüfen. Kommt der Beitrag erst später in die ELStAM, sind alle Monate davor zu korrigieren (§ 41c Abs. 1 Satz 2 EStG). Lohnprogramme rechnen sie zurück und verrechnen die Erstattung mit der nächsten Lohnzahlung, so geschehen an einem echten Fall nach sechs Monaten.
 
 ## Falscher Wert aus dem Versicherungsschein
 
