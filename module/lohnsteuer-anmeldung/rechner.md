@@ -158,6 +158,8 @@ ohne Beträge, nur mit Feldnamen, damit auch der Agent es lesen darf:
 | Dezember ohne Feststellung des Vorjahres | bei `fall.tantieme: ja`, weil eine kleine Gesellschaft bis Ende November feststellen muss |
 | neues Kalenderjahr | im Januar und im ersten Monat: welcher PAP gilt, ob vorläufig |
 
+Ein neuer Stand wird auch dann angezeigt, wenn er an den Beträgen nichts ändert, etwa ein Kinderfreibetrag ohne Kirchensteuer und unter der Soli-Freigrenze. Er gehört ins Lohnkonto und in den DLS-Export. Als nachzurechnen gilt ein gebuchter Monat aber nur, wenn sich Lohn, Lohnsteuer, Soli oder Kirchensteuer ändern (Entscheidung der Patin vom 28.12.2026).
+
 Darunter steht, was diesen Monat zu prüfen ist: die fälligen Unterlagen aus `unterlagen.md` (Takt monatlich, jährlich nur mit `faellig_monat`, nur für den Personenkreis und wenn `nur_wenn` zutrifft). Routinemonate zeigen „keine“ Änderung. Unterlagen, die zu einem Anlass oder einmal im Jahr kommen, bringt die Person, sobald sie da sind. An sie wird nicht monatlich erinnert.
 
 #### Tantieme aus dem festgestellten Abschluss
@@ -223,7 +225,7 @@ Ein zweiter Lauf für einen gebuchten Monat ändert nichts, wenn dieselben Betr�
 uv run werkzeuge/lohnbelege.py <akte>/angaben/2027-01.yaml <akte>/belege/2027 --korrektur --zahltag 2027-02-26
 ```
 
-Ohne `--anmeldung` gehört die Korrektur in den korrigierten Monat selbst. Die Ausfüllhilfe zeigt dann eine berichtigte Anmeldung (Kennzahl 10) mit den neuen Gesamtsummen. Mit `--anmeldung 2027-03` landet die Differenz stattdessen in der Anmeldung für März. Das gilt auch über den Jahreswechsel: Eine Korrektur für Dezember mit `--anmeldung` im Januar steht im Lohnjournal des alten Jahres, die Ausfüllhilfe liegt im Belegordner des neuen Jahres und enthält sie zusammen mit den übrigen Buchungen dieses Anmeldezeitraums. **Vorsicht nach Jahresende:** Das Werkzeug rechnet auch dann monatsweise, obwohl § 41c Abs. 3 EStG die Nachforderung nach dem Jahresarbeitslohn verlangt und eine Erstattung nur im Lohnsteuer-Jahresausgleich zulässt. Nach übermittelter Lohnsteuerbescheinigung ist gar keine Korrektur mehr zulässig. Siehe die Lücken `korrektur-nach-jahresende` und `korrektur-nach-bescheinigung`.
+**Noch nicht umgesetzt:** Nach Regel `korrektur_naechste_lohnzahlung` gehört eine Korrektur in die Anmeldung der nächsten Lohnzahlung. Bis das Werkzeug das zum Standard macht, immer `--anmeldung` mit dem Monat der nächsten Zahlung angeben. Eine berichtigte Anmeldung ohne `--anmeldung` nur bei einem Übertragungsfehler. Ohne `--anmeldung` gehört die Korrektur in den korrigierten Monat selbst. Die Ausfüllhilfe zeigt dann eine berichtigte Anmeldung (Kennzahl 10) mit den neuen Gesamtsummen. Mit `--anmeldung 2027-03` landet die Differenz stattdessen in der Anmeldung für März. Das gilt auch über den Jahreswechsel: Eine Korrektur für Dezember mit `--anmeldung` im Januar steht im Lohnjournal des alten Jahres, die Ausfüllhilfe liegt im Belegordner des neuen Jahres und enthält sie zusammen mit den übrigen Buchungen dieses Anmeldezeitraums. **Vorsicht nach Jahresende:** Das Werkzeug rechnet auch dann monatsweise, obwohl § 41c Abs. 3 EStG die Nachforderung nach dem Jahresarbeitslohn verlangt und eine Erstattung nur im Lohnsteuer-Jahresausgleich zulässt. Nach übermittelter Lohnsteuerbescheinigung ist gar keine Korrektur mehr zulässig. Siehe die Lücken `korrektur-nach-jahresende` und `korrektur-nach-bescheinigung`.
 
 ### Prüfsummen
 

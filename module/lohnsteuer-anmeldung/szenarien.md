@@ -741,7 +741,7 @@ erwartet:
   hinweis: [freiwillig-gesetzlich-versichert]
   unterlage_erfragt: [elterneigenschaft]
 notiz: Die Unterlage elterneigenschaft trägt luecke weitere-beschaeftigte, nennt aber in erfahrung ausdrücklich freiwillig gesetzlich versicherte Geschäftsführer. Ob sie erfragt wird, muss die Patin festlegen.
-offen: true
+geklaert: Die Unterlage elterneigenschaft verweist für Geschäftsführer jetzt auf die Lücke freiwillig-gesetzlich-versichert.
 ```
 
 ```yaml schwarm:szenario
@@ -789,15 +789,14 @@ ausgedacht: true
 zone: aussen
 person: ggf-allein
 klassen: {sachbezug: darueber_oder_dienstwagen, grenzwert: sachbezug_50}
-quellen: [luecke:sonderverguetungen, frage:sonderverguetungen]
+quellen: [luecke:sonderverguetungen, frage:sonderverguetungen, estg-8]
 ablauf:
   - {stand: {ab: 2027-01, steuerfreier_sachbezug_monat: 51, sachbezug: {bezeichnung: Gutscheinkarte, abgabeort: Musterstadt, entgelt: 0}}}
   - {abrechnen: 2027-01}
 erwartet:
   verweis: [sonderverguetungen]
   gesperrt: 2027-01
-notiz: Ob 51 Euro als Wert des steuerfreien Sachbezugs schon abgelehnt oder als ganzer Sachbezug steuerpflichtig werden, steht nicht im Modul. Die Quelle zur 50-Euro-Grenze (§ 8 Abs. 2 Satz 11 EStG) fehlt in quellen.md.
-offen: true
+geklaert: Die 50 Euro sind eine Freigrenze (§ 8 Abs. 2 Satz 11 EStG): Wird sie überschritten, ist der ganze Sachbezug steuerpflichtig. Das deckt das Modul nicht ab, also Verweis.
 ```
 
 ```yaml schwarm:szenario
@@ -897,7 +896,7 @@ erwartet:
   unterlage_erfragt: [finanzamt_schreiben]
   dls_stammsatz_je_monat: 2027
 notiz: Hat die Betriebsstätte im Vorjahr nicht bestanden, zählt die auf ein Jahr hochgerechnete Lohnsteuer des ersten vollen Monats (§ 41a Abs. 2 Satz 4). Bei 5000 Euro Monatslohn liegt sie über 5.000 Euro, also monatlich. Die Regeln des Moduls kennen nur lohnsteuer_vorjahr, mit 0 griffe anmeldung_jaehrlich. Fehlende Regel, siehe offene Punkte.
-offen: true
+geklaert: Die Frage lohnsteuer_vorjahr erklärt jetzt die Hochrechnung nach § 41a Abs. 2 Satz 3 und 4 EStG. Erwartet ist, dass der hochgerechnete Betrag eingetragen wird, nicht 0.
 ```
 
 ```yaml schwarm:szenario
@@ -959,7 +958,7 @@ erwartet:
   korrektur_pflicht: muss
   anzeige_finanzamt: {grund: kein_arbeitslohn_mehr}
 notiz: Nach § 41c Abs. 4 Satz 1 Nr. 1 kann nicht nachträglich einbehalten werden, weil kein Lohn mehr gezahlt wird, also Anzeige. Ob vor der Bescheinigung stattdessen eine berichtigte Anmeldung der betroffenen Monate geht, steht nicht im Modul.
-offen: true
+geklaert: Nach dem Austritt wird nicht gebucht, sondern die Anzeige vorbereitet (Lücke korrektur-nach-austritt). Eine berichtigte Anmeldung ist nach Regel korrektur_naechste_lohnzahlung nur für Übertragungsfehler vorgesehen.
 ```
 
 ### Gehaltsänderung
@@ -1007,7 +1006,7 @@ ausgedacht: true
 zone: grenze
 person: ggf-allein
 klassen: {ereignis: gehaltsaenderung, kenntnis: rueckwirkend_im_jahr, korrekturgrund: verguetung_rueckwirkend, richtung: nachforderung}
-quellen: [luecke:rueckwirkende-verguetung, luecke:angemessenheit-gehalt, estg-41c]
+quellen: [luecke:rueckwirkende-verguetung, luecke:angemessenheit-gehalt, regel:nachzahlung_im_jahr, lstr-39b-5]
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-08}
@@ -1018,8 +1017,8 @@ erwartet:
   veraltet: [2027-07, 2027-08]
   verweis: [rueckwirkende-verguetung]
   gesperrt: 2027-09
-notiz: Lohnsteuerlich ist eine Nachzahlung für Vormonate kein Fehler im Sinne von § 41c Abs. 1 Nr. 2, sondern Arbeitslohn, der im September zufließt. Wie sie zu verteilen ist (auf die Monate oder als sonstiger Bezug), regeln die LStR (R 39b.5 Abs. 4), die nicht im Modul stehen. Das Werkzeug soll erst nach dem Verweis weitermachen.
-offen: true
+  nach_bestaetigung: {korrektur_monate: [2027-07, 2027-08], differenz_in_anmeldung: 2027-09}
+geklaert: Nachzahlungen für Monate desselben Jahres werden den Monaten zugerechnet (Regel nachzahlung_im_jahr, R 39b.5 Abs. 4 Satz 1 LStR). Wegen des nachträglichen Beschlusses verweist das Werkzeug vorher auf die Lücke und macht erst nach Bestätigung weiter.
 ```
 
 ```yaml schwarm:szenario
@@ -1111,25 +1110,24 @@ notiz: § 41c Abs. 1 Satz 1 sagt „bei der jeweils nächstfolgenden Lohnzahlung
 ```
 
 ```yaml schwarm:szenario
-id: steuerklasse-rueckwirkend-nicht-korrigiert-nachforderung
+id: steuerklasse-rueckwirkend-darf-nachforderung
 ausgedacht: true
 zone: innen
 person: ggf-familie
 klassen: {steuerklasse: '4_ohne_faktor', ereignis: steuerklassenwechsel, kenntnis: rueckwirkend_im_jahr, korrekturgrund: elstam_rueckwirkend, richtung: nachforderung}
-quellen: [estg-41c, luecke:faktorverfahren]
+quellen: [estg-41c, lstr-41c-1, regel:korrektur_immer, regel:korrektur_naechste_lohnzahlung, luecke:faktorverfahren]
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-08}
   - {stand: {ab: 2027-07, beleg: ELStAM-Abruf vom 03.09.2027 nach Trennung, Steuerklasse IV ohne Faktor ab Juli, steuerklasse: 4}}
-  - {nicht_korrigieren: [2027-07, 2027-08]}
   - {abrechnen: 2027-09}
 erwartet:
   veraltet: [2027-07, 2027-08]
   korrektur_pflicht: darf
   rueckfrage: faktor
-  anzeige_finanzamt: {grund: nicht_nachtraeglich_einbehalten}
-notiz: § 41c Abs. 4 Satz 1 nennt „nicht nachträglich einbehält oder … nicht einbehalten kann, weil …“. Ob der weil-Satz auch für das freiwillige Unterlassen gilt, entscheidet der Wortlaut nicht eindeutig. Die übliche Lesart (R 41c.2 LStR, nicht im Modul) verlangt die Anzeige auch dann. Patin bitte bestätigen.
-offen: true
+  korrektur_monate: [2027-07, 2027-08]
+  differenz_in_anmeldung: 2027-09
+geklaert: Das Modul korrigiert auch, wo es nur erlaubt ist (Regel korrektur_immer, Entscheidung der Patin vom 28.12.2026). Eine Anzeige an das Finanzamt entfällt damit.
 ```
 
 ```yaml schwarm:szenario
@@ -1411,10 +1409,9 @@ erwartet:
   korrektur_pflicht: muss
   korrektur_monate: [2027-01..2027-07]
   differenz_in_anmeldung: 2027-08
-  berichtigte_anmeldung: zulaessig
+  berichtigte_anmeldung: nein
   lohnsteuer: neu_groesser_alt
-notiz: § 41c nennt nur die nächstfolgende Lohnzahlung. Eine berichtigte Anmeldung der Vormonate ist nach dem Modul weder vorgeschrieben noch ausgeschlossen. Welcher Weg der Regelfall ist, muss eine Regel festlegen (offene Punkte).
-offen: true
+geklaert: Korrigiert wird bei der nächsten Lohnzahlung, nicht verteilt, die Anmeldungen der Vormonate bleiben (Regel korrektur_naechste_lohnzahlung, R 41c.1 Abs. 4 LStR).
 ```
 
 ```yaml schwarm:szenario
@@ -2203,6 +2200,8 @@ notiz: Prüft den Fehler aus 0012, Anlass (Dezember-Korrektur fehlte im DLS-Best
 Zahlen: 22 Dimensionen, 92 Szenarien (53 innen, 19 grenze, 20 aussen). Mehr als die geschätzten 40 bis 60, weil die Kenntnis innerhalb von Quartal und Jahr und die Muss/Darf-Unterscheidung eigene Szenarien brauchen.
 
 ## Offene Punkte für die Patin
+
+**Stand 28.12.2026:** Die Patin hat entschieden: Korrektur bei der nächsten Lohnzahlung, immer korrigieren, Nachzahlungen im Jahr den Monaten zurechnen, eine Änderung ohne Wirkung auf die Beträge anzeigen, aber keine Korrektur verlangen. Die Regeln stehen in [regeln.md](regeln.md), Abschnitt Korrekturen. Fehlende Lücken und Quellen sind angelegt. Sieben Szenarien tragen deshalb `geklaert:` statt `offen: true`, 14 sind noch offen. Die Liste unten ist der Stand vor diesen Entscheidungen.
 
 ### Fehlende Lücken und Quellen
 

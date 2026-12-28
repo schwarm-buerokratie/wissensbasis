@@ -225,6 +225,67 @@ geprueft:
   - {von: jakobwowy, am: 2026-12-28, gegen: estg-41a, schnappschuss: 'eb874ab7cb71'}
 ```
 
+## Korrekturen
+
+Was gilt, wenn sich nachträglich zeigt, dass die Lohnsteuer eines schon abgerechneten Monats nicht stimmt. Entschieden von der Patin am 28.12.2026 nach dem Abgleich mit dem Szenario-Katalog ([Entscheidung 0012](../../entscheidungen/0012-szenarien.md)). Grenzen: nach Jahresende `korrektur-nach-jahresende`, nach der Lohnsteuerbescheinigung `korrektur-nach-bescheinigung`, nach dem Austritt `korrektur-nach-austritt`.
+
+```yaml schwarm:regel
+id: korrektur_naechste_lohnzahlung
+titel: Korrektur bei der nächsten Lohnzahlung, nicht verteilt
+wenn:
+  alle:
+    - modul_passt == ja
+status: belegt
+belege:
+  - {quelle: estg-41c, fundstelle: "Abs. 1 Satz 1", zitat: "Der Arbeitgeber ist berechtigt, bei der jeweils nächstfolgenden Lohnzahlung bisher erhobene Lohnsteuer zu erstatten oder noch nicht erhobene Lohnsteuer nachträglich einzubehalten"}
+  - {quelle: lstr-41c-1, fundstelle: "Abs. 4 Satz 1", zitat: "bei der nächsten Lohnzahlung vorzunehmen"}
+  - {quelle: lstr-41c-1, fundstelle: "Abs. 4 Satz 2", zitat: "Der Arbeitgeber darf in Fällen nachträglicher Einbehaltung von Lohnsteuer die Einbehaltung nicht auf mehrere Lohnzahlungen verteilen."}
+  - {quelle: lstr-41c-1, fundstelle: "Abs. 6 Satz 5", zitat: "für den Anmeldungszeitraum anzugeben und abzuführen, in dem sie einbehalten wurde"}
+quellen: [estg-41c, lstr-41c-1]
+wenn_ja: Stimmt die Lohnsteuer eines früheren Monats nicht, wird der Unterschied mit dem nächsten Gehalt nachgeholt oder erstattet, auf einmal und nicht verteilt. Er erscheint in der Lohnsteuer-Anmeldung des Monats dieser Zahlung. Die Anmeldungen der früheren Monate bleiben stehen. Eine berichtigte Anmeldung für den alten Monat gibt es nur, wenn die Steuer richtig einbehalten, aber falsch in ELSTER übertragen wurde.
+```
+
+```yaml schwarm:regel
+id: korrektur_immer
+titel: Rückwirkende Änderungen immer korrigieren, auch wo es nur erlaubt ist
+wenn:
+  alle:
+    - modul_passt == ja
+status: belegt
+belege:
+  - {quelle: estg-41c, fundstelle: "Abs. 1 Satz 2", zitat: "ist der Arbeitgeber jedoch verpflichtet, wenn ihm dies wirtschaftlich zumutbar ist"}
+  - {quelle: estg-41c, fundstelle: "Abs. 4 Satz 1", zitat: "Der Arbeitgeber hat die Fälle, in denen er die Lohnsteuer nach Absatz 1 nicht nachträglich einbehält"}
+quellen: [estg-41c, lstr-41c-1]
+wenn_ja: Pflicht ist die Korrektur bei einem eigenen Fehler, bei rückwirkend geänderten Beiträgen zur privaten Kranken- und Pflegeversicherung und bei einer rückwirkenden Gesetzesänderung. Bei anderen rückwirkenden ELStAM, etwa einem Kind oder einer neuen Steuerklasse, ist sie nur erlaubt. Das Modul korrigiert trotzdem immer. Ohne Korrektur müsste die Gesellschaft eine Nachforderung dem Finanzamt anzeigen, und eine Erstattung bekämst du erst mit der Einkommensteuererklärung.
+```
+
+```yaml schwarm:regel
+id: nachzahlung_im_jahr
+titel: Nachzahlung für Monate desselben Jahres den Monaten zurechnen
+wenn:
+  alle:
+    - modul_passt == ja
+status: belegt
+belege:
+  - {quelle: lstr-39b-2, fundstelle: "Abs. 1", zitat: "Nachzahlungen und Vorauszahlungen, wenn sich diese ausschl. auf Lohnzahlungszeiträume beziehen, die im Kj. der Zahlung enden"}
+  - {quelle: lstr-39b-5, fundstelle: "Abs. 4 Satz 1", zitat: "ist die Nachzahlung oder Vorauszahlung für die Berechnung der Lohnsteuer den Lohnzahlungszeiträumen zuzurechnen, für die sie geleistet werden"}
+quellen: [lstr-39b-2, lstr-39b-5]
+wenn_ja: Wird Gehalt für frühere Monate desselben Jahres nachgezahlt, etwa eine rechtzeitig beschlossene Erhöhung, die erst später ausgezahlt wird, werden diese Monate mit dem höheren Gehalt neu gerechnet. Dafür einen neuen Stand ab dem ersten betroffenen Monat eintragen. Der Unterschied kommt in die Anmeldung des Monats der Zahlung. Die Behandlung als Einmalzahlung, die R 39b.5 Abs. 4 Satz 2 LStR auch zulässt, nutzt das Modul nicht. Ist die Erhöhung erst nachträglich beschlossen, gilt zusätzlich die Lücke `rueckwirkende-verguetung`.
+```
+
+```yaml schwarm:regel
+id: nachzahlung_vorjahr
+titel: Nachzahlung für das Vorjahr ist eine Einmalzahlung
+wenn:
+  alle:
+    - modul_passt == ja
+status: belegt
+belege:
+  - {quelle: lstr-39b-2, fundstelle: "Abs. 2", zitat: "wenn sich der Gesamtbetrag oder ein Teilbetrag der Nachzahlung oder Vorauszahlung auf Lohnzahlungszeiträume bezieht, die in einem anderen Jahr als dem der Zahlung enden"}
+quellen: [lstr-39b-2]
+wenn_ja: Betrifft eine Nachzahlung auch nur teilweise Monate des Vorjahres, ist sie ein sonstiger Bezug im Monat der Zahlung, wie die Tantieme. Das gilt nicht für das Dezembergehalt, das in den ersten drei Wochen des neuen Jahres gezahlt wird. Das Modul rechnet solche Nachzahlungen nicht von sich aus, das Werkzeug warnt (Lücke `sonderverguetungen`).
+```
+
 ## Jahreswechsel 2027
 
 ```yaml schwarm:regel
