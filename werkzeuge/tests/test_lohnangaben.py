@@ -854,3 +854,21 @@ def test_waiver_after_closing_flows_in_its_month(tmp_path: Path):
     month(angaben, "2027-10", tantieme_verzicht={"jahr": 2027, "am": "2027-09-01"})
     with pytest.raises(la.AngabenError, match="nicht in diesem Monat"):
         la.resolve(angaben / "2027-10.yaml")
+
+
+def test_tantieme_not_shown_flows_only_when_paid_and_mid_year_start(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-05",))
+    month(angaben, "2027-05", jahresabschluss={"jahr": 2026, "festgestellt": "2027-05-20", "tantieme": 3000, "ausgewiesen": "nein"})
+    may = la.resolve(angaben / "2027-05.yaml")
+    assert any("nicht ausgewiesen" in c for c in may.changes)
+    month(angaben, "2027-06")  # due month: nothing asked
+    assert not any("Tantieme" in c for c in la.resolve(angaben / "2027-06.yaml").changes)
+    month(angaben, "2027-09", sonstiger_bezug="tantieme")
+    sept = la.resolve(angaben / "2027-09.yaml")
+    assert sept.data["sonstiger_bezug"]["betrag"] == 3000
+    assert any("fließt mit dieser Zahlung zu" in c for c in sept.changes)
+    # the first state starts in January; a later first month names the gap
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"][0]["ab"] = "2027-05"
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+    assert any("uebernahme-im-jahr" in c for c in la.resolve(angaben / "2027-05.yaml").changes)

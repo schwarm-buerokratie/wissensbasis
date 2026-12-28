@@ -65,6 +65,7 @@ Erlaubte Schlüssel unter `erwartet`. Sie beschreiben, was fachlich geschehen mu
 | `vorlaeufig` | Monate | nach vorläufigem PAP gerechnet, später zu korrigieren | regel:korrektur_2027 |
 | `dls_stammsatz_je_monat` | Jahr | je Abrechnungsmonat ein Satz Arbeitnehmerstammdaten | bzst-dls, FAQ Nr. 16 |
 | `dls_neuer_stammsatz` | `{fuer, anmeldezeitraum, jahresbestand}` | zusätzlicher Stammdatensatz für eine Änderung oder Korrektur | bzst-dls, FAQ Nr. 16 und Beispiele |
+| `dls_saetze` | `{datei, jahr, saetze, genau}` oder Liste davon | Sätze einer DLS-Datei wie im amtlichen Beispiel, führende Felder mit `;` getrennt, `*` für beliebig; `genau: true` erlaubt keine weiteren Sätze | bzst-dls |
 | `dls_abrechnungszaehler` | Zahl | Korrektur als neue Abrechnung mit diesem Zähler | bzst-dls, FAQ Nr. 14, 15 |
 | `lohnsteuerbescheinigung` | `{jahr, enthaelt}` | was in die Bescheinigung des Jahres gehört | estg-41b, estg-38a |
 
@@ -1634,17 +1635,19 @@ quellen: [regel:tantieme_zufluss, bfh-vi-r-20-22, bmf-2026-05-11, stolperstein:A
 ablauf:
   - {stand: {ab: 2027-01, fall: {tantieme: ja, tantieme_faelligkeit_monate: 1}}}
   - {buchen: 2027-01..2027-04}
-  - {monatsdatei: {monat: 2027-05, jahresabschluss: {jahr: 2026, festgestellt: 2027-05-20, tantieme: 0}, notizen: Tantieme 2026 laut Vertrag 10000, im Abschluss nicht gebucht}}
+  - {monatsdatei: {monat: 2027-05, jahresabschluss: {jahr: 2026, festgestellt: 2027-05-20, tantieme: 10000, ausgewiesen: nein}}}
   - {buchen: 2027-05..2027-08}
-  - {monatsdatei: {monat: 2027-09, zahltag: 2027-09-28, sonstiger_bezug: {bezeichnung: Tantieme 2026, betrag: 10000}}}
+  - {monatsdatei: {monat: 2027-09, zahltag: 2027-09-28, sonstiger_bezug: tantieme}}
   - {abrechnen: 2027-09}
 erwartet:
+  aenderung_erkannt: {2027-05: [nicht ausgewiesen], 2027-09: [nicht ausgewiesen]}
   nicht_abgerechnet_erkannt: []
   zufluss_monat: 2027-09
   sonstiger_bezug_in: 2027-09
   rueckfrage: beratung_vor_anmeldung
-notiz: Der Abschluss weist keine Tantieme aus, deshalb fließt sie erst mit Zahlung zu. Regel tantieme_zufluss verlangt, das vor der Anmeldung mit einer Beratung zu klären, weil die Vereinbarung bei der Körperschaftsteuer gefährdet ist. Wie das in der Monatsdatei auszudrücken ist (tantieme 0 im Abschluss trotz Anspruch), ist offen.
-offen: true
+  verweis: [tantieme-koerperschaftsteuer]
+notiz: Der Abschluss weist keine Tantieme aus, deshalb fließt sie erst mit Zahlung zu. Regel tantieme_zufluss verlangt, das vor der Anmeldung mit einer Beratung zu klären, weil die Vereinbarung bei der Körperschaftsteuer gefährdet ist.
+geklaert: Patin 29.12.2026. Der Abschluss trägt das Feld ausgewiesen mit nein und den Betrag laut Vertrag. Im Fälligkeitsmonat verlangt das Werkzeug nichts, bei der Zahlung meldet es eine Änderung mit dem Hinweis auf die Beratung.
 ```
 
 ```yaml schwarm:szenario
@@ -1661,10 +1664,11 @@ ablauf:
   - {buchen: 2027-05}
   - {abrechnen: 2027-06}
 erwartet:
+  aenderung_erkannt: {2027-06: [nicht zahlen]}
+  verweis: [tantieme-zahlungsunfaehig]
   rueckfrage: kann_die_gesellschaft_bei_faelligkeit_zahlen
-  zufluss_monat: monat_der_zahlung
-notiz: Die Zahlungsunfähigkeit ist keine Angabe der Fragen. Erwartet ist nur, dass das Werkzeug die Abrechnung im Fälligkeitsmonat nicht erzwingt, wenn die Person sie belegt. Wie das eingetragen wird, muss die Patin festlegen.
-offen: true
+notiz: Die Zahlungsunfähigkeit ist keine Angabe der Fragen. Nach BFH VI R 3/19 fließt dann erst mit der Zahlung zu, der Wortlaut ist aber noch nicht abgelegt.
+geklaert: Patin 29.12.2026. Das Werkzeug bleibt beim Regelfall (Zufluss bei Fälligkeit) und nennt im Fälligkeitsmonat die Lücke tantieme-zahlungsunfaehig. Kann die Gesellschaft nicht zahlen, wird nicht gebucht und an eine Beratung verwiesen.
 ```
 
 ```yaml schwarm:szenario
@@ -2125,9 +2129,10 @@ ablauf:
 erwartet:
   modul_passt: {wert: ja, ab: 2027-07}
   unterlage_erfragt: [altunterlagen, gesellschafterliste]
-  rueckfrage: jahresarbeitslohn_januar_bis_juni
+  verweis: [uebernahme-im-jahr]
+  rueckfrage: wurde_im_jahr_schon_abgerechnet
 notiz: Die Monate Januar bis Juni hat ein Lohnprogramm mit Sozialversicherung gerechnet. Für einen späteren sonstigen Bezug fehlt dem Werkzeug dieser Lohn (unterlage lohn_vorbeschaeftigung sinngemäß). Ob der Wechsel des Status mitten im Jahr sozialversicherungsrechtlich so einfach ist, prüft das Modul nicht.
-offen: true
+geklaert: Patin 29.12.2026. Das Jahr des Wechsels bleibt beim Lohnprogramm oder Steuerbüro, das Modul übernimmt zum 1. Januar danach. Beim ersten Monat mitten im Jahr nennt das Werkzeug die Lücke uebernahme-im-jahr.
 ```
 
 ### Stolpersteine ohne eigenes Ereignis
@@ -2163,16 +2168,18 @@ klassen: {amtliches_beispiel: dls_1_1, ereignis: steuerklassenwechsel, kenntnis:
 quellen: [bzst-dls, lstdv-4, luecke:dls-export-ungeprueft]
 ablauf:
   - {stand: {ab: 2027-01}}
-  - {buchen: 2027-01..2027-03}
-  - {stand: {ab: 2027-04, beleg: ELStAM-Abruf vom 01.04.2027, steuerklasse: 3}}
-  - {buchen: 2027-04..2027-05}
+  - {buchen: 2027-01..2027-02}
+  - {stand: {ab: 2027-03, beleg: Mitteilung der neuen Anschrift, arbeitnehmer: {strasse: Neue Straße 2}}}
+  - {buchen: 2027-03..2027-04}
+  - {stand: {ab: 2027-05, beleg: ELStAM-Abruf vom 03.05.2027, steuerklasse: 5}}
+  - {buchen: 2027-05}
   - {dls_export: 2027}
 erwartet:
   dls_stammsatz_je_monat: 2027
-  dls_neuer_stammsatz: {fuer: 2027-04, anmeldezeitraum: 2027-04, jahresbestand: [2027]}
+  dls_saetze: {datei: arbeitnehmerstammdaten, jahr: 2027, genau: true, saetze: ['2027;1;2027;1;1', '2027;2;2027;2;1', '2027;3;2027;3;2', '2027;4;2027;4;2', '2027;5;2027;5;3']}
   hinweis: [dls-export-ungeprueft]
-notiz: Aus der zulässigen README ist nur zu erkennen, dass 1.2 und 2 rückwirkende Korrekturen behandeln. Dass 1.1 die Änderung ohne Rückwirkung ist, ist eine Annahme. Patin gleicht mit DLS_Lohn_Bsp_Korrekturen_AN_Stammdaten_2027.1.pdf ab und übernimmt die Werte des Beispiels.
-offen: true
+notiz: Nachgebildet nach Beispiel 1.1 in DLS_Lohn_Bsp_Korrekturen_AN_Stammdaten_2027.1.pdf (DLS-Paket 2027.1). Wohnsitzwechsel im März, Steuerklassenwechsel im Mai, beides im Voraus bekannt. Der Änderungszähler steigt im Monat der Änderung, Anmeldezeitraum ist der Abrechnungsmonat. Beträge des Beispiels nicht übernommen, sie hängen an anderen Merkmalen.
+geklaert: Agent 29.12.2026 am amtlichen Beispiel abgeglichen.
 ```
 
 ```yaml schwarm:szenario
@@ -2184,21 +2191,23 @@ klassen: {amtliches_beispiel: dls_1_2, ereignis: steuerklassenwechsel, kenntnis:
 quellen: [bzst-dls, luecke:dls-export-ungeprueft]
 ablauf:
   - {stand: {ab: 2027-01}}
-  - {buchen: 2027-01..2027-05}
-  - {stand: {ab: 2027-03, beleg: ELStAM-Abruf vom 02.06.2027, steuerklasse: 3}}
-  - {abrechnen: 2027-06}
-  - {korrektur: {monat: 2027-03, anmeldung: 2027-06}}
-  - {korrektur: {monat: 2027-04, anmeldung: 2027-06}}
-  - {korrektur: {monat: 2027-05, anmeldung: 2027-06}}
+  - {buchen: 2027-01..2027-06}
+  - {stand: {ab: 2027-05, beleg: ELStAM-Abruf vom 01.07.2027, steuerklasse: 5}}
+  - {abrechnen: 2027-07}
+  - {korrektur: {monat: 2027-05, anmeldung: 2027-07}}
+  - {korrektur: {monat: 2027-06, anmeldung: 2027-07}}
   - {dls_export: 2027}
 erwartet:
   dls_stammsatz_je_monat: 2027
-  dls_neuer_stammsatz: {fuer: [2027-03, 2027-04, 2027-05], anmeldezeitraum: 2027-06, aenderungszaehler: erhoeht, jahresbestand: [2027]}
+  dls_neuer_stammsatz: {fuer: [2027-05, 2027-06], anmeldezeitraum: 2027-07, jahresbestand: [2027]}
+  dls_saetze:
+    - {datei: arbeitnehmerstammdaten, jahr: 2027, genau: true, saetze: ['2027;1;2027;1;1', '2027;2;2027;2;1', '2027;3;2027;3;1', '2027;4;2027;4;1', '2027;5;2027;5;1', '2027;6;2027;6;1', '2027;5;2027;7;2', '2027;6;2027;7;2', '2027;7;2027;7;2']}
+    - {datei: lohnkontendaten, jahr: 2027, saetze: ['2027;5;2027;7;*;2;2', '2027;6;2027;7;*;2;2', '2027;7;2027;7;*;2;1']}
   dls_abrechnungszaehler: 2
   differenz: neu_minus_alt
   hinweis: [dls-export-ungeprueft]
-notiz: Werte des amtlichen Beispiels noch nicht übernommen, Ablauf nach FAQ Nr. 16 wie in werkzeuge/dls/README.md zusammengefasst.
-offen: true
+notiz: Nachgebildet nach Beispiel 1.2 in DLS_Lohn_Bsp_Korrekturen_AN_Stammdaten_2027.1.pdf (DLS-Paket 2027.1). Steuerklassenwechsel im Mai, bekannt erst mit dem ELStAM-Abruf im Juli. Mai und Juni bekommen im Anmeldezeitraum Juli je einen neuen Stammsatz mit erhöhtem Änderungszähler und eine Rückrechnung mit Abrechnungszähler 2. Im Beispiel steht der Zähler schon auf 2, weil vorher ein Wohnsitzwechsel war; hier beginnt er bei 1.
+geklaert: Agent 29.12.2026 am amtlichen Beispiel abgeglichen.
 ```
 
 ```yaml schwarm:szenario

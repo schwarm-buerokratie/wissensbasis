@@ -716,6 +716,36 @@ def c_dls_neu(want, run, _):
     return result(not missing, f"fehlt im DLS: {missing}")
 
 
+def c_dls_saetze(want, run, _):
+    """Rows of a DLS file as in an official example: {datei, jahr, saetze, genau}.
+
+    Each wanted row gives the leading fields separated by ';', '*' matches any
+    value. With genau: true the file holds no other rows of that year.
+    """
+    wrong = []
+    for item in want if isinstance(want, list) else [want]:
+        folder = ensure_dls(run, int(item["jahr"]))
+        path = folder / f"{item['datei']}.csv" if folder else None
+        if not path or not path.exists():
+            return "FEHLER", f"DLS-Datei {item['datei']} fehlt"
+        rows = [x.split(";") for x in path.read_text(encoding="cp1252").splitlines()
+                if x.split(";")[0].isdigit()]
+        wanted = [str(w).split(";") for w in item["saetze"]]
+
+        def hit(row, w):
+            return len(row) >= len(w) and all(a == "*" or a == b for a, b in zip(w, row))
+
+        for w in wanted:
+            if not any(hit(r, w) for r in rows):
+                wrong.append(f"fehlt {';'.join(w)}")
+        if item.get("genau"):
+            n = max(len(w) for w in wanted)
+            for r in rows:
+                if not any(hit(r, w) for w in wanted):
+                    wrong.append(f"zusätzlich {';'.join(r[:n])}")
+    return result(not wrong, f"DLS weicht ab: {wrong}")
+
+
 def c_zaehler(want, run, _):
     counts = {int(r["abr_zahl"]) for r in corrections(run)}
     return result(
@@ -864,6 +894,7 @@ CHECKS = {
     "dls_stammsatz_je_monat": c_dls_je_monat,
     "dls_neuer_stammsatz": c_dls_neu,
     "dls_abrechnungszaehler": c_zaehler,
+    "dls_saetze": c_dls_saetze,
     "kein_ueberschreiben": c_kein_ueberschreiben,
 }
 

@@ -179,6 +179,10 @@ jahresabschluss: {jahr: 2026, festgestellt: 2027-05-20, tantieme: 3000.00}   # t
 
 Das Werkzeug rechnet daraus den Fälligkeitsmonat (Feststellung plus `tantieme_faelligkeit_monate`). Im Fälligkeitsmonat genügt `sonstiger_bezug: tantieme`, Bezeichnung und Betrag kommen aus dem Abschluss. Das gilt nur für eine Tantieme, die noch nicht gebucht ist. Jeder andere sonstige Bezug braucht `bezeichnung` und `betrag`. Fehlt der sonstige Bezug dort, ist das eine Änderung, ebenso in jedem späteren Monat, bis die Tantieme gebucht ist. Fehlt im Dezember die Feststellung des Vorjahres ganz, hält die Anzeige ebenfalls an.
 
+Steht die Tantieme laut Vertrag zu, aber nicht als Rückstellung oder Verbindlichkeit im festgestellten Abschluss, bekommt `jahresabschluss` den Betrag laut Vertrag und `ausgewiesen: nein`. Dann fließt sie nicht bei Fälligkeit zu, sondern erst mit der Zahlung oder einem Verzicht (Regel `tantieme_zufluss`). Das Werkzeug verlangt im Fälligkeitsmonat nichts. Im Monat der Zahlung übernimmt `sonstiger_bezug: tantieme` den Betrag, und die Anzeige meldet eine Änderung mit dem Hinweis, vorher eine Beratung zur Körperschaftsteuer zu fragen.
+
+Kann die Gesellschaft eine fällige Tantieme nicht zahlen, bleibt das Werkzeug beim Regelfall und nennt im Fälligkeitsmonat die Lücke `tantieme-zahlungsunfaehig`. Dann wird nicht gebucht, sondern an eine Beratung verwiesen (Entscheidung der Patin vom 29.12.2026).
+
 Verzichtet die Person nach der Feststellung auf die Tantieme, ist das ein Zufluss im Monat des Verzichts (Regel `tantieme_zufluss`, Entscheidung der Patin vom 29.12.2026). In die Monatsdatei dieses Monats kommt `tantieme_verzicht: {jahr: 2026, am: 2027-07-10}`. Liegt der Verzicht vor dem vertraglichen Fälligkeitsmonat, verlangt die Anzeige den sonstigen Bezug schon dort, wie bei einer fälligen Tantieme, und `sonstiger_bezug: tantieme` übernimmt den Betrag. Ein Verzicht vor der Feststellung wird nur gemeldet und nicht abgerechnet: vor Ende des Geschäftsjahres vermutlich ohne Zufluss, danach mit Zufluss, aber ohne festen Betrag (Lücke `tantieme-verzicht`).
 
 `lohnbelege.py` gibt dieselbe Anzeige aus. Hat ein noch nicht gebuchter Monat Änderungen, bucht es erst mit `--aenderungen-bestaetigt`, nachdem jeder Punkt mit der Person geklärt ist. Entwürfe ohne Zahltag entstehen auch ohne Bestätigung. Flache Monatsdateien ohne Stammdaten kennen keine Anzeige und buchen wie bisher.
@@ -223,6 +227,8 @@ Neben den Feldern für den Rechner liest es:
 | `notizen` | nein | freier Text, wird nicht ausgewertet |
 
 Ein ausgedachtes Beispiel liegt in [beispiel-abrechnung.yaml](beispiel-abrechnung.yaml).
+
+**Beginn mitten im Jahr.** Ist der erste Abrechnungsmonat nicht der Januar, nennt die Änderungsanzeige die Lücke `uebernahme-im-jahr`. Hat in diesem Jahr schon ein Steuerbüro oder Lohnprogramm den Lohn bei derselben Gesellschaft abgerechnet, übernimmt das Modul erst zum 1. Januar. Eine neue Gesellschaft mit dem ersten Lohn mitten im Jahr kann gleich beginnen.
 
 **Zahltag im Folgemonat.** Wird der Lohn eines Monats erst im nächsten Monat gezahlt, etwa der Märzlohn am 2. April, meldet das Werkzeug die Steuer im Zeitraum der Zahlung an (§ 38 Abs. 3, § 41a Abs. 1 EStG). Das Steuerjahr bleibt der Lohnmonat (§ 38a Abs. 1 Satz 2 EStG). Dezemberlohn, der im Januar gezahlt wird, steht also im Lohnjournal und in der Lohnsteuerbescheinigung des alten Jahres und in der Anmeldung Januar, dort getrennt nach Jahren. Die Anmeldung des Lohnmonats ist trotzdem abzugeben, dann ohne diese Steuer. So hat es die Patin am 29.12.2026 entschieden. Das gilt nur für eine Monatsdatei mit genau einem Monat; Lohn für Dezember, der später als drei Wochen nach Jahresende gezahlt wird, bleibt gesperrt.
 

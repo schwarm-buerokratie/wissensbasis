@@ -246,6 +246,11 @@ def waivers(folder: Path, month: str) -> dict[int, str]:
     return out
 
 
+def shown(event: dict) -> bool:
+    """Is the Tantieme shown in the adopted closing (ausgewiesen, default ja)?"""
+    return str(event.get("ausgewiesen", "ja")).lower() not in ("nein", "false")
+
+
 def tantieme_label(event: dict) -> str:
     return f"Tantieme {event['jahr']}"
 
@@ -275,6 +280,8 @@ def tantieme_due(event: dict, data: dict) -> str | None:
     the arisen claim is an inflow, begruendung tantieme-zufluss)."""
     n = (data.get("fall") or {}).get("tantieme_faelligkeit_monate")
     due = None if n is None else add_months(event["festgestellt"], int(n))
+    if not shown(event):
+        due = None  # not in the closing: no inflow at the due date, only by payment or waiver
     waived = str(event["verzicht"])[:7] if event.get("verzicht") else None
     if waived and (due is None or waived < due):
         return waived
@@ -602,7 +609,14 @@ def tantieme_changes(
     event = raw.get("jahresabschluss")
     if isinstance(event, dict):
         due = tantieme_due(event, data)
-        if Decimal(str(event["tantieme"])) > 0:
+        if Decimal(str(event["tantieme"])) > 0 and not shown(event):
+            out.append(
+                f"Jahresabschluss {event['jahr']} festgestellt, Tantieme laut Vertrag nicht ausgewiesen: "
+                "kein Zufluss bei Fälligkeit, erst mit der Zahlung oder einem Verzicht (Regel tantieme_zufluss). "
+                "Die Vereinbarung ist bei der Körperschaftsteuer gefährdet, mit einer Beratung klären "
+                "(Lücke tantieme-koerperschaftsteuer)."
+            )
+        elif Decimal(str(event["tantieme"])) > 0:
             out.append(
                 f"Jahresabschluss {event['jahr']} festgestellt, mit Tantieme: "
                 + (f"fällig {due}." if due else "Fälligkeit unbekannt, fall.tantieme_faelligkeit_monate eintragen.")
@@ -626,12 +640,18 @@ def tantieme_changes(
     for year, ev in sorted(closed.items()):
         if Decimal(str(ev["tantieme"])) <= 0:
             continue
-        due = tantieme_due(ev, data)
-        if due is None or due > month:
-            continue
         if tantieme_booked(ev, belege):
             continue
         here = data.get("sonstiger_bezug")
+        if isinstance(here, dict) and here.get("bezeichnung") == tantieme_label(ev) and not shown(ev):
+            out.append(
+                f"Tantieme {year} war im Abschluss nicht ausgewiesen und fließt mit dieser Zahlung zu. "
+                "Vor der Anmeldung mit einer Beratung klären (Lücke tantieme-koerperschaftsteuer)."
+            )
+            continue
+        due = tantieme_due(ev, data)
+        if due is None or due > month:
+            continue
         if isinstance(here, dict) and here.get("bezeichnung") == tantieme_label(ev):
             if due == month and str(ev.get("verzicht", ""))[:7] == month:
                 out.append(
@@ -647,7 +667,9 @@ def tantieme_changes(
         elif due == month:
             out.append(
                 f"Tantieme {year} ist laut Feststellung in diesem Monat fällig, "
-                "sonstiger_bezug fehlt (sonstiger_bezug: tantieme übernimmt den Betrag)."
+                "sonstiger_bezug fehlt (sonstiger_bezug: tantieme übernimmt den Betrag). "
+                "Kann die Gesellschaft sie nicht zahlen, nicht buchen und eine Beratung fragen "
+                "(Lücke tantieme-zahlungsunfaehig)."
             )
         elif due < month:
             out.append(
@@ -706,6 +728,12 @@ def change_report(
     changes: list[str] = []
     if not any(s["ab"] <= prev for s in states):
         changes.append(f"Erster Abrechnungsmonat mit diesen Stammdaten ({month}).")
+        if not month.endswith("-01"):
+            changes.append(
+                "Beginn mitten im Jahr. Hat in diesem Jahr schon jemand anderes deinen Lohn bei dieser "
+                "Gesellschaft abgerechnet (Steuerbüro, Lohnprogramm, Wechsel aus der Sozialversicherung), "
+                "übernimmt das Modul erst zum 1. Januar (Lücke uebernahme-im-jahr)."
+            )
     else:
         before = flat_fields(state_for(states, prev)[0])
         now = flat_fields(state_for(states, month)[0])

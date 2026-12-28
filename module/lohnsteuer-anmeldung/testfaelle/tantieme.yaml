@@ -17,4 +17,4 @@ erwartet:
   tantieme_zufluss: ja
   tantieme_sonstiger_bezug: ja
   tantieme_jahresablauf: ja
-luecken: [tantieme-koerperschaftsteuer, tantieme-verzicht, sonstiger-bezug-ungeprueft]
+luecken: [tantieme-koerperschaftsteuer, tantieme-verzicht, tantieme-zahlungsunfaehig, sonstiger-bezug-ungeprueft]

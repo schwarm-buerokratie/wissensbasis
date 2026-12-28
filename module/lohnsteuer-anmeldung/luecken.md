@@ -72,6 +72,22 @@ folge: Einen Verzicht nur vor Ende des Geschäftsjahres erklären, schriftlich p
 ```
 
 ```yaml schwarm:luecke
+id: tantieme-zahlungsunfaehig
+art: vermutet
+wann: tantieme == ja
+was: Ist die Gesellschaft bei Fälligkeit zahlungsunfähig, fließt die Tantieme nach BFH VI R 3/19 erst mit der Zahlung zu. Der Wortlaut des Urteils ist noch nicht abgelegt, es ist nicht amtlich veröffentlicht, und ob die Gesellschaft zahlungsunfähig ist, beurteilt das Modul nicht. Das Belegwerkzeug bleibt beim Regelfall und verlangt die Tantieme im Fälligkeitsmonat (Entscheidung der Patin vom 29.12.2026).
+folge: Kann die Gesellschaft bei Fälligkeit nicht zahlen, nicht buchen und an eine Beratung verweisen.
+```
+
+```yaml schwarm:luecke
+id: uebernahme-im-jahr
+art: bekannt
+wann: immer
+was: Hat in einem Kalenderjahr schon ein Steuerbüro oder ein Lohnprogramm den Lohn bei derselben Gesellschaft abgerechnet, etwa weil der Geschäftsführer erst im Jahr beherrschend wurde und vorher sozialversicherungspflichtig war, fehlen dem Werkzeug Vorlohn und bisherige Steuer für Jahresarbeitslohn, Jahreskorrektur und Lohnsteuerbescheinigung. Die Abmeldung bei der Sozialversicherung deckt das Modul ohnehin nicht ab.
+folge: Das Jahr des Wechsels bleibt beim Steuerbüro oder Lohnprogramm, das Modul übernimmt zum 1. Januar (Entscheidung der Patin vom 29.12.2026). Eine neue Gesellschaft, die mitten im Jahr den ersten Lohn zahlt, ist davon nicht betroffen.
+```
+
+```yaml schwarm:luecke
 id: sonstiger-bezug-ungeprueft
 art: vermutet
 wann: tantieme == ja
