@@ -269,6 +269,11 @@ status: ausgelegt
 begruendung: jahreslohnsteuer-merkmale
 quellen: [estg-41c, lstr-41c-1, estg-42b, estg-51a]
 wenn_ja: Betrifft eine Korrektur ein abgelaufenes Jahr, rechnet das Modul die Lohnsteuer für das ganze Jahr neu. Hat sich im Lauf des Jahres die Steuerklasse oder die Zahl der Kinderfreibeträge geändert, gelten die Werte aus dem letzten Monat des Jahres, wie beim Lohnsteuer-Jahresausgleich. Wechselte die Kirche, die Krankenversicherung oder der Zusatzbeitrag, rechnet es nicht und verweist an eine Beratung.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-28, gegen: estg-41c, schnappschuss: 'be8c7cf5b395'}
+  - {von: jakobwowy, am: 2026-12-28, gegen: lstr-41c-1, schnappschuss: '05a592c99fa3'}
+  - {von: jakobwowy, am: 2026-12-28, gegen: estg-42b, schnappschuss: 'bed2d8ef4095'}
+  - {von: jakobwowy, am: 2026-12-28, gegen: estg-51a, schnappschuss: '5b5a8dfafadb'}
 ```
 
 ```yaml schwarm:regel
