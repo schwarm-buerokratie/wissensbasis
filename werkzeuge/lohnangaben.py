@@ -5,7 +5,7 @@
 """Merge the payroll input of one month from master data and the month file.
 
 Usage:
-  uv run werkzeuge/lohnangaben.py <akte>/angaben JJJJ-MM [--belege ORDNER] [--flach]
+  uv run werkzeuge/lohnangaben.py <akte>/angaben JJJJ-MM [--belege ORDNER] [--flach | --aenderungen]
 
 A case file keeps its payroll input on two levels (entscheidungen/0010):
 
@@ -21,7 +21,10 @@ The result is the flat input the other payroll tools have always read
 values (jahresarbeitslohn, bisherige_sonstige_bezuege) are derived from the
 wage journal of the year and the states, unless the month file names them.
 
-Without --flach the output also says where each field comes from. A month
+Without --flach the output also says where each field comes from.
+--aenderungen prints only what changed against the previous month and which
+documents to check this month (unterlagen.md), without amounts, so an agent
+can read it. Routine months say "keine". A month
 file without stammdaten.yaml next to it is returned unchanged (old format).
 The output contains salary data; print it only for the person.
 
@@ -40,7 +43,9 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import lohnkonto as lk  # noqa: E402
-from lohnsteuer import KNOWN_FIELDS, InputError  # noqa: E402
+from lohnsteuer import KNOWN_FIELDS, PAP_FOR_YEAR, InputError  # noqa: E402
+
+DEFAULT_MODULE = Path(__file__).resolve().parent.parent / "module" / "lohnsteuer-anmeldung"
 
 STAMMDATEN = "stammdaten.yaml"
 # Groups merged field by field; every other value is replaced as a whole.
@@ -77,6 +82,11 @@ class Resolved:
     # first month of the master data now in force (for stammdaten-JJJJ.csv)
     master_since: str = ""
     flat: bool = False
+    # what differs from the previous month and needs the agent's judgment,
+    # and documents or events to check this month (entscheidungen/0010, 0011);
+    # field names and ids only, never amounts
+    changes: list[str] = field(default_factory=list)
+    reminders: list[str] = field(default_factory=list)
 
 
 def month_str(value, where: str) -> str:
@@ -91,6 +101,11 @@ def month_str(value, where: str) -> str:
             f"{where}: Monat im Format JJJJ-MM erwartet, gefunden {value!r}"
         )
     return s
+
+
+def previous_month(month: str) -> str:
+    y, m = int(month[:4]), int(month[5:])
+    return f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"
 
 
 def next_month(month: str) -> str:
@@ -325,7 +340,117 @@ def resolve(
     elstam_from = str(origin.get("elstam_abruf", ""))[:7]
     if elstam_from[:4].isdigit() and elstam_from > since:
         since = elstam_from  # a new ELStAM retrieval is a change of master data (DLS)
-    return Resolved(data, origin, notes, since)
+    changes, reminders = change_report(month_file, raw, states, data, journal)
+    return Resolved(data, origin, notes, since, changes=changes, reminders=reminders)
+
+
+def flat_fields(data: dict, prefix: str = "") -> dict:
+    out = {}
+    for k, v in data.items():
+        if k in STATE_META:
+            continue
+        if isinstance(v, dict):
+            out.update(flat_fields(v, f"{prefix}{k}."))
+        else:
+            out[f"{prefix}{k}"] = v
+    return out
+
+
+def change_report(
+    month_file: Path,
+    raw: dict,
+    states: list[dict],
+    data: dict,
+    journal: list[dict],
+    module_dir: Path = DEFAULT_MODULE,
+) -> tuple[list[str], list[str]]:
+    """Changes against the previous month and reminders, without amounts."""
+    month = str(raw["monat"])
+    prev = previous_month(month)
+    changes: list[str] = []
+    if not any(s["ab"] <= prev for s in states):
+        changes.append(f"Erster Abrechnungsmonat mit diesen Stammdaten ({month}).")
+    else:
+        before = flat_fields(state_for(states, prev)[0])
+        now = flat_fields(state_for(states, month)[0])
+        changed = sorted(k for k in before.keys() | now.keys() if before.get(k) != now.get(k))
+        if changed:
+            changes.append(f"Neuer Stand ab {month}: {', '.join(changed)}.")
+    if raw.get("abweichend"):
+        changes.append(
+            f"Nur in diesem Monat abweichend: {', '.join(sorted(flat_fields(raw['abweichend'])))}."
+        )
+    prev_file = month_file.parent / f"{prev}.yaml"
+    if prev_file.exists():
+        prev_raw = yaml.safe_load(prev_file.read_text()) or {}
+        if prev_raw.get("abweichend"):
+            changes.append(
+                "Abweichung aus "
+                f"{prev} gilt nicht mehr: {', '.join(sorted(flat_fields(prev_raw['abweichend'])))}."
+            )
+    if raw.get("elstam_abruf"):
+        changes.append("Neuer ELStAM-Abruf in diesem Monat: Merkmale gegen die Stammdaten prüfen.")
+    if raw.get("sonstiger_bezug"):
+        changes.append("Sonstiger Bezug in diesem Monat (Tantieme oder Einmalzahlung).")
+    first = not any(st["ab"] <= prev for st in states)
+    if month.endswith("-01") or first:
+        year = int(month[:4])
+        entry = PAP_FOR_YEAR.get(year)
+        pap = f"Programmablaufplan {entry[0].__name__[-4:]}" if entry else "kein Programmablaufplan"
+        if entry and entry[1]:
+            pap += ", vorläufig"
+        changes.append(f"Kalenderjahr {year}: {pap}. Anmeldezeitraum und Unterlagen des Jahres prüfen.")
+    return changes, reminders_for(month, data, journal, raw, module_dir)
+
+
+def reminders_for(
+    month: str, data: dict, journal: list[dict], raw: dict, module_dir: Path
+) -> list[str]:
+    from pruefen import Module, eval_node3
+
+    module = Module(module_dir)
+    answers = rule_answers(data)
+    groups = {"alle"}
+    if data.get("fall"):
+        boss = module.state("beherrschend", answers) if "beherrschend" in module.rules else None
+        if boss is True:
+            groups.add("ggf")
+        elif boss is False:
+            groups.add("beschaeftigte")
+    out = []
+    for did, doc in module.blocks["unterlage"].items():
+        if doc.get("gilt_fuer") not in groups:
+            continue
+        due = doc.get("takt") == "monatlich" or (
+            doc.get("takt") == "jaehrlich" and doc.get("faellig_monat") == int(month[5:])
+        )
+        if not due:
+            continue
+        condition = doc.get("nur_wenn")
+        if condition is not None:
+            if eval_node3(condition, lambda n: answers.get(n)) is False:
+                continue
+        out.append(f"Unterlage {did}: {doc['was']}")
+    fall = data.get("fall") or {}
+    if (
+        fall.get("tantieme") == "ja"
+        and not raw.get("sonstiger_bezug")
+        and lk.total(journal, *BONUS) == 0
+    ):
+        out.append(
+            f"Tantieme laut fall erwartet, {month[:4]} noch keine abgerechnet: "
+            "Ist der Jahresabschluss festgestellt? (Unterlage jahresabschluss)"
+        )
+    return out
+
+
+def summary(r: Resolved) -> str:
+    """Changes and reminders for the agent, without amounts."""
+    lines = ["Änderungen gegenüber dem Vormonat:"]
+    lines += [f"- {c}" for c in r.changes] or ["- keine"]
+    if r.reminders:
+        lines += ["", "Diesen Monat prüfen:"] + [f"- {x}" for x in r.reminders]
+    return "\n".join(lines) + "\n"
 
 
 def stale_months(folder: Path, journal: list[dict], month: str) -> list[str]:
@@ -389,6 +514,10 @@ def protocol(r: Resolved, month: str) -> str:
         "Geändert wird in angaben/.\n"
     )
     body = {"angaben": plain(r.data), "herkunft": r.origin}
+    if not r.flat:
+        body["aenderungen"] = r.changes or ["keine"]
+        if r.reminders:
+            body["erinnerungen"] = r.reminders
     if r.notes:
         body["hinweise"] = r.notes
     return head + yaml.safe_dump(body, allow_unicode=True, sort_keys=False)
@@ -397,6 +526,7 @@ def protocol(r: Resolved, month: str) -> str:
 def main(argv: list[str]) -> int:
     args = [a for a in argv if not a.startswith("--")]
     flat = "--flach" in argv
+    only_changes = "--aenderungen" in argv
     belege = None
     if "--belege" in argv:
         i = argv.index("--belege")
@@ -418,7 +548,9 @@ def main(argv: list[str]) -> int:
     except (InputError, lk.LedgerError) as exc:
         print(f"Fehler: {exc}")
         return 1
-    if flat:
+    if only_changes:
+        print(summary(r), end="")
+    elif flat:
         print(
             yaml.safe_dump(plain(r.data), allow_unicode=True, sort_keys=False), end=""
         )

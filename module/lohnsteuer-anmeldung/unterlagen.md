@@ -5,7 +5,7 @@ Welche Unterlagen der Agent für die Lohnabrechnung braucht, woher sie kommen un
 So nutzt der Agent die Liste:
 
 - **Zu Beginn** fragt er nach allen Unterlagen mit `takt: einmalig` und `takt: anlass`, die für die Person gelten (`gilt_fuer`), und sagt bei jeder, wofür er sie braucht. Fehlt eine, notiert er das im Verlauf der Akte.
-- **Jeden Monat** und **jedes Jahr** erinnert er an die Unterlagen mit diesem Takt, bevor er rechnet. Eine neue Unterlage ist der häufigste Grund für einen neuen Stand in `angaben/stammdaten.yaml`.
+- **Jeden Monat** und **jedes Jahr** erinnert er an die Unterlagen mit diesem Takt, bevor er rechnet. `uv run werkzeuge/lohnangaben.py <akte>/angaben JJJJ-MM --aenderungen` nennt die fälligen: alle mit `takt: monatlich` und die mit `takt: jaehrlich` in ihrem `faellig_monat`, jeweils nur, wenn `nur_wenn` zutrifft. Eine neue Unterlage ist der häufigste Grund für einen neuen Stand in `angaben/stammdaten.yaml`.
 - **Der Weg ist austauschbar.** Ob die Person eine Datei herunterlädt und übergibt oder der Agent sie über einen persönlichen Zugang abruft, entscheidet die Person. In der Akte landet die Unterlage unter `belege/unterlagen/` mit Herkunft, der neue Stand nennt sie im `beleg`.
 - **Was das Modul nicht rechnet** (`luecke`), fragt er trotzdem ab, damit die Grenze früh auffällt.
 
@@ -105,6 +105,8 @@ wofuer: [pkv_basisbeitrag_monat]
 zufuehrung: person
 wege: [Brief oder Kundenportal der Versicherung]
 takt: jaehrlich
+faellig_monat: 12
+nur_wenn: krankenversicherung == privat
 wann: im Dezember für das Folgejahr
 herkunft: erfahrung
 erfahrung: Die Werte kommen auch über die ELStAM, die Mitteilung ist aber früher da. Zusammengezählt werden die Spalten „steuerlich absetzbarer Beitrag“ für Kranken- und Pflegeversicherung, nicht „arbeitgeberzuschussfähig“. Für Jahre vor 2026 gibt es keine solche Meldung, dann aus der alten Abrechnung zurückrechnen und als solches kennzeichnen.
@@ -185,6 +187,7 @@ wofuer: [steuerfreier_sachbezug_monat, sachbezug]
 zufuehrung: abruf_persoenlich
 wege: [Kundenportal des Anbieters, Buchhaltung der Gesellschaft]
 takt: monatlich
+nur_wenn: steuerfreier_sachbezug_monat > 0
 wann: mit der Rechnung des Anbieters
 nachweis: lohnkonto
 herkunft: erfahrung

@@ -14,6 +14,11 @@ Options:
                          (default: the corrected month itself, which means a
                          berichtigte Anmeldung for that month)
   --zahltag JJJJ-MM-TT   payment date of the correction (default: zahltag)
+  --aenderungen-bestaetigt
+                         book a month that differs from the previous one
+                         (new state, ELStAM retrieval, sonstiger Bezug, new
+                         year); only after the changes were checked with the
+                         person (entscheidungen/0010)
   --trotz-warnung        book although the input file has unknown fields;
                          slips, fill-in aid and journal get a note saying so
 
@@ -43,7 +48,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import lohnkonto as lk  # noqa: E402
 from herkunft import provenance  # noqa: E402
-from lohnangaben import protocol, resolve, rule_answers  # noqa: E402
+from lohnangaben import protocol, resolve, rule_answers, summary  # noqa: E402
 from lohnsteuer import InputError, Result, compute, warning_block  # noqa: E402
 from pruefen import Module  # noqa: E402
 
@@ -431,6 +436,7 @@ def parse_args(argv: list[str]) -> dict:
     opts = {
         "korrektur": False,
         "trotz_warnung": False,
+        "aenderungen_bestaetigt": False,
         "anmeldung": None,
         "zahltag": None,
         "pos": [],
@@ -441,6 +447,8 @@ def parse_args(argv: list[str]) -> dict:
             opts["korrektur"] = True
         elif a == "--trotz-warnung":
             opts["trotz_warnung"] = True
+        elif a == "--aenderungen-bestaetigt":
+            opts["aenderungen_bestaetigt"] = True
         elif a in ("--anmeldung", "--zahltag"):
             opts[a[2:]] = next(it, None)
         elif a == "--pruefen":
@@ -492,6 +500,19 @@ def main(argv: list[str]) -> int:
     if missing:
         why.append("Stammdaten fehlen: " + ", ".join(missing))
     draft = " und ".join(why)
+    if not resolved.flat:
+        print(summary(resolved))
+        months = [r.month for r in results]
+        unbooked = [
+            m for m in months
+            if not lk.last_count(lk.read(target / f"lohnjournal-{m[:4]}.csv"), m)
+        ]
+        if resolved.changes and not draft and unbooked and not opts["aenderungen_bestaetigt"]:
+            print(
+                "Nichts gebucht. Dieser Monat unterscheidet sich vom Vormonat. "
+                "Jeden Punkt mit der Person klären, dann mit --aenderungen-bestaetigt buchen."
+            )
+            return 1
 
     target.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []

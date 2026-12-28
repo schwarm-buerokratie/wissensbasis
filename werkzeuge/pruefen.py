@@ -217,6 +217,19 @@ class Module:
                     self.errors.append(f"{where}: Quelle '{src}' nicht in quellen.md")
             if not isinstance(doc.get("wofuer", []), list):
                 self.errors.append(f"{where}: wofuer muss eine Liste sein")
+            month = doc.get("faellig_monat")
+            if month is not None and (not isinstance(month, int) or not 1 <= month <= 12):
+                self.errors.append(f"{where}: faellig_monat muss 1 bis 12 sein")
+            if month is not None and doc.get("takt") != "jaehrlich":
+                self.errors.append(f"{where}: faellig_monat nur bei takt: jaehrlich")
+            if "nur_wenn" in doc:
+                # may name calculator fields that are no question, so only the form is checked
+                try:
+                    for cond in iter_conditions(doc["nur_wenn"]):
+                        if CONDITION.match(str(cond)) is None:
+                            self.errors.append(f"{where}: nur_wenn nicht lesbar: {cond}")
+                except ValueError as exc:
+                    self.errors.append(f"{where}: nur_wenn {exc}")
 
     def _check_sources(self) -> None:
         for qid, src in self.blocks["quelle"].items():

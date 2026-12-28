@@ -227,6 +227,7 @@ Am besten migriert man, bevor der erste Monat ins Lohnjournal gebucht wird. Dann
 - `lohnsteuer.py`: führt beim Aufruf mit einer Monatsdatei zusammen, nimmt das Geburtsjahr aus dem Geburtsdatum und warnt bei Widerspruch. `fall` ist ein bekanntes Feld.
 - `regeln_fuer_fall.py` nimmt den Ordner `angaben/` und liest den jüngsten Stand. `vorjahresprobe.py` führt `aenderungen` Feld für Feld zusammen.
 - `pruefen.py`: `ebene` an Fragen, ohne Angabe ein Hinweis, ein unbekannter Wert ein Fehler.
+- Änderungsanzeige (Nachtrag 28.12.2026): `lohnangaben.py --aenderungen` nennt ohne Beträge, was sich gegenüber dem Vormonat ändert, und die fälligen Unterlagen ([0011](0011-unterlagen.md)). `lohnbelege.py` bucht einen geänderten Monat erst mit `--aenderungen-bestaetigt`. Grund: Routinemonate sind sicher, Fehler und Fehldeutungen entstehen an Änderungen.
 - Modul: alle Fragen mit `ebene: stamm`, `kv_zuschuss_monat` heißt jetzt `steuerpflichtiger_kv_zuschuss_monat` wie im Rechner, `rechner.md` mit Abschnitt „Angaben in der Akte“, `SKILL.md` und Verfahrensdokumentation nachgezogen. Die Aktenvorlage bringt `angaben/stammdaten.yaml` mit leeren Feldern statt `vorlage.yaml` mit Musterwerten. Ein nicht ausgefüllter erster Stand wird abgelehnt.
 
 ## Entschieden am 28.12.2026

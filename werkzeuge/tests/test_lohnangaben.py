@@ -72,10 +72,9 @@ def month(angaben: Path, m: str, **extra) -> Path:
     return path
 
 
-def book(angaben: Path, m: str) -> int:
-    return lohnbelege.main(
-        [str(angaben / f"{m}.yaml"), str(angaben.parent / "belege" / m[:4])]
-    )
+def book(angaben: Path, m: str, confirm: bool = True) -> int:
+    args = [str(angaben / f"{m}.yaml"), str(angaben.parent / "belege" / m[:4])]
+    return lohnbelege.main(args + (["--aenderungen-bestaetigt"] if confirm else []))
 
 
 def test_merge_equals_flat_example(tmp_path: Path):
@@ -284,3 +283,63 @@ def test_vorjahresprobe_merges_groups_field_by_field():
     data = vorjahresprobe.inputs_for(base, "2027-06")
     assert data["arbeitnehmer"]["ort"] == "Leipzig"
     assert data["arbeitnehmer"]["nachname"] == "Muster"
+
+
+def test_routine_month_has_no_changes(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02"))
+    r = la.resolve(angaben / "2027-02.yaml")
+    assert r.changes == []
+    assert any("Unterlage elstam" in x for x in r.reminders)
+    assert any("sachbezug_nachweis" in x for x in r.reminders)
+    assert not any("pkv_beitragsmitteilung" in x for x in r.reminders)
+    assert "keine" in la.summary(r)
+
+
+def test_changes_name_fields_without_amounts(tmp_path: Path):
+    angaben = write_case(
+        tmp_path,
+        {"ab": "2027-03", "beleg": "Beschluss", "bruttolohn_monat": 5500.00, "arbeitnehmer": {"ort": "Leipzig"}},
+        months=("2027-02",),
+    )
+    month(angaben, "2027-03", elstam_abruf="2027-03-04", abweichend={"steuerfreier_sachbezug_monat": 0})
+    r = la.resolve(angaben / "2027-03.yaml")
+    text = la.summary(r)
+    assert "Neuer Stand ab 2027-03: arbeitnehmer.ort, bruttolohn_monat." in text
+    assert "ELStAM-Abruf" in text and "abweichend: steuerfreier_sachbezug_monat" in text
+    assert "5500" not in text and "Leipzig" not in text
+    month(angaben, "2027-04")
+    april = la.resolve(angaben / "2027-04.yaml")
+    assert any("gilt nicht mehr: steuerfreier_sachbezug_monat" in c for c in april.changes)
+
+
+def test_first_month_and_new_year_are_changes(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-01",))
+    changes = la.resolve(angaben / "2027-01.yaml").changes
+    assert any("Erster Abrechnungsmonat" in c for c in changes)
+    assert any("Kalenderjahr 2027" in c and "vorläufig" in c for c in changes)
+
+
+def test_december_reminds_of_pkv_notice(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-12",))
+    assert any("pkv_beitragsmitteilung" in x for x in la.resolve(angaben / "2027-12.yaml").reminders)
+
+
+def test_tantieme_reminder_until_paid(tmp_path: Path):
+    angaben = write_case(tmp_path, months=("2027-02",))
+    assert any("Tantieme laut fall" in x for x in la.resolve(angaben / "2027-02.yaml").reminders)
+    bonus = month(angaben, "2027-03", sonstiger_bezug={"bezeichnung": "Tantieme 2026", "betrag": 3000})
+    r = la.resolve(bonus)
+    assert not any("Tantieme laut fall" in x for x in r.reminders)
+    assert any("Sonstiger Bezug" in c for c in r.changes)
+
+
+def test_booking_a_changed_month_needs_confirmation(tmp_path: Path, capsys):
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02"))
+    journal = angaben.parent / "belege" / "2027" / "lohnjournal-2027.csv"
+    assert book(angaben, "2027-01", confirm=False) == 1
+    assert not journal.exists()
+    assert "--aenderungen-bestaetigt" in capsys.readouterr().out
+    assert book(angaben, "2027-01") == 0
+    # a routine month books without confirmation
+    assert book(angaben, "2027-02", confirm=False) == 0
+    assert lk.last_count(lk.read(journal), "2027-02") == 1

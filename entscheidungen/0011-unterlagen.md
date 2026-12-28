@@ -38,6 +38,8 @@ erfahrung: Für die Tantieme zählt das Datum der Feststellung. Das Unternehmens
 | `wege` | nein | wie die Unterlage kommen kann, der Reihe nach |
 | `takt` | ja | `einmalig`, `monatlich`, `jaehrlich`, `anlass` |
 | `wann` | nein | woran man merkt, dass sie fällig ist |
+| `faellig_monat` | nein | bei `takt: jaehrlich` der Monat (1 bis 12), in dem die Änderungsanzeige daran erinnert |
+| `nur_wenn` | nein | Bedingung über Felder des Falls, wie bei Fragen. Trifft sie nicht zu, erinnert die Anzeige nicht |
 | `nachweis`, `luecke`, `quellen` | nein | Verweise, die `pruefen.py` auflöst |
 | `herkunft` | Hinweis, wenn sie fehlt | `erfahrung` (aus einem echten Fall, verallgemeinert) oder `recherche` (allgemein bekannt, an keinem Fall erprobt) |
 | `erfahrung` | nein | was sich im Fall gezeigt hat, ohne Daten der Person |
@@ -62,7 +64,7 @@ Zu Beginn fragt der Agent nach allen Unterlagen mit `einmalig` und `anlass`, die
 
 ## Nicht entschieden
 
-- Ein Werkzeug, das aus `unterlagen.md` und der Akte eine Liste fehlender oder fälliger Unterlagen erzeugt. Das gehört zur geplanten Änderungsanzeige der Lohnwerkzeuge.
+- Ein Werkzeug, das prüft, ob eine fällige Unterlage in der Akte schon liegt. Heute nennt die Änderungsanzeige (`lohnangaben.py --aenderungen`) die fälligen, ob sie da sind, klärt der Agent mit der Person.
 - Abrufe über persönliche Zugänge (Bank, Mein ELSTER, Portale) als Werkzeuge. Erst wenn ein Modul es wirklich braucht, und nur mit Zustimmung der Person.
 
 ## Umsetzung

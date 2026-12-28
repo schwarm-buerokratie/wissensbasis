@@ -136,6 +136,29 @@ Das Werkzeug lehnt ab, was nach einem Fehler aussieht: ein Stammdatenfeld direkt
 
 Für einen sonstigen Bezug leitet es die Jahreswerte ab, wenn die Monatsdatei sie nicht nennt (R 39b.6 Abs. 2 LStR): `bisherige_sonstige_bezuege` ist die Summe der Lohnart 1200 im Lohnjournal des Jahres vor dem Monat. `jahresarbeitslohn` ist der laufende Arbeitslohn der Vormonate laut Lohnjournal, dazu Monatslohn und steuerpflichtiger Zuschuss vom Zuflussmonat bis Dezember nach den bekannten Ständen, dazu die bisherigen sonstigen Bezüge. Monate vor `arbeitnehmer.eintritt` oder nach `austritt` zählen nicht. Ist ein Vormonat nicht gebucht, nimmt es ihn aus den Ständen an und sagt das.
 
+### Änderungsanzeige
+
+Ein Monat, in dem sich nichts ändert, läuft mechanisch durch. Aufmerksamkeit braucht nur, was anders ist als im Vormonat. Das zeigt
+
+```bash
+uv run werkzeuge/lohnangaben.py <akte>/angaben 2027-07 --aenderungen
+```
+
+ohne Beträge, nur mit Feldnamen, damit auch der Agent es lesen darf:
+
+| Änderung | Beispiel |
+|---|---|
+| erster Monat mit diesen Stammdaten | „Erster Abrechnungsmonat mit diesen Stammdaten (2027-01).“ |
+| neuer Stand | „Neuer Stand ab 2027-07: bruttolohn_monat.“ |
+| Abweichung im Monat oder ihr Ende | „Nur in diesem Monat abweichend: bruttolohn_monat.“, im Folgemonat „Abweichung aus 2027-06 gilt nicht mehr“ |
+| neuer ELStAM-Abruf | `elstam_abruf` in der Monatsdatei |
+| sonstiger Bezug | `sonstiger_bezug` in der Monatsdatei |
+| neues Kalenderjahr | im Januar und im ersten Monat: welcher PAP gilt, ob vorläufig |
+
+Darunter steht, was diesen Monat zu prüfen ist: die fälligen Unterlagen aus `unterlagen.md` (Takt monatlich, jährlich im `faellig_monat`, nur für den Personenkreis und wenn `nur_wenn` zutrifft) und, solange unter `fall` eine Tantieme erwartet wird und im Jahr keine abgerechnet ist, die Frage nach dem festgestellten Jahresabschluss. Routinemonate zeigen „keine“ Änderung.
+
+`lohnbelege.py` gibt dieselbe Anzeige aus. Hat ein noch nicht gebuchter Monat Änderungen, bucht es erst mit `--aenderungen-bestaetigt`, nachdem jeder Punkt mit der Person geklärt ist. Entwürfe ohne Zahltag entstehen auch ohne Bestätigung. Flache Monatsdateien ohne Stammdaten kennen keine Anzeige und buchen wie bisher.
+
 `lohnbelege.py` und `regeln_fuer_fall.py` lesen die Stammdaten ebenso. `lohnbelege.py` prüft mit den Antworten unter `fall` die Weichen `beherrschend` und `modul_passt` und bricht ab, wenn eine nicht zutrifft.
 
 ## Belege und Lohnkonto für den Monat
