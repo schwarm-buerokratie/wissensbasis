@@ -183,6 +183,9 @@ status: ausgelegt
 begruendung: tantieme-zufluss
 quellen: [estg-38, bfh-vi-r-20-22, bfh-vi-r-44-17, bfh-vi-r-3-19, bmf-2026-05-11]
 wenn_ja: Als beherrschender Gesellschafter bekommst du die Tantieme steuerlich an dem Tag, an dem sie fällig wird, auch wenn noch nichts überwiesen ist. Fällig ist sie, wann der Vertrag es sagt, meist einen festen Zeitraum nach der Feststellung des Jahresabschlusses, ohne solche Regel mit der Feststellung. Verzögert sich die Feststellung, verschiebt sich auch die Fälligkeit. Wird schon vorher gezahlt, zählt der Tag der Zahlung. Kann die Gesellschaft bei Fälligkeit nicht zahlen, fließt erst mit der Zahlung etwas zu. Das alles gilt nur, wenn die Tantieme im festgestellten Abschluss als Rückstellung oder Verbindlichkeit steht. Fehlt sie dort, fällt Lohnsteuer erst bei Zahlung an, ein Verzicht auf den schon entstandenen Anspruch zählt aber als Zufluss. Eine vereinbarte Tantieme, die weder gebucht noch gezahlt wird, gefährdet außerdem die Anerkennung der Vereinbarung bei der Körperschaftsteuer. Das mit einer Beratung klären, bevor du etwas anmeldest. Ob ein Verzicht vor Ende des Geschäftsjahres ohne Zufluss bleibt, ist nicht belegt (Lücke `tantieme-verzicht`).
+geprueft:
+  - {von: jakobwowy, am: 2026-12-28, gegen: estg-38, schnappschuss: '1adfccd9935c'}
+  - {von: jakobwowy, am: 2026-12-28, gegen: bmf-2026-05-11, schnappschuss: '8b362095c056'}
 ```
 
 ```yaml schwarm:regel
@@ -200,6 +203,10 @@ belege:
   - {quelle: estg-38, fundstelle: "Abs. 2 Satz 2", zitat: "Die Lohnsteuer entsteht in dem Zeitpunkt, in dem der Arbeitslohn dem Arbeitnehmer zufließt."}
 quellen: [estg-38a, estg-39b, estg-38]
 wenn_ja: Die Tantieme ist ein sonstiger Bezug. Sie gehört in die Lohnabrechnung und die Lohnsteuer-Anmeldung des Monats, in dem sie zufließt, auch wenn sie für ein früheres Jahr gezahlt wird und auch im Januar oder Februar. Die Lohnsteuer darauf ist der Unterschied zwischen der Jahreslohnsteuer mit und ohne Tantieme. Das rechnet der Rechner, wenn du sie unter `sonstiger_bezug` in die Eingabedatei des Monats schreibst. Im Lohnkonto steht sie als eigene Lohnart, auf der Lohnsteuerbescheinigung des Zuflussjahres im Bruttoarbeitslohn. Die Buchung im Jahresabschluss ersetzt diese Abrechnung nicht.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-28, gegen: estg-38a, schnappschuss: 'a4ee1febe4d0'}
+  - {von: jakobwowy, am: 2026-12-28, gegen: estg-39b, schnappschuss: 'bf01bc502fba'}
+  - {von: jakobwowy, am: 2026-12-28, gegen: estg-38, schnappschuss: '1adfccd9935c'}
 ```
 
 ```yaml schwarm:regel
@@ -213,6 +220,9 @@ status: ausgelegt
 begruendung: tantieme-jahresablauf
 quellen: [gmbhg-42a, estg-41a, bfh-vi-r-44-17]
 wenn_ja: Die Tantieme für ein Jahr steht im Jahresabschluss dieses Jahres als Rückstellung. Die Gesellschafter stellen den Abschluss fest, bei einer kleinen GmbH oder UG spätestens elf Monate nach Ende des Geschäftsjahres. Ab dann läuft die Frist bis zur Fälligkeit laut Vertrag. Im Monat der Fälligkeit rechnest du die Tantieme mit dem laufenden Gehalt ab, meldest sie bis zum 10. des Folgemonats an und zahlst sie netto aus. Errechnet sich keine Tantieme, fällt in der Lohnabrechnung nichts an. Das Datum der Feststellung hältst du schriftlich fest, weil davon der Monat der Abrechnung abhängt.
+geprueft:
+  - {von: jakobwowy, am: 2026-12-28, gegen: gmbhg-42a, schnappschuss: '689d34ae7c90'}
+  - {von: jakobwowy, am: 2026-12-28, gegen: estg-41a, schnappschuss: 'eb874ab7cb71'}
 ```
 
 ## Jahreswechsel 2027
