@@ -235,7 +235,7 @@ takt: anlass
 wann: bei Beginn und bei jedem weiteren Kind
 luecke: weitere-beschaeftigte
 herkunft: recherche
-erfahrung: Betrifft auch freiwillig gesetzlich versicherte Geschäftsführer, deren Vorsorgepauschale davon abhängt.
+erfahrung: Für andere Beschäftigte. Bei freiwillig gesetzlich versicherten Geschäftsführern hängt die Vorsorgepauschale ebenfalls davon ab, das deckt die Lücke freiwillig-gesetzlich-versichert ab.
 ```
 
 ```yaml schwarm:unterlage

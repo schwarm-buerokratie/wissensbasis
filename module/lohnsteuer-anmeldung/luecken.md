@@ -17,6 +17,14 @@ folge: Für die weiteren Beschäftigten an ein Lohnprogramm oder ein Steuerbüro
 ```
 
 ```yaml schwarm:luecke
+id: andere-rechtsform
+art: bekannt
+wann: rechtsform == andere
+was: Das Modul ist für GmbH und UG gebaut. Bei anderen Rechtsformen, etwa AG oder GmbH & Co. KG, hängen Arbeitnehmereigenschaft und Sozialversicherung von anderen Regeln ab.
+folge: An ein Steuerbüro verweisen. Der Rechner rechnet die Lohnsteuer zwar gleich, ob überhaupt Arbeitslohn vorliegt, klärt das Modul aber nicht.
+```
+
+```yaml schwarm:luecke
 id: sonderverguetungen
 art: bekannt
 wann: sonderverguetungen == ja
@@ -107,7 +115,7 @@ folge: Beim ELStAM-Abruf nachsehen, ob ein Freibetrag oder Hinzurechnungsbetrag 
 id: korrektur-nach-jahresende
 art: bekannt
 wann: immer
-was: Nach Ablauf des Kalenderjahres ist nachträglich einzubehaltende Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln, und Lohnsteuer darf nur noch im Lohnsteuer-Jahresausgleich nach § 42b EStG erstattet werden (§ 41c Abs. 3 Satz 2 und 3 EStG). Das Belegwerkzeug korrigiert auch Vorjahresmonate monatsweise und meldet die Differenz in einer Anmeldung des neuen Jahres an, gleich ob nachzuzahlen oder zu erstatten ist.
+was: Nach Ablauf des Kalenderjahres ist nachträglich einzubehaltende Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln, und Lohnsteuer darf nur noch im Lohnsteuer-Jahresausgleich nach § 42b EStG erstattet werden (§ 41c Abs. 3 Satz 2 und 3 EStG, R 41c.1 Abs. 6 LStR). Die nachträglich einbehaltene Lohnsteuer gehört getrennt nach Jahren in die Anmeldung des Zeitraums, in dem sie einbehalten wurde, und in die Lohnsteuerbescheinigung des Vorjahres. Das Belegwerkzeug korrigiert auch Vorjahresmonate monatsweise und meldet die Differenz in einer Anmeldung des neuen Jahres an, gleich ob nachzuzahlen oder zu erstatten ist.
 folge: Eine Korrektur, die das Vorjahr betrifft, nicht ohne Prüfung mit dem Werkzeug abschließen. Ergibt sich eine Erstattung, an eine Beratung verweisen oder den Lohnsteuer-Jahresausgleich prüfen.
 ```
 
@@ -117,6 +125,22 @@ art: bekannt
 wann: immer
 was: Ist die Lohnsteuerbescheinigung für ein Jahr übermittelt, darf der Lohnsteuerabzug für dieses Jahr nicht mehr geändert werden (§ 41c Abs. 3 Satz 1 EStG). Zu wenig einbehaltene Lohnsteuer ist dem Finanzamt dann anzuzeigen (§ 41c Abs. 4 EStG). Das Belegwerkzeug weiß nicht, ob die Bescheinigung schon übermittelt ist.
 folge: Vor jeder Korrektur eines Vorjahresmonats fragen, ob die Lohnsteuerbescheinigung schon übermittelt ist. Wenn ja, nicht korrigieren, sondern die Anzeige an das Finanzamt vorbereiten.
+```
+
+```yaml schwarm:luecke
+id: korrektur-nach-austritt
+art: bekannt
+wann: immer
+was: Nach dem Ende des Dienstverhältnisses darf der Lohnsteuerabzug nur bis zur Lohnsteuerbescheinigung geändert werden (§ 41c Abs. 3 Satz 1 EStG). Fließt kein Lohn mehr, aus dem nachträglich einbehalten werden kann, ist das Finanzamt zu benachrichtigen (§ 41c Abs. 4 Satz 1 Nr. 1 EStG). Das Belegwerkzeug kennt kein Austrittsdatum und prüft beides nicht.
+folge: Bei einer Korrektur nach dem Austritt nicht buchen, sondern die Anzeige an das Finanzamt vorbereiten.
+```
+
+```yaml schwarm:luecke
+id: lohn-nach-jahreswechsel
+art: bekannt
+wann: immer
+was: Lohn für Zeiträume des Vorjahres, der in den ersten drei Wochen des neuen Jahres zufließt, ist laufender Arbeitslohn des Vorjahres. Fließt er später zu, ist er ein sonstiger Bezug des neuen Jahres (R 39b.2 Abs. 1 Nr. 7 und Abs. 2 LStR). Das Belegwerkzeug ordnet einen Monat nach seinem Lohnzahlungszeitraum zu und prüft den Zahltag dafür nicht.
+folge: Wird Lohn für Dezember nach dem 21. Januar gezahlt, nicht als Dezember buchen, sondern an eine Beratung verweisen oder als sonstigen Bezug des neuen Jahres prüfen.
 ```
 
 ## Außerhalb der Lohnsteuer

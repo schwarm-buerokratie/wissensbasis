@@ -1,0 +1,62 @@
+Quelle: lstr-39b-5, R 39b.5 LStR (Einbehaltung der Lohnsteuer vom laufenden Arbeitslohn), Nachzahlungen
+Abgerufen: 2026-12-28 von https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/VI-Steuererhebung-36-47/2-Steuerabzug-vom-Arbeitslohn-Lohnsteuer-38-42g/Paragraf-39b/r-39b-5.html
+SHA-256 des Abrufs: 16959762740aa018c3b7de70ba523a5a4460c71f9e277ec5960672fb9b3cc33f
+
+LStH 2026
+-
+Einbehaltung der Lohnsteuer vom laufenden…
+-->
+Datenschutzeinstellungen
+Diese Webseite verwendet Cookies, um Ihnen die volle Funktionalität unseres Angebotes zu gewährleisten. Für den Betrieb der Seite technisch notwendige Cookies sind bereits aktiviert. Zusätzlich gibt es Cookies zur Erhebung anonymisierter Zugriffsdaten für Statistikzwecke, denen Sie einzeln zustimmen können. Näheres erfahren Sie in unserer
+Datenschutzerklärung.
+Technisch notwendig (nicht abwählbar)
+Statistik
+Alle auswählen
+Auswahl bestätigen
+Navigation und Service
+Springe direkt zu:
+Inhalt
+Suche
+Suche
+Suchergebnisvorschläge
+SieSindHierBreadcrumb
+LStH 2026
+A. Ein­kom­men­steu­er­ge­setz, Ein­kom­men­steu­er–Durch­füh­rungs­ver­ord­nung, Lohn­steu­er–Durch­füh­rungs­ver­ord­nung, Lohn­steu­er–Richt­li­ni­en und Hin­wei­se
+Steu­e­rer­he­bung (§§ 36-47)
+2. Steu­er­ab­zug vom Ar­beits­lohn (Lohn­steu­er) (§§ 38-42g)
+§ 39b
+Ein­be­hal­tung der Lohn­steu­er
+Blättern-Navigation
+§ 39a
+§ 39b
+§ 39c
+Einbehaltung der Lohnsteuer vom laufenden Arbeitslohn
+Allgemeines
+11Der Arbeitgeber hat die Lohnsteuer i. d. R. bei jeder Zahlung vom Arbeitslohn einzubehalten (§ 38 Abs. 3 EStG). 2Reichen die dem Arbeitgeber zur Verfügung stehenden Mittel zur Zahlung des vollen vereinbarten Arbeitslohns nicht aus, hat er die Lohnsteuer von dem tatsächlich zur Auszahlung gelangenden niedrigeren Betrag zu berechnen und einzubehalten. 3Der Lohnsteuerermittlung sind jeweils die Lohnsteuerabzugsmerkmale (§ 39 EStG) zugrunde zu legen, die für den Tag gelten, an dem der Lohnzahlungszeitraum endet; dies gilt auch bei einem Wechsel des ersten Arbeitgebers (Hauptarbeitgeber) im Laufe des Lohnzahlungszeitraums. 4Für Lohnzahlungen vor Ende des betreffenden Lohnzahlungszeitraums sind zunächst die zu diesem Zeitpunkt bereitgestellten Lohnsteuerabzugsmerkmale (§ 39e Abs. 5 EStG) zugrunde zu legen. 5Werden nach einer solchen Lohnzahlung Lohnsteuerabzugsmerkmale bekannt, die auf den Lohnzahlungszeitraum zurückwirken, ist § 41c Abs. 1 Satz 1 Nr. 1 EStG anzuwenden.
+Lohnzahlungszeitraum
+21Der Zeitraum, für den jeweils der laufende Arbeitslohn gezahlt wird, ist der Lohnzahlungszeitraum. 2Ist ein solcher Zeitraum nicht feststellbar, tritt an seine Stelle die Summe der tatsächlichen Arbeitstage oder der tatsächlichen Arbeitswochen (§ 39b Abs. 5 Satz 4 EStG). 3Solange das Dienstverhältnis fortbesteht, sind auch solche in den Lohnzahlungszeitraum fallende Arbeitstage mitzuzählen, für die der Arbeitnehmer keinen Arbeitslohn bezogen hat (z. B. Ablauf der Lohnfortzahlung im Krankheitsfall oder Übergang zum Elterngeldbezug). 4Arbeitstage, an denen der Arbeitnehmer Arbeitslohn bezogen hat, der nicht dem inländischen Lohnsteuerabzug unterliegt, sind nicht mitzuzählen (z. B. Bezug von steuerfreiem Arbeitslohn nach DBA oder tageweise Beschäftigung im Inland).
+31Wird der Arbeitslohn für einen Lohnzahlungszeitraum gezahlt, für den der steuerfreie Betrag oder der Hinzurechnungsbetrag den Lohnsteuerabzugsmerkmalen nicht unmittelbar entnommen werden kann, hat der Arbeitgeber für diesen Lohnzahlungszeitraum den zu berücksichtigenden Betrag selbst zu berechnen. 2Er hat dabei von dem für den monatlichen Lohnzahlungszeitraum geltenden – also aufgerundeten – steuerfreien Betrag auszugehen.
+Nachzahlungen, Vorauszahlungen
+41Stellen Nachzahlungen oder Vorauszahlungen laufenden Arbeitslohn dar (>R 39b.2 Abs. 1), ist die Nachzahlung oder Vorauszahlung für die Berechnung der Lohnsteuer den Lohnzahlungszeiträumen zuzurechnen, für die sie geleistet werden. 2Es bestehen jedoch keine Bedenken, diese Nachzahlungen und Vorauszahlungen als sonstige Bezüge nach R 39b.6 zu behandeln, wenn nicht der Arbeitnehmer die Besteuerung nach Satz 1 verlangt; die Pauschalierung nach § 40 Abs. 1 Satz 1 Nr. 1 EStG ist nicht zulässig.
+Abschlagszahlungen
+51Zahlt der Arbeitgeber den Arbeitslohn für den üblichen Lohnzahlungszeitraum nur in ungefährer Höhe (Abschlagszahlung) und nimmt er eine genaue Lohnabrechnung für einen längeren Zeitraum vor, braucht er nach § 39b Abs. 5 EStG die Lohnsteuer erst bei der Lohnabrechnung einzubehalten, wenn der Lohnabrechnungszeitraum fünf Wochen nicht übersteigt und die Lohnabrechnung innerhalb von drei Wochen nach Ablauf des Lohnabrechnungszeitraums erfolgt. 2Die Lohnabrechnung gilt als abgeschlossen, wenn die Zahlungsbelege den Bereich des Arbeitgebers verlassen haben; auf den zeitlichen Zufluss der Zahlung beim Arbeitnehmer kommt es nicht an. 3Wird die Lohnabrechnung für den letzten Abrechnungszeitraum des abgelaufenen Kj. erst im nachfolgenden Kj., aber noch innerhalb der Dreiwochenfrist vorgenommen, handelt es sich um Arbeitslohn und einbehaltene Lohnsteuer dieses Lohnabrechnungszeitraums; der Arbeitslohn und die Lohnsteuer sind deshalb im Lohnkonto und in den Lohnsteuerbelegen des abgelaufenen Kj. zu erfassen. 4Die einbehaltene Lohnsteuer ist aber für die Anmeldung und Abführung als Lohnsteuer des Kalendermonats bzw. Kalendervierteljahres zu erfassen, in dem die Abrechnung tatsächlich vorgenommen wird.
+Blättern-Navigation
+§ 39a
+§ 39b
+§ 39c
+Servicebereich
+Seite teilen
+Seite teilen
+Die aktuelle Seite in Ihren Sozialen Netzwerken teilen.
+Facebook
+X/Twitter
+Xing
+Seite drucken
+">
+Nach oben
+Schließen
+GlossarHilfe
+...
+Schließen
+Schliessen
+Tabelle

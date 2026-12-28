@@ -34,7 +34,8 @@ id: ggf-familie
 kurz: Gesellschafter-Geschäftsführer mit Familie, Kirchenmitglied, Land mit 8 % Kirchensteuer
 rolle: ggf
 ausgedacht: true
-merkmale: {steuerklasse: 3, kinderfreibetraege: 2, kirchensteuer: ev, kirchensteuersatz: 8, krankenversicherung: privat, sozialversicherung: frei, alter: 45, arbeitszeit: vollzeit, band: sehr_hoch}
+merkmale: {steuerklasse: 3, kinderfreibetraege: 2, kirchensteuer: ev, kirchensteuersatz: 8, krankenversicherung: privat, sozialversicherung: frei, alter: 45, arbeitszeit: vollzeit, band: hoch}
+hinweis: Bei Steuerklasse 3 mit zwei Kinderfreibeträgen fällt auch bei 15.000 € im Monat noch kein Solidaritätszuschlag an (mit dem Rechner geprüft). Soli entsteht hier erst mit einer Tantieme.
 beispielwerte: {bruttolohn_monat: 9000, pkv_basisbeitrag_monat: 1100}
 typische_ereignisse: [tantieme, kind, kirchenaustritt, umzug_anderes_land]
 zone: {lohnsteuer-anmeldung: innen}

@@ -130,11 +130,11 @@ Erste Fassung der Dimensionen für `lohnsteuer-anmeldung`. Sie wird mit der Umse
 |---|---|---|
 | Beteiligung | 100 %, mindestens 50 % (innen); unter 50 % mit Sperrminorität (innen); unter 50 % ohne (aussen) | sozialversicherungsstatus |
 | Weitere Beschäftigte | nein (innen); ja (aussen) | weitere-beschaeftigte |
-| Steuerklasse | 1, 3 (innen); 2, 4, 5, 6 (innen, Rechner kann es, Fall A selten); 4 mit Faktor (aussen) | faktorverfahren |
+| Steuerklasse | 1, 3 (innen); 2, 4, 5, 6 (innen, Rechner kann es, Fall A selten; bei 4 fragt der Agent nach dem Faktor); 4 mit Faktor (aussen) | faktorverfahren |
 | Kirchensteuer | keine; Satz 9 %; Satz 8 % (innen); Kappung (grenze) | kirchensteuer-kappung |
 | Kinderfreibeträge | 0; 0,5; 1 und mehr (innen) | |
-| Krankenversicherung | privat ohne Zuschuss; privat mit steuerfreiem Zuschuss; privat mit steuerpflichtigem Zuschuss (innen); freiwillig gesetzlich (grenze) | freiwillig-gesetzlich-versichert |
-| Rentenversicherungspflicht | nein (innen); ja (grenze) | sozialversicherungsstatus |
+| Krankenversicherung | privat ohne Zuschuss; privat mit steuerpflichtigem Zuschuss (innen); Zuschuss als steuerfrei eingetragen (innen, Warnung, Stolperstein); freiwillig gesetzlich (grenze) | freiwillig-gesetzlich-versichert |
+| Rentenversicherungspflicht | nein (innen); ja (aussen, Regel `modul_passt`) | sozialversicherungsstatus |
 | Alter | unter 64; Altersentlastungsbetrag (innen) | |
 | Freibetrag oder Hinzurechnung in den ELStAM | keiner (innen); vorhanden (grenze: der Rechner kennt die Felder, geprüft sind sie nicht) | elstam-freibetrag |
 | Sachbezug | keiner; steuerfrei bis 50 € (innen); darüber oder Dienstwagen (aussen) | sonderverguetungen |
@@ -144,7 +144,7 @@ Erste Fassung der Dimensionen für `lohnsteuer-anmeldung`. Sie wird mit der Umse
 
 ### Ereignisse
 
-Gehaltsänderung, Steuerklassenwechsel, Kind, Kirchenein- oder -austritt, Umzug in ein Land mit anderem Kirchensteuersatz, neuer PKV-Beitrag, festgestellter Jahresabschluss mit Tantieme, Eintritt oder Austritt im Jahr, verschobener Zahltag, neuer Programmablaufplan, neuer Anmeldezeitraum zum Jahresbeginn, entdeckter Eingabefehler (zum Beispiel ein falscher Wert aus dem Versicherungsschein), Änderung der Beteiligung (aussen, wenn der GGF nicht mehr beherrschend ist), weitere Beschäftigte kommen hinzu (aussen).
+Gehaltsänderung, Steuerklassenwechsel, Kind, Kirchenein- oder -austritt, Wechsel der Betriebsstätte in ein Land mit anderem Kirchensteuersatz (der Wohnort zählt nicht), neuer PKV-Beitrag, festgestellter Jahresabschluss mit Tantieme, Eintritt oder Austritt im Jahr, verschobener Zahltag, neuer Programmablaufplan, neuer Anmeldezeitraum zum Jahresbeginn, entdeckter Eingabefehler (zum Beispiel ein falscher Wert aus dem Versicherungsschein), Änderung der Beteiligung (aussen, wenn der GGF nicht mehr beherrschend ist), weitere Beschäftigte kommen hinzu (aussen).
 
 ### Zeitpunkt der Kenntnis
 
@@ -155,7 +155,7 @@ Im Voraus, rückwirkend im Jahr, ab dem ersten Monat (innen), über den Jahreswe
 - Anmeldezeitraum monatlich, vierteljährlich, jährlich, jeweils an der Schwelle aus § 41a Abs. 2 EStG knapp darunter und darüber.
 - Solidaritätszuschlag knapp unter und über der Freigrenze, auch durch eine Tantieme überschritten.
 - Steuerfreier Sachbezug genau 50 € und knapp darüber.
-- Zufluss am Jahresende: Lohn für Dezember im Januar gezahlt, innerhalb der Frist aus § 38a Abs. 1 Satz 2 EStG und danach.
+- Zufluss am Jahresende: Lohn für Dezember im Januar gezahlt, innerhalb der ersten drei Wochen und danach (R 39b.2 LStR).
 - Fälligkeit der Tantieme im Dezember und im Januar.
 - Altersentlastungsbetrag im Jahr nach dem 64. Geburtstag.
 
@@ -186,6 +186,10 @@ Damit Szenarien nicht nur den beherrschenden Gesellschafter-Geschäftsführer ke
 - Jede Person trägt je Modul ihre Zone und bei `grenze` oder `aussen` die Lücke. Zusätzliche Breitenregel: Jede Person, die in einem Modul `innen` ist, kommt dort in mindestens einem Szenario vor. Jede, die `aussen` ist, hat dort ein Ablehnungsszenario.
 - Personen werden auch für Fälle beschrieben, die heute kein Modul rechnet, wie Unterlagen nach [0011](0011-unterlagen.md) Abschnitt 3. So sind sie da, wenn ein Modul für Arbeitgeber mit Beschäftigten kommt.
 - Gesetzliche Grenzen stehen in den Personen nur als Name (Gehaltsband), nicht als Betrag.
+
+## Nachtrag 28.12.2026: Abgleich mit dem ersten Katalog
+
+Der erste Katalog (`module/lohnsteuer-anmeldung/szenarien.md`) hat Fehler in den Tabellen oben gefunden, sie sind dort berichtigt: Rentenversicherungspflicht ist `aussen`, ein als steuerfrei eingetragener Zuschuss ist ein Fehler mit Warnung, für den Kirchensteuersatz zählt die Betriebsstätte, die Drei-Wochen-Frist steht in R 39b.2 LStR. Neu im Modul sind die Quellen § 8 EStG und R 39b.2, R 39b.5 und R 41c.1 LStR sowie die Lücken `andere-rechtsform`, `korrektur-nach-austritt` und `lohn-nach-jahreswechsel`.
 
 ## Nicht entschieden
 

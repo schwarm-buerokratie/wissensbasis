@@ -1,0 +1,61 @@
+Quelle: lstr-41c-1, R 41c.1 LStR (Änderung des Lohnsteuerabzugs)
+Abgerufen: 2026-12-28 von https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/VI-Steuererhebung-36-47/2-Steuerabzug-vom-Arbeitslohn-Lohnsteuer-38-42g/Paragraf-41c/r-41c-1.html
+SHA-256 des Abrufs: 96073a9607f9ac13d511c380268486dfde4773867174a06b165bc3ec5c42b763
+
+LStH 2026
+-
+Änderung des Lohnsteuerabzugs
+-->
+Datenschutzeinstellungen
+Diese Webseite verwendet Cookies, um Ihnen die volle Funktionalität unseres Angebotes zu gewährleisten. Für den Betrieb der Seite technisch notwendige Cookies sind bereits aktiviert. Zusätzlich gibt es Cookies zur Erhebung anonymisierter Zugriffsdaten für Statistikzwecke, denen Sie einzeln zustimmen können. Näheres erfahren Sie in unserer
+Datenschutzerklärung.
+Technisch notwendig (nicht abwählbar)
+Statistik
+Alle auswählen
+Auswahl bestätigen
+Navigation und Service
+Springe direkt zu:
+Inhalt
+Suche
+Suche
+Suchergebnisvorschläge
+SieSindHierBreadcrumb
+LStH 2026
+A. Ein­kom­men­steu­er­ge­setz, Ein­kom­men­steu­er–Durch­füh­rungs­ver­ord­nung, Lohn­steu­er–Durch­füh­rungs­ver­ord­nung, Lohn­steu­er–Richt­li­ni­en und Hin­wei­se
+Steu­e­rer­he­bung (§§ 36-47)
+2. Steu­er­ab­zug vom Ar­beits­lohn (Lohn­steu­er) (§§ 38-42g)
+§ 41c
+Än­de­rung des Lohn­steu­er­ab­zugs
+Blättern-Navigation
+§ 41b
+§ 41c
+§§ 42 und 42a
+Änderung des Lohnsteuerabzugs
+11Unabhängig von der Verpflichtung des Arbeitgebers, nach § 39c Abs. 1 und 2 EStG den Lohnsteuerabzug für vorangegangene Monate zu überprüfen und erforderlichenfalls zu ändern, ist der Arbeitgeber in den in § 41c Abs. 1 EStG bezeichneten Fällen zu einer Änderung des Lohnsteuerabzugs bei der jeweils nächstfolgenden Lohnzahlung berechtigt oder verpflichtet. 2Die Änderung ist zugunsten oder zuungunsten des Arbeitnehmers zulässig, ohne dass es dabei auf die Höhe der zu erstattenden oder nachträglich einzubehaltenden Steuer ankommt. 3Für die nachträgliche Einbehaltung durch den Arbeitgeber gilt der Mindestbetrag für die Nachforderung durch das Finanzamt (§ 41c Abs. 4 Satz 2 EStG) nicht.
+21Der Arbeitgeber ist zur Änderung des Lohnsteuerabzugs nur berechtigt oder verpflichtet, soweit die Lohnsteuer von ihm einbehalten worden ist oder einzubehalten war. 2Bei Nettolöhnen (>R 39b.9) gilt dies für die zu übernehmende Steuer.
+31Die Änderung des Lohnsteuerabzugs aufgrund rückwirkender Lohnsteuerabzugsmerkmale ist nicht auf die Fälle beschränkt, in denen das Finanzamt die Lohnsteuerabzugsmerkmale mit Wirkung von einem zurückliegenden Zeitpunkt an ändert oder ergänzt. 2Die Änderung des Lohnsteuerabzugs ist ebenso zulässig, wenn der Arbeitgeber wegen fehlender Lohnsteuerabzugsmerkmale den Lohnsteuerabzug gemäß § 39c Abs. 1 Satz 1 bis 3 oder Abs. 2 Satz 1 EStG vorgenommen hat und dem Arbeitgeber erstmals Lohnsteuerabzugsmerkmale zur Verfügung gestellt werden bzw. der Arbeitnehmer erstmals eine Bescheinigung für den Lohnsteuerabzug vorlegt oder wenn bei Vorauszahlung des Arbeitslohns der Geltungsbeginn der Lohnsteuerabzugsmerkmale in einen bereits abgerechneten Lohnzahlungszeitraum fällt.
+41Die Änderung des Lohnsteuerabzugs ist, sofern der Arbeitgeber von seiner Berechtigung hierzu Gebrauch macht, bei der nächsten Lohnzahlung vorzunehmen, die dem Abruf von rückwirkenden Lohnsteuerabzugsmerkmalen oder auf die Vorlage einer Bescheinigung für den Lohnsteuerabzug mit den rückwirkenden Eintragungen oder dem Erkennen einer nicht vorschriftsmäßigen Lohnsteuereinbehaltung folgt. 2Der Arbeitgeber darf in Fällen nachträglicher Einbehaltung von Lohnsteuer die Einbehaltung nicht auf mehrere Lohnzahlungen verteilen. 3Die nachträgliche Einbehaltung ist auch insoweit zulässig, als dadurch die Pfändungsfreigrenzen unterschritten werden; wenn die nachträglich einzubehaltende Lohnsteuer den auszuzahlenden Barlohn übersteigt, ist die nachträgliche Einbehaltung i. H. d. auszuzahlenden Barlohns vorzunehmen und dem Finanzamt für den übersteigenden Betrag eine Anzeige nach § 41c Abs. 4 EStG zu erstatten.
+51Im Falle der Erstattung von Lohnsteuer hat der Arbeitgeber die zu erstattende Lohnsteuer dem Gesamtbetrag der von ihm abzuführenden Lohnsteuer zu entnehmen. 2Als Antrag auf Ersatz eines etwaigen Fehlbetrags reicht es aus, wenn in der Lohnsteuer-Anmeldung der Erstattungsbetrag kenntlich gemacht wird. 3Macht der Arbeitgeber von seiner Berechtigung zur Lohnsteuererstattung nach § 41c Abs. 1 und 2 EStG keinen Gebrauch, kann der Arbeitnehmer die Erstattung beim Finanzamt beantragen.
+61Nach Ablauf des Kj. ist eine Änderung des Lohnsteuerabzugs in der Weise vorzunehmen, dass die Jahreslohnsteuer festzustellen und durch Gegenüberstellung mit der insgesamt einbehaltenen Lohnsteuer der nachträglich einzubehaltende oder zu erstattende Steuerbetrag zu ermitteln ist. 2Eine Erstattung darf aber nur im Lohnsteuer-Jahresausgleich unter den Voraussetzungen des § 42b EStG vorgenommen werden. 3Wenn der Arbeitgeber nach § 42b Abs. 1 EStG den Lohnsteuer-Jahresausgleich nicht durchführen darf, ist auch eine Änderung des Lohnsteuerabzugs mit Erstattungsfolge nicht möglich; der Arbeitnehmer kann in diesen Fällen die Erstattung im Rahmen einer Veranlagung zur Einkommensteuer erreichen. 4Soweit der Arbeitgeber aufgrund einer Änderung des Lohnsteuerabzugs nach Ablauf des Kj. nachträglich Lohnsteuer einbehält, handelt es sich um Lohnsteuer des abgelaufenen Kj., die zusammen mit der übrigen einbehaltenen Lohnsteuer des abgelaufenen Kj. in einer Summe in der Lohnsteuerbescheinigung zu übermitteln oder anzugeben ist. 5Die nachträglich einbehaltene Lohnsteuer ist, getrennt nach den Kj., in denen der Arbeitslohn bezogen wird oder als bezogen gilt, für den Anmeldungszeitraum anzugeben und abzuführen, in dem sie einbehalten wurde.
+71Hat der Arbeitgeber die Lohnsteuerbescheinigung übermittelt oder ausgestellt, ist eine Änderung des Lohnsteuerabzugs nicht mehr möglich. 2Die bloße Korrektur eines zunächst unrichtig übermittelten Datensatzes ist zulässig. 3Die Anzeigeverpflichtung nach § 41c Abs. 4 Satz 1 Nr. 2 EStG bleibt unberührt.
+81Liegen bei einem beschränkt steuerpflichtigen Arbeitnehmer die Voraussetzungen gem. § 42b EStG nicht vor, ist auch nach Ablauf des Kj. eine Änderung des Lohnsteuerabzugs nur für die Lohnzahlungszeiträume vorzunehmen, auf die sich die Änderungen beziehen. 2Eine Änderung mit Erstattungsfolge kann in diesem Falle nur das Finanzamt durchführen.
+Blättern-Navigation
+§ 41b
+§ 41c
+§§ 42 und 42a
+Servicebereich
+Seite teilen
+Seite teilen
+Die aktuelle Seite in Ihren Sozialen Netzwerken teilen.
+Facebook
+X/Twitter
+Xing
+Seite drucken
+">
+Nach oben
+Schließen
+GlossarHilfe
+...
+Schließen
+Schliessen
+Tabelle

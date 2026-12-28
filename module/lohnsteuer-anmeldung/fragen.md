@@ -89,7 +89,7 @@ typ: zahl
 ebene: stamm
 einheit: Euro
 frage: Wie viel Lohnsteuer hat die Gesellschaft im vorigen Kalenderjahr insgesamt angemeldet?
-erklaerung: Summe aller Lohnsteuer-Anmeldungen des Vorjahres, ohne Solidaritätszuschlag und Kirchensteuer. Danach richtet sich, ob monatlich, vierteljährlich oder jährlich angemeldet wird. Das Finanzamt teilt den Zeitraum meist auch selbst mit.
+erklaerung: Summe aller Lohnsteuer-Anmeldungen des Vorjahres, ohne Solidaritätszuschlag und Kirchensteuer. Danach richtet sich, ob monatlich, vierteljährlich oder jährlich angemeldet wird. Bestand die Gesellschaft nicht das ganze Vorjahr, wird die Lohnsteuer des Vorjahres auf ein Jahr hochgerechnet. Im Gründungsjahr zählt die Lohnsteuer des ersten vollen Monats mal zwölf (§ 41a Abs. 2 Satz 3 und 4 EStG). Hier dann den hochgerechneten Betrag angeben, nicht 0. Das Finanzamt teilt den Zeitraum meist auch selbst mit.
 ```
 
 ```yaml schwarm:frage

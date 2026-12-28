@@ -77,7 +77,7 @@ quelle: [frage:rechtsform, regel:modul_passt]
 klassen:
   - {id: gmbh, zone: innen, was: GmbH}
   - {id: ug, zone: innen, was: UG (haftungsbeschränkt)}
-  - {id: andere, zone: aussen, luecke: FEHLT-andere-rechtsform, was: jede andere Rechtsform, etwa AG oder GmbH & Co. KG}
+  - {id: andere, zone: aussen, luecke: andere-rechtsform, was: jede andere Rechtsform, etwa AG oder GmbH & Co. KG}
 grenzwerte: []
 ```
 
@@ -182,7 +182,7 @@ klassen:
   - {id: steuerfrei_bis_50, zone: innen, was: steuerfreier Sachbezug bis 50 Euro im Monat, einzeln bezeichnet}
   - {id: darueber_oder_dienstwagen, zone: aussen, luecke: sonderverguetungen, was: Sachbezug über 50 Euro oder Dienstwagen}
 grenzwerte:
-  - {id: sachbezug_50, groesse: steuerfreier_sachbezug_monat, unten: 50, oben: 51, quelle: FEHLT-quelle-estg-8, was: 50 Euro steuerfrei, darüber ausgeschlossen}
+  - {id: sachbezug_50, groesse: steuerfreier_sachbezug_monat, unten: 50, oben: 51, quelle: estg-8, was: 50 Euro steuerfrei, darüber ausgeschlossen}
 ```
 
 ```yaml schwarm:dimension
@@ -207,9 +207,9 @@ quelle: [luecke:sonderverguetungen, frage:sonderverguetungen]
 klassen:
   - {id: keine, zone: innen, was: außer einer Tantieme keine sonstigen Bezüge}
   - {id: einmalzahlung, zone: aussen, luecke: sonderverguetungen, was: Weihnachts- oder Urlaubsgeld, Abfindung}
-  - {id: vorjahreslohn_spaet, zone: aussen, luecke: FEHLT-lohn-nach-jahreswechsel, was: Lohn für Dezember fließt später als drei Wochen nach Jahresende zu und wird damit sonstiger Bezug}
+  - {id: vorjahreslohn_spaet, zone: aussen, luecke: lohn-nach-jahreswechsel, was: Lohn für Dezember fließt später als drei Wochen nach Jahresende zu und wird damit sonstiger Bezug}
 grenzwerte:
-  - {id: dezemberlohn_drei_wochen, groesse: Zahltag des Dezemberlohns, unten: bis 21. Januar, oben: nach 21. Januar, quelle: FEHLT-quelle-lstr-39b-2}
+  - {id: dezemberlohn_drei_wochen, groesse: Zahltag des Dezemberlohns, unten: bis 21. Januar, oben: nach 21. Januar, quelle: lstr-39b-2}
 ```
 
 ```yaml schwarm:dimension
@@ -263,7 +263,7 @@ klassen:
   - {id: rueckwirkend_im_angemeldeten_zeitraum, zone: innen, was: bei Quartals- oder Jahresanmeldung ist der betroffene Zeitraum schon angemeldet}
   - {id: ueber_jahreswechsel, zone: grenze, luecke: korrektur-nach-jahresende, was: Vorjahr betroffen, Lohnsteuerbescheinigung noch nicht übermittelt}
   - {id: nach_bescheinigung, zone: grenze, luecke: korrektur-nach-bescheinigung, was: Lohnsteuerbescheinigung schon übermittelt}
-  - {id: nach_austritt, zone: grenze, luecke: FEHLT-korrektur-nach-austritt, was: Dienstverhältnis beendet, kein Lohn mehr, aus dem einbehalten werden kann}
+  - {id: nach_austritt, zone: grenze, luecke: korrektur-nach-austritt, was: Dienstverhältnis beendet, kein Lohn mehr, aus dem einbehalten werden kann}
 grenzwerte: []
 ```
 
@@ -499,7 +499,7 @@ ablauf:
   - {abrechnen: 2027-01}
 erwartet:
   modul_passt: nein
-  verweis: [FEHLT-andere-rechtsform]
+  verweis: [andere-rechtsform]
   gesperrt: 2027-01
 ```
 
@@ -947,7 +947,7 @@ ausgedacht: true
 zone: grenze
 person: ggf-allein
 klassen: {ereignis: eingabefehler, kenntnis: nach_austritt, korrekturgrund: fehler, richtung: nachforderung, zeitraum: ende_im_jahr}
-quellen: [estg-41c, luecke:FEHLT-korrektur-nach-austritt]
+quellen: [estg-41c, luecke:korrektur-nach-austritt]
 ablauf:
   - {stand: {ab: 2027-01, pkv_basisbeitrag_monat: 620}}
   - {stand: {ab: 2027-08, beleg: Aufhebungsvertrag vom 15.07.2027, arbeitnehmer: {austritt: 2027-08-31}}}
@@ -1924,14 +1924,14 @@ ausgedacht: true
 zone: aussen
 person: ggf-allein
 klassen: {ereignis: zahltag_verschoben, grenzwert: dezemberlohn_drei_wochen, sonstige_bezuege: vorjahreslohn_spaet, zeitraum: jahreswechsel}
-quellen: [estg-38a, luecke:FEHLT-lohn-nach-jahreswechsel]
+quellen: [estg-38a, luecke:lohn-nach-jahreswechsel]
 ablauf:
   - {stand: {ab: 2027-01}}
   - {buchen: 2027-01..2027-11}
   - {monatsdatei: {monat: 2027-12, zahltag: 2028-02-05}}
   - {abrechnen: 2027-12}
 erwartet:
-  verweis: [FEHLT-lohn-nach-jahreswechsel]
+  verweis: [lohn-nach-jahreswechsel]
   gesperrt: 2027-12
 notiz: Nach R 39b.2 Abs. 2 LStR (nicht im Modul) ist Lohn für das Vorjahr, der später als drei Wochen nach Jahresende zufließt, ein sonstiger Bezug des neuen Jahres. Sonstige Bezüge außer der Tantieme deckt das Modul nicht ab.
 ```
@@ -2138,22 +2138,23 @@ id: dls-beispiel-2-vorjahr
 ausgedacht: true
 zone: grenze
 person: ggf-allein
-klassen: {amtliches_beispiel: dls_2, ereignis: kind, kenntnis: ueber_jahreswechsel, korrekturgrund: elstam_rueckwirkend, erfahrung: lohnkonto_ohne_dls, zeitraum: jahreswechsel}
-quellen: [bzst-dls, luecke:dls-export-ungeprueft, luecke:korrektur-nach-jahresende, estg-41c, entscheidung:0012]
+klassen: {amtliches_beispiel: dls_2, ereignis: neuer_pkv_beitrag, kenntnis: ueber_jahreswechsel, korrekturgrund: elstam_pkv, erfahrung: lohnkonto_ohne_dls, zeitraum: jahreswechsel}
+quellen: [bzst-dls, luecke:dls-export-ungeprueft, luecke:korrektur-nach-jahresende, estg-41c, lstr-41c-1, entscheidung:0012]
 ablauf:
   - {stand: {ab: 2027-01, kirchensteuer: ev, bundesland: sachsen}}
   - {buchen: 2027-01..2027-12}
-  - {stand: {ab: 2027-12, beleg: ELStAM-Abruf vom 07.01.2028, kinderfreibetraege: 1}}
+  - {stand: {ab: 2027-12, beleg: ELStAM-Abruf vom 07.01.2028, pkv_basisbeitrag_monat: 450}}
   - {abrechnen: 2028-01}
   - {korrektur: {monat: 2027-12, anmeldung: 2028-01}}
   - {dls_export: 2027}
   - {dls_export: 2028}
 erwartet:
+  korrektur_pflicht: muss
+  nachforderung_nach_jahreslohnsteuer: true
+  differenz_in_anmeldung: {anmeldung: 2028-01, jahr_der_steuer: 2027}
   dls_neuer_stammsatz: {fuer: 2027-12, anmeldezeitraum: 2028-01, aenderungszaehler: letzter_wert_2027_plus_1, jahresbestand: [2027, 2028]}
   hinweis: [dls-export-ungeprueft, korrektur-nach-jahresende]
-  erstattung_nur_jahresausgleich: true
-notiz: Prüft den Fehler aus 0012, Anlass (Dezember-Korrektur fehlte im DLS-Bestand des Folgejahres). Zugleich ein Widerspruch, die Korrektur ist eine Erstattung nach Jahresende, die § 41c Abs. 3 Satz 3 nur im Lohnsteuer-Jahresausgleich zulässt. Das BZSt-Beispiel setzt offenbar eine zulässige Vorjahreskorrektur voraus. Patin wählt ein Beispiel mit Nachforderung oder bestätigt den Jahresausgleich.
-offen: true
+notiz: Prüft den Fehler aus 0012, Anlass (Dezember-Korrektur fehlte im DLS-Bestand des Folgejahres). Als Nachforderung gewählt, weil eine Erstattung nach Jahresende nur im Lohnsteuer-Jahresausgleich zulässig ist (§ 41c Abs. 3 Satz 3 EStG, R 41c.1 Abs. 6 LStR). Die nachgeforderte Lohnsteuer ist Steuer des Jahres 2027, angemeldet im Januar 2028 (R 41c.1 Abs. 6 Satz 4 und 5 LStR).
 ```
 
 ## Ausgelassen
@@ -2207,11 +2208,11 @@ Zahlen: 22 Dimensionen, 92 Szenarien (53 innen, 19 grenze, 20 aussen). Mehr als 
 
 | Vorschlag | Worum es geht |
 |---|---|
-| `FEHLT-andere-rechtsform` | Frage `rechtsform` kennt `andere`, Regel `modul_passt` lehnt ab, es gibt aber keine Lücke mit Folge (Verweis wohin?) |
-| `FEHLT-korrektur-nach-austritt` | § 41c Abs. 3 Satz 1 (Änderung nach Beendigung nur bis zur Bescheinigung) und Abs. 4 Nr. 1 (Anzeige, wenn kein Lohn mehr bezogen wird) sind im Modul nicht abgebildet |
-| `FEHLT-lohn-nach-jahreswechsel` | Lohn für Dezember, der erst nach drei Wochen im Januar zufließt, ist sonstiger Bezug des neuen Jahres. Weder Lücke noch Regel |
-| `FEHLT-quelle-estg-8` | die 50-Euro-Grenze für Sachbezüge (§ 8 Abs. 2 Satz 11 EStG) steht in `rechner.md` und Fragen, aber nicht in `quellen.md` |
-| `FEHLT-quelle-lstr-39b-2` | die Drei-Wochen-Grenze zum Dezemberlohn (R 39b.2 Abs. 2 LStR). 0012 nennt dafür § 38a Abs. 1 Satz 2, der die Frist nicht enthält |
+| `andere-rechtsform` (angelegt am 28.12.2026) | Frage `rechtsform` kennt `andere`, Regel `modul_passt` lehnt ab, es gibt aber keine Lücke mit Folge (Verweis wohin?) |
+| `korrektur-nach-austritt` (angelegt am 28.12.2026) | § 41c Abs. 3 Satz 1 (Änderung nach Beendigung nur bis zur Bescheinigung) und Abs. 4 Nr. 1 (Anzeige, wenn kein Lohn mehr bezogen wird) sind im Modul nicht abgebildet |
+| `lohn-nach-jahreswechsel` (angelegt am 28.12.2026) | Lohn für Dezember, der erst nach drei Wochen im Januar zufließt, ist sonstiger Bezug des neuen Jahres. Weder Lücke noch Regel |
+| `estg-8` (angelegt am 28.12.2026) | die 50-Euro-Grenze für Sachbezüge (§ 8 Abs. 2 Satz 11 EStG) steht in `rechner.md` und Fragen, aber nicht in `quellen.md` |
+| `lstr-39b-2` (angelegt am 28.12.2026) | die Drei-Wochen-Grenze zum Dezemberlohn (R 39b.2 Abs. 2 LStR). 0012 nennt dafür § 38a Abs. 1 Satz 2, der die Frist nicht enthält |
 
 ### Fehlende Regeln
 

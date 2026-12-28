@@ -126,6 +126,47 @@ schnappschuss: {pfad: quellen/estg-38a.txt, sha256: a4ee1febe4d05c58e846b2d69ffa
 ```
 
 ```yaml schwarm:quelle
+id: estg-8
+titel: § 8 EStG (Einnahmen), Abs. 2 Satz 11 zur Freigrenze für Sachbezüge
+url: https://www.gesetze-im-internet.de/estg/__8.html
+fassung: Stand Dezember 2026
+art: gesetz
+abgerufen: '2026-12-28'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-8.txt, sha256: 4b202f7b216741d711582d5dd7bbf88b9f94a376e57b9ffc1493398996599839}
+```
+
+```yaml schwarm:quelle
+id: lstr-39b-2
+titel: R 39b.2 LStR (Laufender Arbeitslohn und sonstige Bezüge), Arbeitslohn des Vorjahres in den ersten drei Wochen
+url: https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/VI-Steuererhebung-36-47/2-Steuerabzug-vom-Arbeitslohn-Lohnsteuer-38-42g/Paragraf-39b/r-39b-2.html
+fassung: LStH 2026
+art: verwaltungsanweisung
+abgerufen: '2026-12-28'
+schnappschuss: {pfad: quellen/lstr-39b-2.txt, sha256: 06ae8d3157615f8bfc96a633ba887b6c2c68356194430031d0f59b267e983f48}
+```
+
+```yaml schwarm:quelle
+id: lstr-39b-5
+titel: R 39b.5 LStR (Einbehaltung der Lohnsteuer vom laufenden Arbeitslohn), Nachzahlungen
+url: https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/VI-Steuererhebung-36-47/2-Steuerabzug-vom-Arbeitslohn-Lohnsteuer-38-42g/Paragraf-39b/r-39b-5.html
+fassung: LStH 2026
+art: verwaltungsanweisung
+abgerufen: '2026-12-28'
+schnappschuss: {pfad: quellen/lstr-39b-5.txt, sha256: 0437195291c975b01649bc151409aafe2ab9a6a3ebeb6aeccebeb004a5c5a15c}
+```
+
+```yaml schwarm:quelle
+id: lstr-41c-1
+titel: R 41c.1 LStR (Änderung des Lohnsteuerabzugs)
+url: https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/VI-Steuererhebung-36-47/2-Steuerabzug-vom-Arbeitslohn-Lohnsteuer-38-42g/Paragraf-41c/r-41c-1.html
+fassung: LStH 2026
+art: verwaltungsanweisung
+abgerufen: '2026-12-28'
+schnappschuss: {pfad: quellen/lstr-41c-1.txt, sha256: 05a592c99fa3b17d8dd107ef1ece7766aaa2e50865794776959cfbc7a3c06090}
+```
+
+```yaml schwarm:quelle
 id: estg-41c
 titel: § 41c EStG (Änderung des Lohnsteuerabzugs), Korrektur früherer Lohnzahlungszeiträume und Grenze nach der Lohnsteuerbescheinigung
 url: https://www.gesetze-im-internet.de/estg/__41c.html
