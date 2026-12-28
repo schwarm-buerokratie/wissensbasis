@@ -118,7 +118,7 @@ def test_abweichend_only_in_its_month(tmp_path: Path):
     "later, extra, message",
     [
         ({"ab": "2027-03", "steuerklasse": 3}, {}, "beleg"),
-        ({"ab": "2027-01", "beleg": "x", "steuerklasse": 3}, {}, "zwei Stände"),
+        ({"ab": "2027-01", "steuerklasse": 3}, {}, "beleg"),
         ({"ab": "2027-3", "beleg": "x"}, {}, "JJJJ-MM"),
         (None, {"steuerklasse": 3}, "gehört in stammdaten.yaml"),
         (None, {"monate": ["2027-01"]}, "genau einen"),
@@ -496,3 +496,44 @@ def test_review_9_same_value_in_other_form_is_no_change(tmp_path: Path):
         months=("2027-02",),
     )
     assert la.resolve(angaben / "2027-02.yaml").changes == []
+
+
+def add_state(angaben: Path, state: dict) -> None:
+    stamm = yaml.safe_load((angaben / "stammdaten.yaml").read_text())
+    stamm["staende"].append(state)
+    (angaben / "stammdaten.yaml").write_text(yaml.safe_dump(stamm, allow_unicode=True))
+
+
+def test_correction_from_first_month_keeps_booked_state(tmp_path: Path, capsys):
+    """PKV corrects the basic contribution retroactively from January."""
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02", "2027-03"))
+    assert book(angaben, "2027-01") == 0
+    assert book(angaben, "2027-02") == 0
+    add_state(
+        angaben,
+        {"ab": "2027-01", "beleg": "PKV-Korrektur, ELStAM-Abruf", "pkv_basisbeitrag_monat": 600},
+    )
+    states = la.load_states(angaben / "stammdaten.yaml")
+    assert [s["ab"] for s in states] == ["2027-01", "2027-01"]
+    assert states[0]["pkv_basisbeitrag_monat"] == 520
+    r = la.resolve(angaben / "2027-03.yaml", check_booked=False)
+    assert r.data["pkv_basisbeitrag_monat"] == 600
+    assert "PKV-Korrektur" in r.origin["pkv_basisbeitrag_monat"]
+    stale = la.stale_months(angaben, lk.read(angaben.parent / "belege" / "2027" / "lohnjournal-2027.csv"), "2027-03")
+    assert stale == ["2027-01", "2027-02"]
+    capsys.readouterr()
+    assert book(angaben, "2027-03", confirm=False) == 1
+
+
+def test_late_child_changes_only_church_tax_and_is_found(tmp_path: Path):
+    """A child born in February, reported in April: wage tax stays, church tax drops."""
+    angaben = write_case(tmp_path, months=("2027-01", "2027-02", "2027-03", "2027-04"))
+    for m in ("2027-01", "2027-02", "2027-03"):
+        assert book(angaben, m) == 0
+    add_state(angaben, {"ab": "2027-02", "beleg": "ELStAM-Abruf April, Kind", "kinderfreibetraege": 1.0})
+    feb_before = compute_month(la.resolve(angaben / "2027-01.yaml", check_booked=False).data, "2027-02")
+    feb_now = compute_month(la.resolve(angaben / "2027-02.yaml", check_booked=False).data, "2027-02")
+    assert feb_now.total_wage_tax == feb_before.total_wage_tax
+    assert feb_now.total_church_tax < feb_before.total_church_tax
+    journal = lk.read(angaben.parent / "belege" / "2027" / "lohnjournal-2027.csv")
+    assert la.stale_months(angaben, journal, "2027-04") == ["2027-02", "2027-03"]

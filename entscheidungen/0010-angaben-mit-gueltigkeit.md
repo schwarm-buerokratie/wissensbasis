@@ -167,9 +167,9 @@ Liegt neben der Monatsdatei eine `stammdaten.yaml`, führt `lohnbelege.py` selbs
 
 Prüfungen beim Zusammenführen:
 
-- `ab` ist eindeutig und im Format JJJJ-MM, der erste Stand enthält alle Pflichtfelder des Rechners.
+- `ab` hat das Format JJJJ-MM, der erste Stand enthält alle Pflichtfelder des Rechners. Mehrere Stände dürfen dasselbe `ab` haben: Der spätere in der Liste korrigiert den früheren, und er braucht wie jeder weitere Stand einen `beleg`. So lässt sich eine Korrektur ab dem ersten Monat eintragen, ohne den schon gebuchten Stand umzuschreiben (Nachtrag 28.12.2026).
 - Ein Stand ohne `beleg` (außer dem ersten) ist ein Fehler.
-- Jeder schon gebuchte Vormonat des Jahres wird mit den heutigen Ständen neu gerechnet. Weichen Lohn oder Lohnsteuer vom Lohnjournal ab, nennt das Werkzeug die Monate und verweist auf `lohnbelege.py --korrektur`. Eine rückwirkende ELStAM-Änderung wird so nicht übersehen, und ein Stand, der nur künftige Monate betrifft, löst keinen Alarm aus.
+- Jeder schon gebuchte Vormonat des Jahres wird mit den heutigen Ständen neu gerechnet. Weichen Lohn, Lohnsteuer, Solidaritätszuschlag oder Kirchensteuer vom Lohnjournal ab, nennt das Werkzeug die Monate und verweist auf `lohnbelege.py --korrektur`. Eine rückwirkende ELStAM-Änderung wird so nicht übersehen, auch ein spät gemeldetes Kind, das nur Soli und Kirchensteuer ändert, und ein Stand, der nur künftige Monate betrifft, löst keinen Alarm aus.
 - Stehen unter `fall` Antworten, prüft `lohnbelege.py` die Weichen `beherrschend` und `modul_passt`. Trifft eine nicht zu, bucht es nicht. Ist eine offen, gibt es eine Warnung, die wie jede Warnung das Buchen anhält, bis sie behoben oder mit `--trotz-warnung` bestätigt ist.
 - `stammdaten-JJJJ.csv` bekommt als `ab_monat` das `ab` des Standes statt des ersten gebuchten Monats. Eine neue Zeile entsteht nur noch, wenn ein neuer Stand beginnt, nicht schon, wenn ein Tippfehler korrigiert wurde.
 

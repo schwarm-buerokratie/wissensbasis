@@ -121,14 +121,10 @@ def load_states(path: Path) -> list[dict]:
         raise AngabenError(
             f"{path.name}: braucht eine Liste 'staende' mit mindestens einem Stand"
         )
-    seen: set[str] = set()
     for i, st in enumerate(states):
         if not isinstance(st, dict) or "ab" not in st:
             raise AngabenError(f"{path.name}: Stand {i + 1} braucht 'ab: JJJJ-MM'")
         st["ab"] = month_str(st["ab"], f"{path.name}, Stand {i + 1}")
-        if st["ab"] in seen:
-            raise AngabenError(f"{path.name}: zwei Stände ab {st['ab']}")
-        seen.add(st["ab"])
         for g in GROUPS:
             if g in st and not isinstance(st[g], dict):
                 raise AngabenError(
@@ -138,6 +134,8 @@ def load_states(path: Path) -> list[dict]:
             raise AngabenError(
                 f"{path.name}, Stand ab {st['ab']}: monat, zahltag und abweichend gehören in die Monatsdatei"
             )
+    # Stable sort: a later state with the same ab corrects the earlier one
+    # (retroactive correction without rewriting a booked state).
     states.sort(key=lambda s: s["ab"])
     missing = [k for k in REQUIRED_FIRST if states[0].get(k) in (None, "")]
     if missing:
@@ -644,7 +642,11 @@ def summary(r: Resolved) -> str:
 
 
 def stale_months(folder: Path, journal: list[dict], month: str) -> list[str]:
-    """Booked months before month whose wage or wage tax differ when computed again."""
+    """Booked months before month whose wage or taxes differ when computed again.
+
+    Compares gross wage, wage tax, solidarity surcharge and church tax: a late
+    child allowance changes only the last two.
+    """
     from lohnsteuer import compute_month
 
     booked_months = sorted(
@@ -668,10 +670,17 @@ def stale_months(folder: Path, journal: list[dict], month: str) -> list[str]:
             stale.append(m)
             continue
         booked = lk.booked(journal, m)
+        zero = Decimal("0")
         gross = Decimal(str(data.get("bruttolohn_monat", 0) or 0)).quantize(Decimal("0.01"))
-        if booked.get("1000", Decimal("0")) != gross or booked.get(
-            "9000", Decimal("0")
-        ) != result.total_wage_tax:
+        expected = {
+            "1000": gross,
+            "9000": result.total_wage_tax,
+            "9010": result.total_solidarity,
+            "kirche": result.total_church_tax,
+        }
+        got = {k: booked.get(k, zero) for k in ("1000", "9000", "9010")}
+        got["kirche"] = booked.get("9020", zero) + booked.get("9021", zero)
+        if got != expected:
             stale.append(m)
     return stale
 
