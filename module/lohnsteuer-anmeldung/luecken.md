@@ -56,6 +56,14 @@ folge: Den Betrag aus dem festgestellten Jahresabschluss übernehmen. Berechnung
 ## Noch nicht an einem Fall geprüft
 
 ```yaml schwarm:luecke
+id: tantieme-verzicht
+art: vermutet
+wann: tantieme == ja
+was: Ob ein Verzicht auf die Tantieme vor dem Entstehen des Anspruchs, also vor Ende des Geschäftsjahres, keinen Zufluss auslöst, ist im Modul nicht belegt. Die Rechtsprechung behandelt nur den Verzicht auf einen schon entstandenen Anspruch als verdeckte Einlage mit Zufluss (BFH VI R 20/22). Daraus folgt der Umkehrschluss, eine abgelegte Quelle dafür fehlt aber. Hinweise in der Literatur stützen sich auf BFH I R 34/92 und GrS 1/94.
+folge: Einen Verzicht nur vor Ende des Geschäftsjahres erklären, schriftlich per Gesellschafterbeschluss, und vorher mit einer Beratung klären. Nach Ende des Geschäftsjahres gilt ein Verzicht als Zufluss, die Lohnsteuer fällt dann trotzdem an.
+```
+
+```yaml schwarm:luecke
 id: sonstiger-bezug-ungeprueft
 art: vermutet
 wann: tantieme == ja
