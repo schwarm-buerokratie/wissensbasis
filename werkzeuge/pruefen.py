@@ -61,10 +61,17 @@ REQUIRED_KEYS = {
     "luecke": ["id", "art", "wann", "was", "folge"],
     # Reasoning behind a rule that is not literally in the source (entscheidungen/0006, section 1)
     "begruendung": ["id", "these", "schritte"],
+    # Document the agent needs from the person or a source (entscheidungen/0011)
+    "unterlage": ["id", "was", "gilt_fuer", "zufuehrung", "takt"],
 }
 RULE_STATUS = {"belegt", "ausgelegt", "vermutet"}
 # Where an answer lives in the case file: stammdaten.yaml or the month file (entscheidungen/0010)
 FIELD_LEVELS = {"stamm", "monat"}
+# Documents (entscheidungen/0011): who it applies to, how it arrives, how often
+DOC_FOR = {"alle", "ggf", "beschaeftigte"}
+DOC_SUPPLY = {"person", "abruf_persoenlich", "abruf_offen"}
+DOC_RHYTHM = {"einmalig", "monatlich", "jaehrlich", "anlass"}
+DOC_ORIGIN = {"erfahrung", "recherche"}
 # A switch decides the branch; checked more strictly (entscheidungen/0008)
 RULE_ROLES = {"weiche"}
 # Kinds of sources, ranked as in entscheidungen/0006 section 2, plus technical ones
@@ -110,7 +117,15 @@ class Module:
                 self.errors.append("modul.yaml: 'fachbegleitung' muss eine Liste sein")
         for md in sorted(self.path.rglob("*.md")):
             rel = md.relative_to(self.path)
-            for kind, body in BLOCK.findall(md.read_text()):
+            text = md.read_text()
+            found = BLOCK.findall(text)
+            opened = len(re.findall(r"^```yaml schwarm:", text, re.M))
+            if opened != len(found):
+                # e.g. a missing closing fence swallows the next block
+                self.errors.append(
+                    f"{rel}: {opened} Blöcke begonnen, {len(found)} gelesen (schließender Codezaun fehlt?)"
+                )
+            for kind, body in found:
                 if kind not in self.blocks:
                     self.errors.append(f"{rel}: unbekannter Blocktyp '{kind}'")
                     continue
@@ -169,6 +184,7 @@ class Module:
                 for cond in iter_conditions(gap["wann"]):
                     self._check_condition(f"luecke {gid}", cond)
         self._check_coverage()
+        self._check_documents()
         for fid, field in self.fields.items():
             if field["typ"] == "auswahl" and not field.get("optionen"):
                 self.errors.append(f"frage {fid}: auswahl ohne optionen")
@@ -179,6 +195,28 @@ class Module:
                 self.errors.append(
                     f"frage {fid}: ebene '{field['ebene']}' nicht in {sorted(FIELD_LEVELS)}"
                 )
+
+    def _check_documents(self) -> None:
+        for did, doc in self.blocks["unterlage"].items():
+            where = f"unterlage {did}"
+            for key, allowed in (
+                ("gilt_fuer", DOC_FOR),
+                ("zufuehrung", DOC_SUPPLY),
+                ("takt", DOC_RHYTHM),
+                ("herkunft", DOC_ORIGIN),
+            ):
+                if key in doc and doc[key] not in allowed:
+                    self.errors.append(f"{where}: {key} '{doc[key]}' nicht in {sorted(allowed)}")
+            if "herkunft" not in doc:
+                self.hints.append(f"{where}: ohne herkunft (erfahrung oder recherche)")
+            for key, kind in (("nachweis", "nachweis"), ("luecke", "luecke")):
+                if key in doc and doc[key] not in self.blocks[kind]:
+                    self.errors.append(f"{where}: {kind} '{doc[key]}' gibt es nicht")
+            for src in doc.get("quellen") or []:
+                if src not in self.blocks["quelle"]:
+                    self.errors.append(f"{where}: Quelle '{src}' nicht in quellen.md")
+            if not isinstance(doc.get("wofuer", []), list):
+                self.errors.append(f"{where}: wofuer muss eine Liste sein")
 
     def _check_sources(self) -> None:
         for qid, src in self.blocks["quelle"].items():

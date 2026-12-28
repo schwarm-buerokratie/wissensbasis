@@ -43,6 +43,8 @@ id: lohnkonto
 was: Lohnkonto für jedes Kalenderjahr
 erklaerung: Kopf mit Vorname, Familienname, Geburtstag, Wohnort und Wohnung sowie den ELStAM mit dem Datum jeder Änderung. Je Abrechnung Zahltag und Lohnzahlungszeitraum, Barlohn und Sachbezüge getrennt, Lohnsteuer, steuerfreie Bezüge, dazu Soli und Kirchensteuer für die Lohnsteuerbescheinigung. Einen steuerfreien Sachbezug bis 50 € einzeln bezeichnen, mit Abgabezeitraum, Abgabeort und Entgelt, solange das Finanzamt nichts anderes zulässt (§ 4 Abs. 3 Satz 2 LStDV). Wird das Lohnkonto elektronisch geführt, muss die Gesellschaft es im Format der Digitalen LohnSchnittstelle bereitstellen können (siehe Aufbewahrung).
 quellen: [estg-41, lstdv-4]
+```
+
 ```yaml schwarm:nachweis
 id: geschaeftsfuehrervertrag
 was: Geschäftsführervertrag mit Gehalt und etwaigem Zuschuss zur Krankenversicherung

@@ -66,10 +66,11 @@ Dann in allen Dateien `neues-modul` durch die id ersetzen und die Platzhalter f�
 |---|---|
 | `modul.yaml` | Steckbrief, `reifegrad: 1`, `patin`, `konzept`, `diskussion`, `grenzen`, `beobachten` |
 | `README.md` | für Menschen, einfache Sprache: worum es geht, für wen, was das Modul tut, Statuszeile mit Reifegrad |
-| `fragen.md` | erst die Ausschlussfragen („Passt der Fall?“), dann die Angaben. Je Frage ein Feld, mit `erklaerung` in einfacher Sprache und dem Ort, wo die Person den Wert findet |
+| `fragen.md` | erst die Ausschlussfragen („Passt der Fall?“), dann die Angaben. Je Frage ein Feld, mit `erklaerung` in einfacher Sprache und dem Ort, wo die Person den Wert findet, und `ebene` (`stamm` oder `monat`, [Entscheidung 0010](../../entscheidungen/0010-angaben-mit-gueltigkeit.md)) |
 | `regeln.md` | Regeln mit `wenn`, `status`, `belege` oder `begruendung`, `wenn_ja`, `wenn_nein`. `belegt` nur, wenn der Satz so in der Quelle steht, mit Fundstelle und Zitat. Die erste Regel heißt `modul_passt` und fasst die Ausschlussfragen zusammen. Regeln, die über den Zweig entscheiden, tragen `rolle: weiche`, brauchen `wenn_nein`, dürfen nicht `vermutet` sein und brauchen Testfälle mit ja und mit nein ([Entscheidung 0008](../../entscheidungen/0008-relevante-regeln-finden.md)). Eine Priorität vergibst du nicht |
 | `begruendungen.md` | je ausgelegter oder vermuteter Regel eine Begründung in Schritten, jeder mit Beleg, Verweis oder als Schluss, Ungeprüftes unter `offen` |
 | `fristen-nachweise.md` | Fristen mit Folge bei Versäumnis, Nachweise mit Aufbewahrungsfrist |
+| `unterlagen.md` | je Unterlage, die der Agent von der Person oder aus einer Quelle braucht, ein Block `schwarm:unterlage`: für wen (`gilt_fuer`), welche Angaben daraus kommen (`wofuer`), wie sie kommt (`zufuehrung`: `person`, `abruf_persoenlich`, `abruf_offen`), wie oft (`takt`), dazu die Erfahrung aus dem eigenen Vorgang unter `erfahrung` mit `herkunft: erfahrung` ([Entscheidung 0011](../../entscheidungen/0011-unterlagen.md)) |
 | `quellen.md` | siehe Schritt 2 |
 | `stolpersteine.md` | siehe Schritt 7 |
 | `abdeckung.md` | anfangs leer bis auf die Einleitung. Dazu in `modul.yaml` die Liste `abdeckung_merkmale`: welche Merkmale eines echten Falls ohne Beträge zurückfließen dürfen und mit welchen groben Werten ([Entscheidung 0007](../../entscheidungen/0007-abdeckung-aus-echten-faellen.md)). Der eigene Praxisabgleich ist meist der erste Eintrag |
