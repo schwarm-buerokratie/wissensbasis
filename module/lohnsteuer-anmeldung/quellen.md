@@ -126,6 +126,17 @@ schnappschuss: {pfad: quellen/estg-38a.txt, sha256: a4ee1febe4d05c58e846b2d69ffa
 ```
 
 ```yaml schwarm:quelle
+id: estg-41c
+titel: § 41c EStG (Änderung des Lohnsteuerabzugs), Korrektur früherer Lohnzahlungszeiträume und Grenze nach der Lohnsteuerbescheinigung
+url: https://www.gesetze-im-internet.de/estg/__41c.html
+fassung: Stand Dezember 2026
+art: gesetz
+abgerufen: '2026-12-28'
+veroeffentlichung: 'zuletzt geändert durch Art. 3 G v. 8.12.2026 (BGBl. I Nr. 371); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412)'
+schnappschuss: {pfad: quellen/estg-41c.txt, sha256: be8c7cf5b395e942156eefa4b6488ea73dc17ecd518b536e2fe5a2f85c183656}
+```
+
+```yaml schwarm:quelle
 id: estg-39b
 titel: § 39b EStG (Einbehaltung der Lohnsteuer), Abs. 3 zu sonstigen Bezügen
 url: https://www.gesetze-im-internet.de/estg/__39b.html

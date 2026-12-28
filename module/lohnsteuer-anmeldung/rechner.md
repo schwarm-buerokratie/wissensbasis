@@ -223,7 +223,7 @@ Ein zweiter Lauf für einen gebuchten Monat ändert nichts, wenn dieselben Betr�
 uv run werkzeuge/lohnbelege.py <akte>/angaben/2027-01.yaml <akte>/belege/2027 --korrektur --zahltag 2027-02-26
 ```
 
-Ohne `--anmeldung` gehört die Korrektur in den korrigierten Monat selbst. Die Ausfüllhilfe zeigt dann eine berichtigte Anmeldung (Kennzahl 10) mit den neuen Gesamtsummen. Mit `--anmeldung 2027-03` landet die Differenz stattdessen in der Anmeldung für März. Das gilt auch über den Jahreswechsel: Eine Korrektur für Dezember mit `--anmeldung` im Januar steht im Lohnjournal des alten Jahres, die Ausfüllhilfe liegt im Belegordner des neuen Jahres und enthält sie zusammen mit den übrigen Buchungen dieses Anmeldezeitraums.
+Ohne `--anmeldung` gehört die Korrektur in den korrigierten Monat selbst. Die Ausfüllhilfe zeigt dann eine berichtigte Anmeldung (Kennzahl 10) mit den neuen Gesamtsummen. Mit `--anmeldung 2027-03` landet die Differenz stattdessen in der Anmeldung für März. Das gilt auch über den Jahreswechsel: Eine Korrektur für Dezember mit `--anmeldung` im Januar steht im Lohnjournal des alten Jahres, die Ausfüllhilfe liegt im Belegordner des neuen Jahres und enthält sie zusammen mit den übrigen Buchungen dieses Anmeldezeitraums. **Vorsicht nach Jahresende:** Das Werkzeug rechnet auch dann monatsweise, obwohl § 41c Abs. 3 EStG die Nachforderung nach dem Jahresarbeitslohn verlangt und eine Erstattung nur im Lohnsteuer-Jahresausgleich zulässt. Nach übermittelter Lohnsteuerbescheinigung ist gar keine Korrektur mehr zulässig. Siehe die Lücken `korrektur-nach-jahresende` und `korrektur-nach-bescheinigung`.
 
 ### Prüfsummen
 

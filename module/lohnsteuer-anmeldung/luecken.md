@@ -87,6 +87,38 @@ was: Der Export für die Digitale LohnSchnittstelle (werkzeuge/lohn_dls.py) folg
 folge: Bei einer Lohnsteuer-Außenprüfung zusätzlich Lohnkonto und Verdienstabrechnungen als PDF bereithalten.
 ```
 
+```yaml schwarm:luecke
+id: kirchensteuer-kappung
+art: bekannt
+wann: kirchensteuer in [ev, rk]
+was: Der Rechner nimmt die Bemessungsgrundlage aus dem Programmablaufplan mal Landessatz. Kappung der Kirchensteuer und Mindestbeträge einzelner Länder berücksichtigt er nicht.
+folge: Bei hohem Gehalt oder einer Tantieme darauf hinweisen, dass eine Kappung möglich ist und meist auf Antrag bei der Kirche erfolgt. Den Lohnsteuerabzug ohne Kappung rechnen und das sagen.
+```
+
+```yaml schwarm:luecke
+id: elstam-freibetrag
+art: vermutet
+wann: immer
+was: Der Rechner kennt Freibetrag und Hinzurechnungsbetrag aus den ELStAM (freibetrag_monat, hinzurechnung_monat). Das Modul fragt nicht danach, und kein Rechenfall prüft sie.
+folge: Beim ELStAM-Abruf nachsehen, ob ein Freibetrag oder Hinzurechnungsbetrag eingetragen ist. Wenn ja, das Ergebnis als ungeprüft kennzeichnen und mit der BMF-Schnittstelle (erfundene Werte) gegenprüfen.
+```
+
+```yaml schwarm:luecke
+id: korrektur-nach-jahresende
+art: bekannt
+wann: immer
+was: Nach Ablauf des Kalenderjahres ist nachträglich einzubehaltende Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln, und Lohnsteuer darf nur noch im Lohnsteuer-Jahresausgleich nach § 42b EStG erstattet werden (§ 41c Abs. 3 Satz 2 und 3 EStG). Das Belegwerkzeug korrigiert auch Vorjahresmonate monatsweise und meldet die Differenz in einer Anmeldung des neuen Jahres an, gleich ob nachzuzahlen oder zu erstatten ist.
+folge: Eine Korrektur, die das Vorjahr betrifft, nicht ohne Prüfung mit dem Werkzeug abschließen. Ergibt sich eine Erstattung, an eine Beratung verweisen oder den Lohnsteuer-Jahresausgleich prüfen.
+```
+
+```yaml schwarm:luecke
+id: korrektur-nach-bescheinigung
+art: bekannt
+wann: immer
+was: Ist die Lohnsteuerbescheinigung für ein Jahr übermittelt, darf der Lohnsteuerabzug für dieses Jahr nicht mehr geändert werden (§ 41c Abs. 3 Satz 1 EStG). Zu wenig einbehaltene Lohnsteuer ist dem Finanzamt dann anzuzeigen (§ 41c Abs. 4 EStG). Das Belegwerkzeug weiß nicht, ob die Bescheinigung schon übermittelt ist.
+folge: Vor jeder Korrektur eines Vorjahresmonats fragen, ob die Lohnsteuerbescheinigung schon übermittelt ist. Wenn ja, nicht korrigieren, sondern die Anzeige an das Finanzamt vorbereiten.
+```
+
 ## Außerhalb der Lohnsteuer
 
 ```yaml schwarm:luecke
@@ -95,4 +127,12 @@ art: bekannt
 wann: immer
 was: Ob das Geschäftsführergehalt angemessen ist, prüft das Modul nicht. Ein unangemessen hohes Gehalt kann als verdeckte Gewinnausschüttung gelten. Das ist eine Frage der Körperschaftsteuer.
 folge: Bei einer Gehaltserhöhung oder einem neuen Geschäftsführervertrag darauf hinweisen und an eine Beratung verweisen.
+```
+
+```yaml schwarm:luecke
+id: rueckwirkende-verguetung
+art: bekannt
+wann: immer
+was: Beim beherrschenden Gesellschafter-Geschäftsführer erkennt die Finanzverwaltung Vergütungen nur an, wenn sie im Voraus klar und eindeutig vereinbart sind. Eine rückwirkend beschlossene Gehaltserhöhung kann für die Zeit vor dem Beschluss eine verdeckte Gewinnausschüttung sein. Lohnsteuerlich rechnet das Werkzeug eine rückwirkende Erhöhung als Korrektur, ob sie körperschaftsteuerlich trägt, prüft es nicht.
+folge: Gilt eine Gehaltsänderung ab einem Monat vor dem Beschluss, darauf hinweisen und an eine Beratung verweisen, bevor korrigiert wird.
 ```

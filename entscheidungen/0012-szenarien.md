@@ -1,6 +1,6 @@
 # 0012 Szenarien: Abläufe über die Zeit aus dem Umfang des Moduls ableiten
 
-- **Stand:** Entwurf, 28.12.2026
+- **Stand:** Angenommen am 28.12.2026. Umgesetzt sind bisher die Quelle § 41c EStG und die Lücken aus „Was beim Aufstellen aufgefallen ist“, Blocktypen und Katalog folgen
 - **Anlass:** Die Fehler der letzten Tage lagen alle in Abläufen über mehrere Monate oder über den Jahreswechsel. Eine Korrektur ab dem ersten Monat ließ sich nicht erfassen. Die Prüfung auf veraltete Monate verglich Soli und Kirchensteuer nicht. Eine Dezember-Korrektur fehlte im DLS-Bestand des Folgejahres. Gefunden wurden sie, weil gezielt nachgefragt wurde, nicht durch die Tests. Die Tests schreibt bisher derselbe Agent, der den Code schreibt, und der einzige echte Fall ist der der Modulpatin. Beides prüft, was das Werkzeug ohnehin tut.
 - **Ergänzt:** [0001](0001-modulformat-erster-entwurf.md) (Blocktypen), [0006](0006-herkunft-und-nachpruefbarkeit.md) (Lücken, Herkunft), [0007](0007-abdeckung-aus-echten-faellen.md) (echte Fälle), [0010](0010-angaben-mit-gueltigkeit.md) (Stände und Monate), [0011](0011-unterlagen.md) (Unterlagen).
 
@@ -74,12 +74,12 @@ Jedes Modul mit Werkzeugen bekommt `module/<id>/szenarien.md`. Oben stehen die D
 
 ```yaml schwarm:dimension
 id: kenntnis
-quelle: [regel:korrektur-nach-41c, estg-41c]
+quelle: [estg-41c]
 klassen:
   - {id: im_voraus, zone: innen, was: vor der Abrechnung des betroffenen Monats}
   - {id: rueckwirkend_im_jahr, zone: innen, was: betroffene Monate sind gebucht und angemeldet}
   - {id: ab_erstem_monat, zone: innen, was: die Änderung gilt ab dem ersten gebuchten Monat}
-  - {id: ueber_jahreswechsel, zone: innen, was: Vorjahr betroffen, Lohnsteuerbescheinigung noch nicht übermittelt}
+  - {id: ueber_jahreswechsel, zone: grenze, luecke: korrektur-nach-jahresende, was: Vorjahr betroffen, Lohnsteuerbescheinigung noch nicht übermittelt}
   - {id: nach_bescheinigung, zone: grenze, luecke: korrektur-nach-bescheinigung, was: Lohnsteuerbescheinigung schon übermittelt}
 grenzwerte: []
 ```
@@ -91,7 +91,7 @@ id: kind-spaet-gemeldet
 ausgedacht: true
 zone: innen
 klassen: {kinderfreibetraege: null_auf_eins, ereignis: kind, kenntnis: rueckwirkend_im_jahr, zeitraum: monatlich}
-quellen: [estg-41c, estg-39]
+quellen: [estg-41c]
 ablauf:
   - {stand: {ab: 2027-01, bruttolohn_monat: 5000, steuerklasse: 1, kirchensteuer: ev, kinderfreibetraege: 0}}
   - {buchen: 2027-01..2027-04}
@@ -131,12 +131,12 @@ Erste Fassung der Dimensionen für `lohnsteuer-anmeldung`. Sie wird mit der Umse
 | Beteiligung | 100 %, mindestens 50 % (innen); unter 50 % mit Sperrminorität (innen); unter 50 % ohne (aussen) | sozialversicherungsstatus |
 | Weitere Beschäftigte | nein (innen); ja (aussen) | weitere-beschaeftigte |
 | Steuerklasse | 1, 3 (innen); 2, 4, 5, 6 (innen, Rechner kann es, Fall A selten); 4 mit Faktor (aussen) | faktorverfahren |
-| Kirchensteuer | keine; Satz 9 %; Satz 8 % (innen); Kappung (grenze) | **fehlt**: kirchensteuer-kappung |
+| Kirchensteuer | keine; Satz 9 %; Satz 8 % (innen); Kappung (grenze) | kirchensteuer-kappung |
 | Kinderfreibeträge | 0; 0,5; 1 und mehr (innen) | |
 | Krankenversicherung | privat ohne Zuschuss; privat mit steuerfreiem Zuschuss; privat mit steuerpflichtigem Zuschuss (innen); freiwillig gesetzlich (grenze) | freiwillig-gesetzlich-versichert |
 | Rentenversicherungspflicht | nein (innen); ja (grenze) | sozialversicherungsstatus |
 | Alter | unter 64; Altersentlastungsbetrag (innen) | |
-| Freibetrag oder Hinzurechnung in den ELStAM | keiner (innen); vorhanden (**offen**: der Rechner kennt das Feld, das Modul fragt nicht danach) | |
+| Freibetrag oder Hinzurechnung in den ELStAM | keiner (innen); vorhanden (grenze: der Rechner kennt die Felder, geprüft sind sie nicht) | elstam-freibetrag |
 | Sachbezug | keiner; steuerfrei bis 50 € (innen); darüber oder Dienstwagen (aussen) | sonderverguetungen |
 | Tantieme | keine; laut Vertrag mit Zufluss bei Fälligkeit (innen); Verzicht (aussen) | tantieme-verzicht |
 | Sonstige Bezüge außer Tantieme | keine (innen); Weihnachtsgeld, Abfindung (aussen) | sonderverguetungen |
@@ -148,7 +148,7 @@ Gehaltsänderung, Steuerklassenwechsel, Kind, Kirchenein- oder -austritt, Umzug 
 
 ### Zeitpunkt der Kenntnis
 
-Im Voraus, rückwirkend im Jahr, ab dem ersten Monat, über den Jahreswechsel vor der Lohnsteuerbescheinigung, nach der Lohnsteuerbescheinigung (grenze, Lücke fehlt). Bei vierteljährlicher und jährlicher Anmeldung kommt dazu: rückwirkend in einem schon angemeldeten Zeitraum.
+Im Voraus, rückwirkend im Jahr, ab dem ersten Monat (innen), über den Jahreswechsel vor der Lohnsteuerbescheinigung (grenze, korrektur-nach-jahresende), nach der Lohnsteuerbescheinigung (grenze, korrektur-nach-bescheinigung). Innerhalb des Jahres unterscheidet § 41c Abs. 1 EStG außerdem, ob der Arbeitgeber korrigieren darf oder muss: bei Fehlern und bei Beiträgen zur privaten Kranken- und Pflegeversicherung (§ 39 Abs. 4 Nr. 4 EStG) muss er, bei anderen rückwirkenden ELStAM darf er. Bei vierteljährlicher und jährlicher Anmeldung kommt dazu: rückwirkend in einem schon angemeldeten Zeitraum.
 
 ### Zeitraum und Grenzwerte
 
@@ -163,11 +163,11 @@ Im Voraus, rückwirkend im Jahr, ab dem ersten Monat, über den Jahreswechsel vo
 
 BZSt-Beispiele zur Korrektur der Arbeitnehmerstammdaten in der DLS (1.1, 1.2, 2). Die Beispiele aus LStR und LStH zu §§ 38a, 39b und 41c EStG sind noch zu sichten.
 
-### Was beim Aufstellen schon aufgefallen ist
+### Was beim Aufstellen aufgefallen ist
 
-- **§ 41c EStG fehlt in `quellen.md`.** Die Korrekturregeln, auf denen die ganze Dimension „Zeitpunkt der Kenntnis“ steht, sind im Modul nicht belegt. Das ist die wichtigste Lücke.
-- Drei Lücken fehlen in `luecken.md`: Kappung der Kirchensteuer, Korrektur nach übermittelter Lohnsteuerbescheinigung und, falls die Patin es so entscheidet, Freibeträge aus den ELStAM.
-- Eine rückwirkende Gehaltserhöhung ist für den beherrschenden GGF ein Thema der verdeckten Gewinnausschüttung (Rückwirkungsverbot). Das Modul sollte sie als Grenze erkennen, nicht nur als Korrektur abwickeln.
+- **§ 41c EStG fehlte in `quellen.md`.** Die Korrekturregeln, auf denen die Dimension „Zeitpunkt der Kenntnis“ steht, waren im Modul nicht belegt. Die Quelle `estg-41c` ist mit Schnappschuss ergänzt.
+- **Korrektur über den Jahreswechsel weicht vom Gesetz ab.** Nach § 41c Abs. 3 EStG ist nach Jahresende nachzufordernde Lohnsteuer nach dem Jahresarbeitslohn zu ermitteln, und erstattet wird nur noch im Lohnsteuer-Jahresausgleich. Das Belegwerkzeug korrigiert Vorjahresmonate monatsweise und meldet auch Erstattungen in einer Anmeldung des neuen Jahres an. Bis das behoben ist, steht die Klasse als `grenze` mit der Lücke `korrektur-nach-jahresende`.
+- Fünf Lücken sind in `luecken.md` ergänzt: `kirchensteuer-kappung`, `elstam-freibetrag`, `korrektur-nach-jahresende`, `korrektur-nach-bescheinigung` und `rueckwirkende-verguetung` (eine rückwirkende Gehaltserhöhung kann beim beherrschenden GGF eine verdeckte Gewinnausschüttung sein).
 
 Nach den Regeln aus Abschnitt 4 rechne ich für das Lohnmodul mit etwa 40 bis 60 Szenarien. Die genaue Zahl ergibt sich aus der paarweisen Abdeckung, sobald die Dimensionen feststehen.
 
