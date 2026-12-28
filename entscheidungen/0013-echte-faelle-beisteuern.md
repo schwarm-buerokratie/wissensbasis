@@ -86,6 +86,8 @@ Das zweite echte Szenario ist die Rückrechnung vom August 2022 für Januar bis 
 
 Das dritte ist die Rückrechnung vom April 2023 für Januar bis März. Die Kanzlei hatte nach dem ursprünglichen PAP 2023 gerechnet, der noch den alten Arbeitnehmer-Pauschbetrag von 1.200 € enthielt, und nach dem korrigierten PAP mit 1.230 € aus dem Jahressteuergesetz 2022 nachgerechnet. Auch hier stimmen Lohnsteuer und Soli auf den Cent. Damit sind alle drei Rückrechnungen mit geänderter Lohnsteuer aus den Jahren 2022 bis 2026 erklärt und laufen als Szenarien. Gemeinsam ist ihnen: Die Kanzlei korrigiert mit der nächsten Lohnzahlung, die schon nach den neuen Werten läuft. Ob die Differenz dabei in die laufende Anmeldung ging, ist nur für 2026 belegt.
 
+Der Fall von 2026 steht verfremdet im Katalog (`pkv-nachgemeldet-rueckrechnung-2026`), mit Zustimmung der Patin nach Abschnitt 5. Gehalt und Beitrag sind nicht nur gerundet, sondern durch andere runde Werte ersetzt, weil die gerundeten noch nah an den echten lagen. Die erwarteten Beträge kommen von der BMF-Schnittstelle. `pruefen.py` lässt `ausgedacht: false` jetzt nur mit `herkunft: verfremdet` und `zugestimmt: true` zu und weist Tagesdaten, Cent-Beträge in den Schritten und ungerundete Geldwerte zurück. Erfahrung daraus: Runden allein reicht nicht immer, der Agent soll zeigen, wie nah die Werte am echten Fall liegen, und andere anbieten.
+
 ## Nicht entschieden
 
 - Ob ein verfremdetes Szenario ein ausgedachtes mit gleichen Klassen ersetzt oder daneben steht.

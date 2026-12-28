@@ -1393,6 +1393,49 @@ erwartet:
 ```
 
 ```yaml schwarm:szenario
+id: pkv-nachgemeldet-rueckrechnung-2026
+ausgedacht: false
+herkunft: verfremdet
+zugestimmt: true
+zone: innen
+person: ggf-allein
+klassen: {ereignis: neuer_pkv_beitrag, kenntnis: rueckwirkend_im_jahr, korrekturgrund: elstam_pkv, richtung: erstattung, erfahrung: pkv_fehlt_in_elstam}
+quellen: [estg-41c, estg-39, 'regel:pkv_aus_elstam', 'regel:korrektur_naechste_lohnzahlung', 'stolperstein:PKV-Beitrag fehlt in den ELStAM']
+ablauf:
+- stand: {ab: 2026-01, beleg: Abrechnungen Januar bis Juni ohne PKV-Daten gerechnet, bruttolohn_monat: 5000, steuerklasse: 1, kinderfreibetraege: 0,
+    kirchensteuer: keine, krankenversicherung: privat, rentenversicherungspflichtig: nein, pkv_basisbeitrag_monat: 0}
+- {buchen: 2026-01..2026-06}
+- stand: {ab: 2026-01, beleg: 'ELStAM-Abruf im Juli, Basisbeitrag nachgemeldet', pkv_basisbeitrag_monat: 500}
+- {abrechnen: 2026-07}
+erwartet:
+  veraltet: [2026-01..2026-06]
+  korrektur_monate: [2026-01, 2026-02, 2026-03, 2026-04, 2026-05, 2026-06]
+  differenz_in_anmeldung: 2026-07
+  berichtigte_anmeldung: nein
+  lohnsteuer: neu_kleiner_alt
+  lohnsteuer_je_monat:
+    2026-01: {alt: 1145.58, neu: 960.08}
+    2026-02: {alt: 1145.58, neu: 960.08}
+    2026-03: {alt: 1145.58, neu: 960.08}
+    2026-04: {alt: 1145.58, neu: 960.08}
+    2026-05: {alt: 1145.58, neu: 960.08}
+    2026-06: {alt: 1145.58, neu: 960.08}
+    2026-07: 960.08
+  soli_je_monat:
+    2026-01: {alt: 0.0, neu: 0.0}
+    2026-02: {alt: 0.0, neu: 0.0}
+    2026-03: {alt: 0.0, neu: 0.0}
+    2026-04: {alt: 0.0, neu: 0.0}
+    2026-05: {alt: 0.0, neu: 0.0}
+    2026-06: {alt: 0.0, neu: 0.0}
+    2026-07: 0.0
+notiz: Verfremdeter echter Ablauf (Entscheidung 0013, Stufe 2). Ein Lohnprogramm rechnete sechs Monate ohne PKV-Basisbeitrag, weil er noch nicht
+  in den ELStAM stand, und rechnete sie mit der siebten Abrechnung zurück. Die Erstattung lief über die laufende Anmeldung, nicht über berichtigte
+  Anmeldungen. Echt sind Reihenfolge, Monate und Art der Korrektur. Gehalt und Beitrag sind gerundet, die Beträge unter erwartet stammen von der
+  BMF-Schnittstelle für diese Eingaben.
+```
+
+```yaml schwarm:szenario
 id: falscher-pkv-wert-entdeckt
 ausgedacht: true
 zone: innen
