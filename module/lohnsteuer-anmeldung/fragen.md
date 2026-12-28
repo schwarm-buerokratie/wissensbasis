@@ -62,15 +62,6 @@ frage: Steht dir laut Geschäftsführervertrag eine Tantieme zu, also eine Betei
 erklaerung: Mit ja antworten, sobald der Vertrag eine Tantieme vorsieht, auch wenn sich für das letzte Jahr nichts errechnet hat. Die Höhe übernimmt das Modul aus dem Jahresabschluss, es rechnet sie nicht selbst aus.
 ```
 
-```yaml schwarm:frage
-id: tantieme_im_abschluss
-typ: auswahl
-optionen: [ja, nein, unbekannt]
-frage: Steht die Tantieme im festgestellten Jahresabschluss als Rückstellung oder Verbindlichkeit?
-erklaerung: Steht in der Bilanz unter Rückstellungen oder Verbindlichkeiten, oft mit dem Wort Tantieme. Ist der Abschluss noch nicht festgestellt oder errechnet sich keine Tantieme, unbekannt wählen.
-nur_wenn: tantieme == ja
-```
-
 ## Anmeldung beim Finanzamt
 
 ```yaml schwarm:frage

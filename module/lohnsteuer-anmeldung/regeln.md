@@ -174,29 +174,15 @@ Die Tantieme rechnet das Modul als sonstigen Bezug ab. Ihre Höhe kommt aus dem 
 
 ```yaml schwarm:regel
 id: tantieme_zufluss
-titel: Tantieme gilt bei Fälligkeit als zugeflossen
+titel: Wann die Tantieme als zugeflossen gilt
 wenn:
   alle:
     - modul_passt == ja
     - tantieme == ja
-    - tantieme_im_abschluss != nein
 status: ausgelegt
 begruendung: tantieme-zufluss
-quellen: [estg-38, bfh-vi-r-20-22, bfh-vi-r-44-17, bfh-vi-r-3-19]
-wenn_ja: Als beherrschender Gesellschafter bekommst du die Tantieme steuerlich an dem Tag, an dem sie fällig wird, auch wenn noch nichts überwiesen ist. Fällig ist sie, wann der Vertrag es sagt, meist einen festen Zeitraum nach der Feststellung des Jahresabschlusses, ohne solche Regel mit der Feststellung. Verzögert sich die Feststellung, verschiebt sich auch die Fälligkeit. Wird schon vorher gezahlt, zählt der Tag der Zahlung. Kann die Gesellschaft bei Fälligkeit nicht zahlen, fließt erst mit der Zahlung etwas zu.
-```
-
-```yaml schwarm:regel
-id: tantieme_ohne_ausweis
-titel: Nicht ausgewiesene Tantieme gilt nicht schon bei Fälligkeit als zugeflossen
-wenn:
-  alle:
-    - modul_passt == ja
-    - tantieme_im_abschluss == nein
-status: ausgelegt
-begruendung: tantieme-zufluss
-quellen: [bfh-vi-r-20-22, bmf-2026-05-11]
-wenn_ja: Steht die Tantieme nicht im festgestellten Jahresabschluss, gilt sie nicht schon bei Fälligkeit als zugeflossen. Lohnsteuer fällt dann erst an, wenn sie gezahlt wird. Verzichtest du aber auf einen Anspruch, der schon entstanden ist, gilt er trotzdem als zugeflossen. Und eine vereinbarte Tantieme, die weder gebucht noch gezahlt wird, gefährdet die Anerkennung der ganzen Vereinbarung bei der Körperschaftsteuer. Das mit einer Beratung klären, bevor du etwas anmeldest.
+quellen: [estg-38, bfh-vi-r-20-22, bfh-vi-r-44-17, bfh-vi-r-3-19, bmf-2026-05-11]
+wenn_ja: Als beherrschender Gesellschafter bekommst du die Tantieme steuerlich an dem Tag, an dem sie fällig wird, auch wenn noch nichts überwiesen ist. Fällig ist sie, wann der Vertrag es sagt, meist einen festen Zeitraum nach der Feststellung des Jahresabschlusses, ohne solche Regel mit der Feststellung. Verzögert sich die Feststellung, verschiebt sich auch die Fälligkeit. Wird schon vorher gezahlt, zählt der Tag der Zahlung. Kann die Gesellschaft bei Fälligkeit nicht zahlen, fließt erst mit der Zahlung etwas zu. Das alles gilt nur, wenn die Tantieme im festgestellten Abschluss als Rückstellung oder Verbindlichkeit steht. Fehlt sie dort, fällt Lohnsteuer erst bei Zahlung an, ein Verzicht auf den schon entstandenen Anspruch zählt aber als Zufluss. Eine vereinbarte Tantieme, die weder gebucht noch gezahlt wird, gefährdet außerdem die Anerkennung der Vereinbarung bei der Körperschaftsteuer. Das mit einer Beratung klären, bevor du etwas anmeldest.
 ```
 
 ```yaml schwarm:regel

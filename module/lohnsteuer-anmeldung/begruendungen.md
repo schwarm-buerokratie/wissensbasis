@@ -120,7 +120,7 @@ schritte:
     beleg: {quelle: bfh-vi-r-20-22, fundstelle: "Leitsatz 3, Rz. 19 und 24"}
   - aussage: Die Finanzverwaltung hat ihre abweichende Auffassung von 2014 aufgehoben.
     beleg: {quelle: bmf-2026-05-11, fundstelle: "Satz 1", zitat: "12. Mai 2014 - IV C 2-S 2743/12/10001 - (BStBl I 2014, 860) aufgehoben"}
-  - aussage: Daher prüft `tantieme_zufluss` den Fälligkeitstag, wenn die Tantieme ausgewiesen ist oder es noch nicht feststeht, und `tantieme_ohne_ausweis` den Fall ohne Ausweis.
+  - aussage: Daher nennt `tantieme_zufluss` den Fälligkeitstag als Regelfall und den Fall ohne Ausweis als Ausnahme.
     schluss: true
 offen: Der Wortlaut der drei BFH-Urteile ist noch nicht abgelegt, weil die Seite des BFH am 27.12.2026 im Wartungsmodus war. Die Aussagen stützen sich auf eine Recherche im Volltext vom selben Tag; die Zitate werden nachgetragen. VI R 3/19 ist nicht amtlich veröffentlicht. Ob § 42 AO greift, wenn die Feststellung gezielt hinausgezögert wird, hat der BFH offengelassen (VI R 44/17 Rz. 40). Das amtliche Lohnsteuer-Handbuch 2026 zeigt in H 38.2 noch das aufgehobene Schreiben.
 ```

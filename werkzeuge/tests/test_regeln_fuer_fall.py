@@ -122,10 +122,9 @@ def test_unknown_role_is_an_error(tmp_path):
     assert any("rolle 'wichtig'" in e for e in module.errors)
 
 
-def test_tantieme_asks_whether_it_is_in_the_accounts():
+def test_tantieme_rules_apply():
     answers = {**FULL, "tantieme": "ja"}
     result = regeln_fuer_fall.select(Module(MODULE_DIR), answers)
     applies = {e["id"] for e in result["zutreffend"]}
-    assert {"tantieme_sonstiger_bezug", "tantieme_jahresablauf"} <= applies
-    assert result["naechste_frage"]["id"] == "tantieme_im_abschluss"
+    assert {"tantieme_zufluss", "tantieme_sonstiger_bezug", "tantieme_jahresablauf"} <= applies
 
