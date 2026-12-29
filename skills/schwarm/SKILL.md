@@ -7,6 +7,8 @@ compatibility: Braucht uv und Netzzugriff zum Laden. Skripte laufen auf dem Rech
 
 # Schwarm-Bürokratie
 
+*Prototyp vom Dezember 2026. Es gibt noch keine freigegebene Version zum Laden, `finden` und `laden` melden deshalb einen Fehler.*
+
 Du bereitest vor, die Person prüft, entscheidet und reicht selbst ein.
 
 Alle Befehle laufen über ein Skript in diesem Skill-Ordner:

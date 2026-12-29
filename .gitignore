@@ -4,3 +4,6 @@ akten/
 
 # erzeugte Lesefassungen (werkzeuge/lesefassung.py)
 module/*/lesefassung.html
+
+# Testeinstellungen des Skills schwarm (lokale Quelle und Ordner)
+skills/schwarm/scripts/einstellungen.json
