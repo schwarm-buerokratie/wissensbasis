@@ -307,9 +307,58 @@ Reifegrad: Ohne echten Fall bleibt das Modul im Entwurf. „Erprobt“ ist es na
 | Stammdatendatei, Rundschreiben, Rechner der Träger | kostenlos | |
 | Trust-Center-Zertifikat | 79 € netto, dann 49 € je Jahr | nur bei eigener maschineller Meldung, nicht vorgesehen |
 | Systemuntersuchung | Prüfung gebührenfrei, Beratung über zehn Stunden 140 € je Stunde, der eigentliche Aufwand ist der Bau | nicht vorgesehen |
-| Lohnprogramm | etwa 7 bis 26 € im Monat laut Anbieterseiten (Konzept vom 24.12.2026) | nur falls die Befreiung von der euBP ausläuft (Entscheidung 5) |
+| Lohnprogramm | etwa 10 bis 30 € netto im Monat für bis zu fünf Beschäftigte, Übersicht in Abschnitt 9 | nur falls die Befreiung von der euBP ausläuft (Entscheidung 5) |
 
-## 9. Offene Entscheidungen für Jakob
+## 9. Wann der agentische Weg trägt
+
+Ein systemgeprüftes Lohnprogramm für bis zu fünf Beschäftigte kostet laut Anbieterseiten etwa 120 bis 360 € netto im Jahr (Übersicht unten). Der agentische Weg spart das Geld, kostet aber Zeit am Portal und trägt das Risiko, dass ein Sonderfall übersehen wird. Wo die Grenze liegt, hängt weniger an der Zahl der Beschäftigten als daran, wie viel Sozialversicherung im Spiel ist und wie oft sich etwas ändert. Vorschlag (Einschätzung, keine Quelle):
+
+| Lage | Agentischer Weg | Grund |
+|---|---|---|
+| Fall A: nur sozialversicherungsfreier Geschäftsführer | trägt | Lohnsteuer nach amtlichem PAP, kostenlos über Mein ELSTER, jeder Monat gleich. Ein Lohnprogramm bringt hier wenig |
+| Fall B: dazu ein oder zwei Minijobs | trägt | Pauschalsätze, eine Einzugsstelle, wenige Ereignisse. Mehraufwand ist ein Ausfüllblatt im Portal je Monat |
+| Fall C: wenige Pflichtversicherte ohne Besonderheiten | Grenze | geht, aber jede Krankheit, Elternzeit oder jeder Kassenwechsel löst Meldungen, eAU, Erstattungen und Bescheinigungen aus, und der Tippaufwand wächst mit jeder Person |
+| Fall C mit Entgeltersatz, Einmalzahlungen, Azubis oder mehr als etwa drei Beschäftigten | Lohnprogramm | zu viele Sonderwege; ab 2028 verlangt die euBP wahrscheinlich ohnehin ein systemgeprüftes Programm (Abschnitt 1) |
+
+Zwei Folgerungen:
+
+1. **Die Schwelle gehört als Regel ins Modul**, mit Begründung und Status `ausgelegt`, nicht in das Urteil des Agenten im Einzelfall. Treffen ihre Merkmale zu, empfiehlt der Agent ausdrücklich ein Lohnprogramm und nennt, was dagegen spricht, weiterzumachen. Das entspricht „lieber unvollständig als falsch“ aus dem Manifest.
+2. **Oberhalb der Schwelle bleibt das Werkzeug nützlich, in anderer Rolle:** als Zweitmeinung neben einem Lohnprogramm. Es rechnet die Abrechnung nach, macht Änderungen sichtbar, erklärt eine Zahl und erlaubt eine Vorjahresprobe ([Konzept Validierung mit Altfällen](validierung-mit-altfaellen.md)). Dafür braucht es einen Export des Lohnjournals aus dem Programm, das ist bei der Programmwahl mitzuprüfen.
+
+### Etablierte Programme für Selbstbucher
+
+Stand 29.12.2026. Systemprüfung laut [GKV-AG, zertifizierte Programme](https://gkv-ag.de/systemuntersuchung/zertifizierte-programme/) (P), Filter „Entgeltabrechnungssoftware“. Die Liste zeigt nur Hersteller, die der Veröffentlichung zugestimmt haben, und weist DEÜV, Beitragsnachweis, eAU oder AAG nicht als einzelne Module aus. Preise netto laut Herstellerseite, wenn nicht anders vermerkt. Die Zertifikate laufen fast alle im Lauf von 2027 aus und werden jährlich erneuert, die Liste ist vor einer Wahl neu zu prüfen.
+
+| Programm | Einstieg | systemgeprüft bis | Plattform | Bemerkung |
+|---|---|---|---|---|
+| [Lexware Office Lohn & Gehalt](https://www.lexware.de/preise/) | 12,90 € im Monat, 25,90 € bei fünf Beschäftigten; eine [Aktionsseite](https://lohnabrechnungen.lexware.de/) nennt 9,90 € bis zwei | 31.05.2027 | Cloud, auch macOS | laut [Funktionsumfang 12.2026](https://office.lexware.de/app/uploads/lexware-office-lohn-funktionsumfang.pdf): Minijob, Mehrheitsgesellschafter, Meldungen, Beitragsnachweis, Lohnsteuer über ELSTER, UV-Lohnnachweis, eAU, AAG, EEL, DLS, euBP; Übergangsbereich dort nicht ausdrücklich genannt; monatlich kündbar |
+| [Quick-Lohn](https://www.quick-lohn.de/preise/) | 18 € im Monat bis fünf Beschäftigte, jährlich abgerechnet | 30.04.2027 | Download, Betriebssystem nicht belegt | Schwerpunkt Baulohn, Variante für Handel und Dienstleistung; drei Monate Test |
+| [DATALINE LOHN S](https://www.dataline.de/lohnsoftware/lohn-s/) | 229 € im Jahr, höchstens fünf Beschäftigte | 30.06.2027 | Windows | Meldungen, AAG, Lohnsteuer, euBP; die kleinere Variante [LOHN XS](https://www.dataline.de/lohnsoftware/lohn-xs/) ist nicht systemgeprüft und meldet nicht |
+| [Sage Payroll](https://www.sage.com/de-de/sage-business-cloud/lohnabrechnung/preis/) | 20 € im Monat mit fünf Beschäftigten | unklar, gelistet ist „Sage HR Personalabrechnung“ | Cloud | vor einer Wahl beim Hersteller klären, ob die Prüfung das Produkt abdeckt |
+| [Lexware lohn+gehalt](https://www.lexware.de/lohnprogramm-lohnsoftware/) | rund 360 € im Jahr (Händlerpreis brutto, Z) | 31.03.2027 | Windows | Desktop-Fassung |
+| [Agenda](https://a.storyblok.com/f/290023826414423/x/cb63fc2fce/770115-preisuebersicht-personalwesen-kmu.pdf), [edlohn](https://www.edlohn.de/), [DATEV](https://www.datev.de/web/de/shop/produkt-details/lohn-und-gehalt-classic-41842), ADDISON | ab 50 € im Monat oder nicht veröffentlicht | geprüft | unterschiedlich | eher für Fachleute und Kanzleien; DATEV vertreibt überwiegend über Steuerberater |
+
+Keine eigene Abrechnung, sondern Dienstleistung: Lohn bei sevdesk über einen Partner ([sevdesk](https://sevdesk.de/lohnabrechnung/)) und Lohnbits ([lohnbits.de](https://www.lohnbits.de/)), jeweils ab etwa 10 € je Beschäftigtem und Monat. Eine dauerhaft kostenlose systemgeprüfte Software für Kleinstbetriebe haben wir nicht gefunden. Das offene Projekt [openemployed](https://github.com/schlummer13/openemployed) (AGPL) nennt DEÜV-Meldungen und Beitragsnachweise, steht aber nicht in der Liste der geprüften Programme.
+
+Für den Weg als Zweitmeinung zählt neben dem Preis der Export: Das Lohnjournal muss sich maschinenlesbar ausgeben lassen (CSV oder DLS). Bei Lexware Office sind DATEV- und DLS-Export genannt, ob das Lohnjournal als CSV kommt, ist in einem Testzugang zu prüfen. Nach den Daten wäre Lexware Office für einen Minijob und für bis zu zwei Beschäftigte die günstigste systemgeprüfte Wahl mit macOS, ab drei Beschäftigten liegen Quick-Lohn und DATALINE S gleichauf. Das ist ein Preisvergleich, keine Empfehlung eines Anbieters.
+
+Gesellschafter einer Personengesellschaft (GbR, OHG, KG) beziehen keinen Arbeitslohn, sondern einen Gewinnanteil. Für sie selbst gibt es keine Lohnabrechnung. Hat die Personengesellschaft Beschäftigte, gilt dieselbe Tabelle.
+
+## 10. Rückmeldung an Normenkontrollrat und Bürokratieentlastung
+
+Beim Recherchieren zeigen sich Hürden, die für Kleinstarbeitgeber unverhältnismäßig sind und sich ohne Verlust an Datenqualität abbauen ließen. Sie eignen sich als Rückmeldung an den [Nationalen Normenkontrollrat](https://www.normenkontrollrat.bund.de) oder an die Verfahren der Bundesregierung zur Bürokratieentlastung. Welcher Kanal Eingaben von außen annimmt und in welcher Form, ist vor dem Einreichen zu klären.
+
+| Hürde | Fundstelle | Vorschlag | Vergleich |
+|---|---|---|---|
+| Keine offene Rechenvorschrift für Beiträge, die Regeln stehen verstreut in Gesetz, BVV und Rundschreiben, das Pflichtenheft ist urheberrechtlich geschützt | Abschnitt 3 | maschinenlesbare, frei lizenzierte Rechenvorschrift mit Testschnittstelle | der Programmablaufplan des BMF mit [Testschnittstelle](https://www.bmf-steuerrechner.de) |
+| Beitragssätze und Umlagen nur in der Stammdatendatei, deren Nutzungsbedingungen Veröffentlichung untersagen, obwohl die Kassen die Zusatzbeiträge veröffentlichen müssen | [§ 242 Abs. 5 SGB V](https://www.gesetze-im-internet.de/sgb_5/__242.html); Nutzungsbedingungen der Stammdatendatei | Stammdatendatei unter freier Lizenz | Open-Data-Gesetz, [§ 12a EGovG](https://www.gesetze-im-internet.de/egovg/__12a.html) |
+| Elektronisch unterstützte Betriebsprüfung nur aus systemgeprüftem Programm, ohne kostenlosen amtlichen Weg und ohne Ausnahme für Kleinstbetriebe; Befreiung nur befristet | § 28p Abs. 6a SGB IV; § 8 Abs. 3 BVV; § 126 SGB IV | Übermittlung aus dem SV-Meldeportal oder dauerhafte Ausnahme für Arbeitgeber mit wenigen Beschäftigten | Mein ELSTER für die Lohnsteuer |
+| Kein Import und keine Schnittstelle im SV-Meldeportal, Automatisierung untersagt | Nutzungsbedingungen Ziff. 10.3 | Import des eigenen DEÜV-Datensatzes mit Prüfung durch die Kernprüfung | ELSTER erlaubt Belegdaten aus eigener Software über ERiC |
+| Portal kostet, obwohl die Pflicht gesetzlich ist | § 95a Abs. 6 SGB IV | kostenlos für Kleinstarbeitgeber | Mein ELSTER ist kostenlos |
+
+Eine Rückmeldung wirkt stärker mit Belegen aus der Praxis: wie lange ein Monat am Portal dauert, was eine Betriebsprüfung ohne Programm verlangt hat. Diese Erfahrungen sammeln die Module als Stolpersteine. Eingereicht wird erst, wenn mindestens ein echter Durchlauf von Fall B dahintersteht.
+
+## 11. Offene Entscheidungen für Jakob
 
 1. **Zuschnitt nach 0004.** Statt der Module „Minijob“ und „sozialversicherungspflichtige Beschäftigung“ aus dem Konzept vom 24.12.2026 ein Modul `sozialabgaben` mit B und C als Fällen und ein kleines Modul `unfallversicherung`; die Pauschsteuer bleibt im Lohnsteuermodul. **Empfehlung:** so machen. Das folgt aus 0004, und das ältere Konzept wird mit einem Verweis auf dieses Dokument nachgezogen.
 2. **Reihenfolge.** Erst die gemeinsame Lohnakte (Baustein 1 und 2), dann Fall B, Fall C erst mit einem echten oder gespendeten Fall. **Empfehlung:** so machen. Ohne die Akte für mehrere Personen passt keiner der Fälle, und C ohne Fall wäre viel ungeprüfte Fläche.
@@ -322,8 +371,10 @@ Reifegrad: Ohne echten Fall bleibt das Modul im Entwurf. „Erprobt“ ist es na
 9. **Minijob anfangs nur mit Pauschsteuer 2 %.** Lohnsteuer nach ELStAM für Minijobber kommt mit Baustein 2. **Empfehlung:** ja, das hält den ersten Durchlauf klein.
 10. **Patenschaft.** MODULWEG wünscht eine Patin mit eigenem Vorgang. **Empfehlung:** Jakob übernimmt vorläufig, das Modul trägt bis zum ersten echten Fall Reifegrad 1, und in der Discussion wird gezielt nach Fachbegleitung durch ein Lohnbüro und nach einer Testerin mit Minijob gesucht.
 11. **Grenzen.** Die Liste in Abschnitt 5. **Empfehlung:** so übernehmen; kurzfristige Beschäftigung und Sofortmeldebranchen als `grenze` statt `aussen`, weil sie nah am Minijob liegen.
+12. **Schwelle zum Lohnprogramm.** Die Tabelle aus Abschnitt 9 wird als Regel ins Modul übernommen, der Agent empfiehlt oberhalb ausdrücklich ein Programm und bietet das Werkzeug als Zweitmeinung an. **Empfehlung:** ja, die Schwelle nach dem ersten echten Fall B nachschärfen.
+13. **Rückmeldung an Normenkontrollrat und Bürokratieentlastung.** **Empfehlung:** die Liste aus Abschnitt 10 pflegen und einreichen, sobald ein echter Durchlauf von Fall B dahintersteht; den Kanal vorher klären.
 
-## 10. Was vor dem Bau am Original zu prüfen ist
+## 12. Was vor dem Bau am Original zu prüfen ist
 
 - Verkündung des Pflegeneuordnungsgesetzes: PV-Zuschlag, PV-Bemessungsgrenze, Befreiung bis 31.12.2027.
 - Faktor F 2027: Berichtigung des Bundesanzeigers oder Begründung der abweichenden Zahl.
