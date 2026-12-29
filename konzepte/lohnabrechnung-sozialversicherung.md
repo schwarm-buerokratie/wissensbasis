@@ -396,11 +396,13 @@ Die Module dieses Konzepts übermitteln nichts. Eine spätere Ausbaustufe könnt
 | Stufe | Inhalt | Prüfung nötig |
 |---|---|---|
 | 1 | Module dieses Konzepts: offener Beitragsrechner mit Rechenfällen, Ausfüllblätter für das Portal | nein |
-| 2 | Anfrage bei GKV-AG und ITSG: Antragsberechtigung eines gemeinnützigen Trägers, Verteilung als offener Quellcode, Builds und Mod-ID, Kernprüfung, Zertifikatskosten für die Betriebe | nein |
+| 2 | erst wenn das Projekt etabliert ist und genutzt wird: Anfrage bei GKV-AG und ITSG: Antragsberechtigung eines gemeinnützigen Trägers, Verteilung als offener Quellcode, Builds und Mod-ID, Kernprüfung, Zertifikatskosten für die Betriebe | nein |
 | 3 | Rechner und Meldelogik an den Kriterien des Pflichtenhefts ausrichten und jedes Kriterium als erfüllt, offen oder bewusst ausgelassen führen | nein |
 | 4 | mit Träger, Förderung und zwei Pilotbetrieben: Systemuntersuchung des Basismoduls, eigene Übermittlung, euBP | ja |
 
 Ein anderer Weg zum selben Ziel: Die Träger erweitern das SV-Meldeportal um Import, Beitragsrechner und euBP (Abschnitt 10). Für die Allgemeinheit wäre das billiger als ein zweites Werkzeug. Beides schließt sich nicht aus. Die Rückmeldung kommt zuerst, und wenn sie nichts bewegt, ist das eigene Werkzeug die Antwort.
+
+**Zeitpunkt (entschieden am 29.12.2026):** Zuerst etabliert sich das Projekt als offenes Projekt mit Nutzerinnen und Nutzern. Rückmeldungen, Anfragen mit Vorhaben und Anträge folgen danach, weil sie mit einer nachweisbaren Nutzung eher gehört werden. Reine Sachfragen, die ein Modul zum Bau braucht, etwa zur Lizenz der Stammdatendatei, sind davon nicht berührt.
 
 ## 12. Offene Entscheidungen für Jakob
 
@@ -416,8 +418,8 @@ Ein anderer Weg zum selben Ziel: Die Träger erweitern das SV-Meldeportal um Imp
 10. **Patenschaft.** MODULWEG wünscht eine Patin mit eigenem Vorgang. **Empfehlung:** Jakob übernimmt vorläufig, das Modul trägt bis zum ersten echten Fall Reifegrad 1, und in der Discussion wird gezielt nach Fachbegleitung durch ein Lohnbüro und nach einer Testerin mit Minijob gesucht.
 11. **Grenzen.** Die Liste in Abschnitt 5. **Empfehlung:** so übernehmen; kurzfristige Beschäftigung und Sofortmeldebranchen als `grenze` statt `aussen`, weil sie nah am Minijob liegen.
 12. **Schwelle zum Lohnprogramm.** Die Tabelle aus Abschnitt 9 wird als Regel ins Modul übernommen, der Agent empfiehlt oberhalb ausdrücklich ein Programm und bietet das Werkzeug als Zweitmeinung an. **Empfehlung:** ja, die Schwelle nach dem ersten echten Fall B nachschärfen.
-13. **Rückmeldung an Normenkontrollrat und Bürokratieentlastung.** **Empfehlung:** die Liste aus Abschnitt 10 pflegen und einreichen, sobald ein echter Durchlauf von Fall B dahintersteht; den Kanal vorher klären.
-14. **Ausbaustufe Meldewerkzeug.** Ein gemeinnütziges, systemgeprüftes Lohn- und Meldewerkzeug als Perspektive in die Roadmap aufnehmen, Stufen 1 bis 3 aus Abschnitt 11 jetzt mitdenken, Stufe 4 erst mit Träger, Förderung und Pilotbetrieben. **Empfehlung:** ja; die Anfrage aus Stufe 2 mit den Anfragen aus Entscheidung 4 und 6 bündeln.
+13. **Rückmeldung an Normenkontrollrat und Bürokratieentlastung.** *Entschieden am 29.12.2026: erst einreichen, wenn das Projekt etabliert ist und genutzt wird.* **Empfehlung war:** die Liste aus Abschnitt 10 pflegen und einreichen, sobald ein echter Durchlauf von Fall B dahintersteht; den Kanal vorher klären.
+14. **Ausbaustufe Meldewerkzeug.** *Entschieden am 29.12.2026: als Perspektive aufnehmen, Reihenfolge wie in Abschnitt 11, Anfragen und Anträge erst nach der Etablierung.* Ein gemeinnütziges, systemgeprüftes Lohn- und Meldewerkzeug als Perspektive in die Roadmap aufnehmen, Stufen 1 bis 3 aus Abschnitt 11 jetzt mitdenken, Stufe 4 erst mit Träger, Förderung und Pilotbetrieben. **Empfehlung:** ja; die Anfrage aus Stufe 2 mit den Anfragen aus Entscheidung 4 und 6 bündeln.
 
 ## 13. Was vor dem Bau am Original zu prüfen ist
 
