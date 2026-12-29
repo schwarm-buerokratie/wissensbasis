@@ -190,6 +190,9 @@ class LedgerError(ValueError):
 def program_version() -> str:
     """Tool version for the record: git commit of the repository, if known."""
     here = Path(__file__).resolve().parent
+    release = here.parent / "VERSION"
+    if release.exists():  # a released package has no git history
+        return f"wissensbasis {release.read_text(encoding='utf-8').strip()}"
     try:
         rev = subprocess.run(
             ["git", "-C", str(here), "describe", "--always", "--dirty"],

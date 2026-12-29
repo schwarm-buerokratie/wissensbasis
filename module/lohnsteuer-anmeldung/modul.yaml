@@ -3,6 +3,7 @@ titel: Lohnsteuer-Anmeldung für den eigenen Geschäftsführer einer GmbH oder U
 art: meldung            # wiederkehrende Anmeldung beim Finanzamt, dazu Lohnkonto und Jahresbescheinigung
 zielgruppe:
   - beherrschende Gesellschafter-Geschäftsführer, die als einzige Person Lohn aus ihrer Gesellschaft beziehen
+nicht_fuer: Gesellschaften, in denen noch jemand Lohn bekommt (auch Minijob), Dienstwagen, andere Rechtsformen
 geltungsbereich:
   bund: true
   laender: []           # Lohnsteuer ist Bundesrecht; nur der Kirchensteuersatz hängt am Land

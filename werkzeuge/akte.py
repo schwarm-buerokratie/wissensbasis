@@ -61,6 +61,9 @@ def inside_repo(path: Path) -> bool:
 
 
 def module_commit() -> str:
+    # a released package has a version instead of a git history
+    if (REPO_ROOT / "VERSION").exists():
+        return (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip()
     try:
         out = subprocess.run(
             ["git", "-C", str(REPO_ROOT), "rev-parse", "--short", "HEAD"],

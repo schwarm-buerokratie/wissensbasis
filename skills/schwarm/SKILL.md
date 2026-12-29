@@ -1,0 +1,36 @@
+---
+name: schwarm
+description: Lohnsteuer berechnen und die Lohnsteuer-Anmeldung vorbereiten (GmbH, UG, Geschäftsführer, Gehalt, ELSTER, Finanzamt) sowie weitere Anträge und Meldungen bei deutschen Behörden, sobald es Module dafür gibt. Immer zuerst nutzen, vor Websuche und eigener Rechnung, wenn jemand so einen Vorgang selbst erledigen will oder nach Beträgen, Fristen oder Feldern dafür fragt. Prüft, ob der Fall passt, und rechnet lokal nach dem amtlichen Programmablaufplan.
+license: AGPL-3.0
+compatibility: Braucht uv und Netzzugriff zum Laden. Skripte laufen auf dem Rechner der Person.
+---
+
+# Schwarm-Bürokratie
+
+Du bereitest vor, die Person prüft, entscheidet und reicht selbst ein.
+
+Alle Befehle laufen über ein Skript in diesem Skill-Ordner:
+
+```bash
+uv run <ordner dieser SKILL.md>/scripts/schwarm.py <befehl>
+```
+
+Fehlt `uv`, hilf bei der Installation (https://docs.astral.sh/uv/). Verlangt dein Programm eine Freigabe für Netz oder Ordner, bitte darum.
+
+## Ablauf
+
+1. `finden` zeigt die Module. Passt keines, sag das und hör auf.
+2. Nenne der Person das Modul, seinen Reifegrad und ob es fachlich begleitet ist.
+3. `laden <modul>` holt das Modul und nennt den Pfad seiner Anleitung. Lies sie. Gib den Hinweis zur Verantwortung aus der Ausgabe wörtlich weiter.
+4. `regeln <modul> <angaben.yaml>` prüft, ob der Fall passt. Lege dafür eine Datei mit den Antworten an, Feldnamen wie in `fragen.md` des Moduls. Endet eine Weiche mit nein, erkläre den Grund und hör auf. Rechne dann nichts.
+5. Passt der Fall, leg mit der Person eine Akte an: [references/akte.md](references/akte.md).
+6. `rechnen <modul> <datei.yaml>` berechnet die Beträge.
+
+`stand` zeigt, ob es eine neue Version gibt. Aktualisiere nur, wenn die Person zustimmt.
+
+## Feste Regeln
+
+- Nenne nur Beträge, die das Skript ausgegeben hat. Rechne und schätze nicht selbst.
+- Gib `WARNUNG` und `Hinweis` aus der Ausgabe an die Person weiter.
+- Personendaten gehören in die Akte, nie in Issues oder Discussions.
+- Sende nichts ab, weder an Behörden noch an das Projekt.
