@@ -1,6 +1,6 @@
 # 0014 Lohnakte je Arbeitgeber
 
-- **Stand:** Entwurf, 29.12.2026
+- **Stand:** Angenommen am 29.12.2026, umgesetzt am 29.12.2026 (Schritte 1 bis 7; Schritt 8 macht die Patin selbst)
 - **Anlass:** Das [Konzept Sozialversicherung](../konzepte/lohnabrechnung-sozialversicherung.md) ist angenommen (Entscheidungen 2 und 3 dort). Bevor ein Minijob oder weitere Beschäftigte abgerechnet werden können, muss die Akte mehr als eine Person tragen. Heute ist die Lohnakte eine Akte des Moduls `lohnsteuer-anmeldung` für genau eine Person.
 - **Berührt:** [0003](0003-modul-und-fallakte.md) (Aufbau der Akte, offener Punkt „gemeinsame Profilvorlage mit dem zweiten Modul“), [0004](0004-rechtsgebiet-und-patenschaft.md) (gemeinsame Werkzeuge), [0005](0005-akte-sichern.md) (Siegel), [0009](0009-akte-und-betrieb.md) (jede Angabe an einem Ort), [0010](0010-angaben-mit-gueltigkeit.md) (Stände und Monate).
 
@@ -66,7 +66,7 @@ Der Ordnername ist die **Personalnummer**, nie ein Name. So stehen in Pfaden, Au
 
 | Ebene | Datei | Felder |
 |---|---|---|
-| Arbeitgeber | `angaben/arbeitgeber.yaml` | `arbeitgeber.*` (Name, Anschrift, Steuernummer, Finanzamt), `anmeldezeitraum`, `fall.rechtsform`, `fall.lohnsteuer_vorjahr`; später Betriebsnummer, Unternehmensnummer der BG, U1-Teilnahme je Jahr, Befreiung nach § 8 Abs. 3 BVV |
+| Arbeitgeber | `angaben/arbeitgeber.yaml` | `arbeitgeber.*` (Name, Anschrift, Steuernummer, Finanzamt), `anmeldezeitraum`, `fall.rechtsform`, `fall.lohnsteuer_vorjahr`, `fall.elster_zertifikat`, `fall.elstam_angemeldet`; später Betriebsnummer, Unternehmensnummer der BG, U1-Teilnahme je Jahr, Befreiung nach § 8 Abs. 3 BVV |
 | Person | `personen/<nr>/angaben/stammdaten.yaml` | `arbeitnehmer.*`, Steuermerkmale, Vertrag, Versicherung, `fall.beteiligung_prozent`, `fall.sperrminoritaet`, `fall.tantieme`, `fall.sonderverguetungen`; später Art der Beschäftigung, Personengruppe, Einzugsstelle |
 | Monat | `personen/<nr>/angaben/JJJJ-MM.yaml` | wie bisher (0010 Abschnitt 3) |
 
@@ -134,13 +134,27 @@ uv run werkzeuge/akte.py umziehen <alte-akte> [<ziel>]   # Standard: <aktenort>/
 
 Ein Szenario mit zwei Personen (Geschäftsführer und eine zweite Person mit Lohnsteuer nach ELStAM) prüft Kennzahl 86 und die Summen. Abrechnen kann das Modul die zweite Person erst, wenn Baustein 2 des Konzepts sie fachlich abdeckt. Bis dahin gilt für sie die Lücke `weitere-beschaeftigte`, und das Szenario erwartet die Warnung.
 
-## Offen, zur Entscheidung
+## Entschieden am 29.12.2026
+
+Die Patin ist allen fünf Empfehlungen gefolgt.
 
 1. **Aufbau mit Unterakte je Person** (Abschnitt 2) statt Jahresordnern mit Personen darin (`belege/JJJJ/<nr>/`). **Empfehlung:** Unterakte je Person. Die Werkzeuge für eine Person behalten ihre Pfadlogik, und die Personalakte lässt sich bei einem Austritt als Ganzes abschließen.
 2. **Nur noch ein Aufbau** (Abschnitt 7) statt alte und neue Akten dauerhaft nebeneinander. **Empfehlung:** nur der neue, mit Umzugswerkzeug.
 3. **Vorlage unter `vorlagen/lohnakte/`** beim Kernteam (Abschnitt 5) statt im Modul `lohnsteuer-anmeldung`. **Empfehlung:** gemeinsame Vorlage. Sonst hinge die Akte von `sozialabgaben` am Lohnsteuermodul.
 4. **Personalnummer als Ordnername** (Abschnitt 2) statt eines Kurznamens. **Empfehlung:** Personalnummer, damit keine Namen in Pfaden und Ausgaben stehen.
 5. **Ausfüllhilfe nur noch auf Ebene des Arbeitgebers** (Abschnitt 4), auch wenn nur eine Person abgerechnet wird. **Empfehlung:** ja. Ein Weg für alle Fälle, und Fall A ändert sich für die Person nur im Aufruf.
+
+## Abweichungen bei der Umsetzung
+
+Beim Bau haben sich fünf Punkte anders ergeben als oben beschrieben. Sie gelten so:
+
+1. **Anteil je Person.** `lohnbelege.py` schreibt in den Ordner der Person zusätzlich `<zeitraum>_anteil.md`: die Kennzahlen dieser Person, ohne Kennzahl 86 und ohne Übertragungsschritte. Danach ruft es `lohnanmeldung.py` für den Zeitraum auf, sodass die Ausfüllhilfe des Arbeitgebers nach jeder Buchung aktuell ist.
+2. **Unvollständig statt Abbruch.** Fehlt für eine Person mit gültigem Stand ein Monat, schreibt `lohnanmeldung.py` die Ausfüllhilfe trotzdem, überschrieben mit „Unvollständig“ und der fehlenden Personalnummer, und endet mit Exit 1. So sieht die Person den Zwischenstand, überträgt aber erst die vollständige Fassung. Kennzahl 86 zählt die Personen mit einer Buchung im Zeitraum.
+3. **Unterlagen beim Umzug.** `belege/unterlagen/` geht beim Umzug vollständig an die Gesellschaft. Das Werkzeug kann Unterlagen nicht sicher nach Art trennen und sagt im Bericht, wie viele es sind und dass Unterlagen der Person von Hand nach `personen/1/belege/unterlagen/` gehören.
+4. **Beweis beim Umzug ohne Neuberechnung.** Belege werden byteweise kopiert und per Prüfsumme verglichen, die zusammengeführten Angaben alt und neu Feld für Feld für jeden Monat mit Monatsdatei. Ein Probelauf, der jeden Monat neu rechnet, entfällt: Er würde nur prüfen, ob gleiche Eingaben gleiche Ergebnisse geben. Weicht etwas ab, löscht das Werkzeug den neuen Ordner wieder. Bestätigt die Person mit `--bestaetigt`, entfernt es die alte Akte; liegen alt und neu im selben Git-Repository, als ein Commit, damit `git log --follow` die Wege zeigt.
+5. **Alter Aufbau, genau erkannt.** Abgelehnt wird eine Akte mit `akte.yaml` und `angaben/stammdaten.yaml`, aber ohne `personen/` und `arbeitgeber.yaml`. Ein bloßer Ordner `angaben/` ohne `akte.yaml`, wie ihn Testfälle und Rechenfälle nutzen, läuft weiter als einzelne Person ohne Arbeitgeberebene.
+
+Bekannte Grenze: Sobald eine zweite Person Lohn bekommt, ist `fall.weitere_beschaeftigte` `ja`, und die Weiche `modul_passt` lehnt das Buchen ab. Das ist gewollt, bis Baustein 2 des Konzepts die zweite Person fachlich abdeckt.
 
 ## Nicht entschieden
 

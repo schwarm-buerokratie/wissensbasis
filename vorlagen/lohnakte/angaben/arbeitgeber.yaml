@@ -1,0 +1,24 @@
+# Stände des Arbeitgebers in der Lohnakte (Entscheidung 0014, Format wie Entscheidung 0010).
+# Hier steht nur, was für die Gesellschaft gilt. Alles zur Person steht unter personen/<nr>/angaben/stammdaten.yaml.
+# Ein Feld steht nur auf einer Ebene; steht es auf beiden, halten die Werkzeuge an.
+staende:
+  - ab: null                     # erster Abrechnungsmonat, JJJJ-MM
+    beleg: null                  # z. B. Gesellschaftsvertrag, Mitteilung des Finanzamts
+    fall:                        # Antworten auf die Fragen in fragen.md, die die Gesellschaft betreffen
+      rechtsform: null           # gmbh, ug, andere
+      lohnsteuer_vorjahr: null   # Euro, bestimmt den Anmeldezeitraum
+      elster_zertifikat: null    # ja oder nein: Organisationszertifikat der Gesellschaft
+      elstam_angemeldet: null    # ja oder nein: als Arbeitgeber für den ELStAM-Abruf registriert
+    arbeitgeber:
+      name: null
+      strasse: null
+      plz: null
+      ort: null
+      steuernummer: null
+      finanzamt: null
+    anmeldezeitraum: monat       # monat, quartal oder jahr, laut Finanzamt
+
+  # Beispiel für eine spätere Änderung:
+  # - ab: JJJJ-MM
+  #   beleg: Mitteilung des Finanzamts vom …
+  #   anmeldezeitraum: quartal

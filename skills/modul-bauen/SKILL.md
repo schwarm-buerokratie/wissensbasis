@@ -20,7 +20,7 @@ uv run werkzeuge/akte.py ort      # wo liegen die Akten?
 uv run werkzeuge/akte.py liste    # gibt es schon eine?
 ```
 
-Die Akte zum Vorgang legst du an, sobald das Modul eine `akte-vorlage/` hat (Schritt 4): `uv run werkzeuge/akte.py neu <modul-id> <kurzname>`. Bis dahin sammelst du Notizen zum echten Fall in einem Ordner am Aktenort, nicht im Repository.
+Die Akte zum Vorgang legst du an, sobald das Modul eine `akte-vorlage/` hat oder auf eine gemeinsame Vorlage zeigt (Schritt 4): `uv run werkzeuge/akte.py neu <modul-id> <kurzname>`. Lohnmodule teilen sich die Lohnakte je Arbeitgeber: `uv run werkzeuge/akte.py neu lohn <kurzname>` ([Entscheidung 0014](../../entscheidungen/0014-lohnakte-je-arbeitgeber.md)). Bis dahin sammelst du Notizen zum echten Fall in einem Ordner am Aktenort, nicht im Repository.
 
 ## 1. Wunsch und Konzept
 
@@ -78,7 +78,7 @@ Dann in allen Dateien `neues-modul` durch die id ersetzen und die Platzhalter f�
 | `rechner.md` | nur wenn das Modul Beträge braucht, siehe Schritt 5 |
 | `SKILL.md` | Ablauf für den Agenten der Nutzenden, Schritt 0 ist immer die Fallakte. Wer den Vorgang bisher anders erledigt hat, bekommt vor dem ersten echten Lauf die Vorjahresprobe angeboten |
 | `testfaelle/` | siehe Schritt 6 |
-| `akte-vorlage/` | Aufbau der Fallakte: `akte.yaml` mit Status, nächster Frist, Abschnitt `betrieb:` für verknüpfte Betriebsunterlagen ([Entscheidung 0009](../../entscheidungen/0009-akte-und-betrieb.md)) und Abschnitt `sicherung:`, `verlauf.md`, Unterordner für Angaben, Belege (aufbewahrungspflichtig) und Notizen (löschbar). Erzeugt der Vorgang aufbewahrungspflichtige Unterlagen, gehört eine Verfahrensdokumentation mit Abschnitt Sicherung dazu ([Entscheidung 0005](../../entscheidungen/0005-akte-sichern.md)) |
+| `akte-vorlage/` | Aufbau der Fallakte: `akte.yaml` mit Status, nächster Frist, Abschnitt `betrieb:` für verknüpfte Betriebsunterlagen ([Entscheidung 0009](../../entscheidungen/0009-akte-und-betrieb.md)) und Abschnitt `sicherung:`, `verlauf.md`, Unterordner für Angaben, Belege (aufbewahrungspflichtig) und Notizen (löschbar). Erzeugt der Vorgang aufbewahrungspflichtige Unterlagen, gehört eine Verfahrensdokumentation mit Abschnitt Sicherung dazu ([Entscheidung 0005](../../entscheidungen/0005-akte-sichern.md)). Teilen sich mehrere Module eine Akte, liegt die Vorlage unter `vorlagen/<name>/` und `modul.yaml` nennt sie mit `akte: <name>` statt eines eigenen `akte-vorlage/` (heute nur `lohnakte`, [Entscheidung 0014](../../entscheidungen/0014-lohnakte-je-arbeitgeber.md)) |
 
 Felder heißen auf Deutsch in `snake_case` und sagen, was sie enthalten (`beteiligung_prozent`, `lohnsteuer_vorjahr`). Ein `ja`/`nein` ist eine Frage vom Typ `auswahl` mit `optionen: [ja, nein]`.
 

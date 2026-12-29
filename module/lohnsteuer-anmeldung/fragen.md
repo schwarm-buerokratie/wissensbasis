@@ -42,6 +42,7 @@ typ: auswahl
 ebene: stamm
 optionen: [ja, nein]
 frage: Bekommt außer dir noch jemand Lohn von der Gesellschaft, auch ein Minijob oder eine Werkstudentin?
+erklaerung: In einer Lohnakte (Entscheidung 0014) fragt der Agent das nicht ab. Das Werkzeug zählt die Personen unter personen/ mit Lohn im Monat und setzt ja, sobald es mehr als eine ist. Wer noch jemanden beschäftigt, legt die Person mit akte.py person an.
 ```
 
 ```yaml schwarm:frage

@@ -6,7 +6,7 @@ So nutzt der Agent die Liste:
 
 - **Zu Beginn** fragt er nach allen Unterlagen mit `takt: einmalig` und `takt: anlass`, die für die Person gelten (`gilt_fuer`), und sagt bei jeder, wofür er sie braucht. Fehlt eine, notiert er das im Verlauf der Akte.
 - **Unterlagen mit `takt: anlass` und `jaehrlich` bringt die Person,** sobald sie da sind. Das vereinbart der Agent zu Beginn einmal und erinnert nicht jeden Monat daran. Abgesichert wird nur, wo Vergessen teuer wird (Tantieme, siehe `jahresabschluss`).
-- **Jeden Monat** fragt er nach den Unterlagen mit `takt: monatlich`, bevor er rechnet. `uv run werkzeuge/lohnangaben.py <akte>/angaben JJJJ-MM --aenderungen` nennt die fälligen: alle mit `takt: monatlich` und die mit `takt: jaehrlich` in ihrem `faellig_monat`, jeweils nur, wenn `nur_wenn` zutrifft. Eine neue Unterlage ist der häufigste Grund für einen neuen Stand in `angaben/stammdaten.yaml`.
+- **Jeden Monat** fragt er nach den Unterlagen mit `takt: monatlich`, bevor er rechnet. `uv run werkzeuge/lohnangaben.py <akte>/personen/<nr>/angaben JJJJ-MM --aenderungen` nennt die fälligen: alle mit `takt: monatlich` und die mit `takt: jaehrlich` in ihrem `faellig_monat`, jeweils nur, wenn `nur_wenn` zutrifft. Eine neue Unterlage ist der häufigste Grund für einen neuen Stand in `angaben/stammdaten.yaml`.
 - **Der Weg ist austauschbar.** Ob die Person eine Datei herunterlädt und übergibt oder der Agent sie über einen persönlichen Zugang abruft, entscheidet die Person. In der Akte landet die Unterlage unter `belege/unterlagen/` mit Herkunft, der neue Stand nennt sie im `beleg`.
 - **Was das Modul nicht rechnet** (`luecke`), fragt er trotzdem ab, damit die Grenze früh auffällt.
 

@@ -23,12 +23,7 @@ from lohnsteuer import compute_month  # noqa: E402
 
 EXAMPLE = TOOLS.parent / "module" / "lohnsteuer-anmeldung" / "beispiel-abrechnung.yaml"
 TEMPLATE = (
-    TOOLS.parent
-    / "module"
-    / "lohnsteuer-anmeldung"
-    / "akte-vorlage"
-    / "angaben"
-    / "stammdaten.yaml"
+    TOOLS.parent / "vorlagen" / "lohnakte" / "personen" / "_vorlage" / "angaben" / "stammdaten.yaml"
 )
 FALL = {
     "rechtsform": "ug",

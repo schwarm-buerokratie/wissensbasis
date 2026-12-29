@@ -42,12 +42,15 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
+import lohnakte  # noqa: E402
 import lohnkonto as lk  # noqa: E402
 from lohnsteuer import KNOWN_FIELDS, PAP_FOR_YEAR, InputError  # noqa: E402
 
 DEFAULT_MODULE = Path(__file__).resolve().parent.parent / "module" / "lohnsteuer-anmeldung"
 
 STAMMDATEN = "stammdaten.yaml"
+# Only the move tool (lohnakte_umzug.py) reads a file in the old single-person layout.
+ALLOW_OLD_LAYOUT = False
 # Groups merged field by field; every other value is replaced as a whole.
 GROUPS = ("arbeitgeber", "arbeitnehmer", "sachbezug", "fall")
 # The only keys of a month file next to stammdaten.yaml.
@@ -62,7 +65,7 @@ MONTH_KEYS = {
     "notizen",
 }
 # Keys of a state that are not input fields.
-STATE_META = {"ab", "beleg"}
+STATE_META = {"ab", "beleg", "_quelle"}
 # The first state must carry what the calculator cannot do without.
 REQUIRED_FIRST = ("bruttolohn_monat", "steuerklasse", "krankenversicherung")
 # Current wage of a month: the wage types in Steuerbrutto with tax key 2.
@@ -153,7 +156,93 @@ def load_states(path: Path) -> list[dict]:
 
 def label(state: dict) -> str:
     beleg = str(state.get("beleg") or "").strip()
-    return f"stammdaten ab {state['ab']}" + (f" ({beleg})" if beleg else "")
+    return f"{state.get('_quelle', 'stammdaten')} ab {state['ab']}" + (f" ({beleg})" if beleg else "")
+
+
+def load_employer_states(path: Path) -> list[dict]:
+    """States of the employer in a Lohnakte (angaben/arbeitgeber.yaml, Entscheidung 0014)."""
+    if not path.exists():
+        raise AngabenError(f"{path} fehlt (Stände des Arbeitgebers, Entscheidung 0014)")
+    raw = yaml.safe_load(path.read_text()) or {}
+    states = raw.get("staende") if isinstance(raw, dict) else None
+    if not isinstance(states, list) or not states:
+        raise AngabenError(f"{path.name}: braucht eine Liste 'staende' mit mindestens einem Stand")
+    for i, st in enumerate(states):
+        if not isinstance(st, dict) or not st.get("ab"):
+            raise AngabenError(f"{path.name}: Stand {i + 1} braucht 'ab: JJJJ-MM'")
+        st["ab"] = month_str(st["ab"], f"{path.name}, Stand {i + 1}")
+        wrong = lohnakte.person_keys(st) + lohnakte.derived_keys(st)
+        if wrong:
+            raise AngabenError(
+                f"{path.name}, Stand ab {st['ab']}: {', '.join(wrong)} gehört nicht zum Arbeitgeber, "
+                "sondern in die Stammdaten der Person (personen/<nr>/angaben/stammdaten.yaml)"
+                + (" oder wird abgeleitet" if lohnakte.derived_keys(st) else "")
+            )
+        if i and not str(st.get("beleg") or "").strip():
+            raise AngabenError(f"{path.name}, Stand ab {st['ab']}: 'beleg' fehlt (woher kommt die Änderung?)")
+        st["_quelle"] = "arbeitgeber"
+    states.sort(key=lambda s: s["ab"])
+    return states
+
+
+def load_combined(angaben: Path) -> list[dict]:
+    """States for a person: in a Lohnakte the employer's first, then the person's.
+
+    A field lives on one level only (Entscheidung 0014, section 3); a person
+    state with an employer field stops the run instead of one level winning.
+    """
+    angaben = Path(angaben)
+    if not ALLOW_OLD_LAYOUT and lohnakte.is_old_akte(angaben.parent):
+        raise AngabenError(lohnakte.OLD_AKTE_HINT)
+    states = load_states(angaben / STAMMDATEN)
+    emp_file = lohnakte.employer_file(angaben)
+    if emp_file is None:
+        return states
+    for st in states:
+        wrong = lohnakte.employer_keys(st)
+        if wrong:
+            raise AngabenError(
+                f"{STAMMDATEN}, Stand ab {st['ab']}: {', '.join(wrong)} gehört nach angaben/arbeitgeber.yaml der Lohnakte"
+            )
+        derived = lohnakte.derived_keys(st)
+        if derived:
+            raise AngabenError(
+                f"{STAMMDATEN}, Stand ab {st['ab']}: {', '.join(derived)} wird aus der Zahl der Personen "
+                "in der Lohnakte abgeleitet, bitte löschen"
+            )
+    return sorted(load_employer_states(emp_file) + states, key=lambda s: s["ab"])
+
+
+def active_persons(akte: Path, month: str) -> list[str]:
+    """Personalnummern with a state in force and employed in month."""
+    out = []
+    for d in lohnakte.person_dirs(akte):
+        stamm = d / "angaben" / STAMMDATEN
+        if not stamm.exists():
+            continue
+        raw = yaml.safe_load(stamm.read_text()) or {}
+        first = (raw.get("staende") or [{}])[0] if isinstance(raw, dict) else {}
+        if not isinstance(first, dict) or not first.get("ab"):
+            continue  # person created from the template, not filled in yet
+        try:
+            data, _ = state_for(load_states(stamm), month)
+        except AngabenError as exc:
+            if "gilt noch kein Stand" in str(exc):
+                continue
+            raise AngabenError(f"Person {d.name}: {exc}") from exc
+        if employed(data, month):
+            out.append(d.name)
+    return out
+
+
+def derive_case(data: dict, origin: dict, angaben: Path, month: str) -> None:
+    """fall.weitere_beschaeftigte from the persons of the Lohnakte."""
+    akte = lohnakte.lohnakte_of(angaben)
+    if akte is None:
+        return
+    persons = active_persons(akte, month)
+    data["fall"] = {**(data.get("fall") or {}), "weitere_beschaeftigte": "ja" if len(persons) > 1 else "nein"}
+    origin["fall.weitere_beschaeftigte"] = f"abgeleitet: {len(persons)} Person(en) mit Lohn in {month}"
 
 
 def overlay(data: dict, origin: dict, values: dict, source: str) -> None:
@@ -395,6 +484,8 @@ def resolve(
         raise AngabenError(f"{month_file.name}: keine Angaben")
     raw = raw.get("abrechnung", raw)
     stamm = month_file.parent / STAMMDATEN
+    if not ALLOW_OLD_LAYOUT and lohnakte.is_old_akte(month_file.parent.parent):
+        raise AngabenError(lohnakte.OLD_AKTE_HINT)
     if month_file.name == STAMMDATEN or not stamm.exists():
         return Resolved(raw, {k: month_file.name for k in raw}, flat=True)
     if "monate" in raw or "monat" not in raw:
@@ -413,8 +504,9 @@ def resolve(
     abweichend = raw.get("abweichend") or {}
     if not isinstance(abweichend, dict):
         raise AngabenError(f"{month_file.name}: 'abweichend' muss eine Gruppe sein")
-    states = load_states(stamm)
+    states = load_combined(month_file.parent)
     data, origin = state_for(states, month)
+    derive_case(data, origin, month_file.parent, month)
     overlay(data, origin, abweichend, f"{month_file.name}, abweichend")
     rest = {k: v for k, v in raw.items() if k not in ("abweichend", "jahresabschluss", "tantieme_verzicht")}
     overlay(data, origin, rest, month_file.name)
@@ -487,7 +579,17 @@ def resolve(
                 "Die gebuchten Beträge ändern sich dadurch nicht, eine Korrektur ist nicht nötig. "
                 "Im Lohnkonto und im DLS-Export erscheint der neue Stand mit der nächsten Buchung."
             )
-    changes += gap_notes(data, states, month, retro, bool(changes))
+    gap_fields = list(retro)
+    akte = lohnakte.lohnakte_of(month_file.parent)
+    if akte is not None:
+        now, before = active_persons(akte, month), active_persons(akte, previous_month(month))
+        if len(now) != len(before) and (len(now) > 1) != (len(before) > 1) and before:
+            changes.append(
+                f"Zahl der Personen mit Lohn in der Lohnakte geändert ({len(before)} auf {len(now)}): "
+                f"fall.weitere_beschaeftigte ist jetzt {data['fall']['weitere_beschaeftigte']}"
+            )
+            gap_fields.append("fall.weitere_beschaeftigte")
+    changes += gap_notes(data, states, month, gap_fields, bool(changes))
     return Resolved(data, origin, notes, since, changes=changes, reminders=reminders)
 
 
@@ -496,6 +598,10 @@ NOT_MASTER = {
     "monat", "zahltag", "elstam_abruf", "sonstiger_bezug", "jahresabschluss",
     "tantieme_verzicht", "notizen",
 }
+
+
+# Derived from the case file (Entscheidung 0014); a booking before the Lohnakte may lack it.
+DERIVED = {"fall.weitere_beschaeftigte"}
 
 
 def retro_fields(angaben: Path, stale: list[str]) -> tuple[list[str], list[str]]:
@@ -518,7 +624,8 @@ def retro_fields(angaben: Path, stale: list[str]) -> tuple[list[str], list[str]]
         a, b = flat_fields(old), flat_fields(new)
         diff = {
             k for k in a.keys() | b.keys()
-            if k.split(".")[0] not in NOT_MASTER and same(a.get(k)) != same(b.get(k))
+            if k.split(".")[0] not in NOT_MASTER and k not in DERIVED
+            and same(a.get(k)) != same(b.get(k))
         }
         if diff:
             touched.append(m)
@@ -880,9 +987,11 @@ def rule_answers(data: dict) -> dict:
 
 
 def latest_answers(angaben: Path) -> dict:
-    """Rule answers of the newest state in angaben/stammdaten.yaml."""
-    states = load_states(angaben / STAMMDATEN)
-    data, _ = state_for(states, states[-1]["ab"])
+    """Rule answers of the newest state in angaben/stammdaten.yaml (with the employer's in a Lohnakte)."""
+    states = load_combined(angaben)
+    month = states[-1]["ab"]
+    data, origin = state_for(states, month)
+    derive_case(data, origin, angaben, month)
     return rule_answers(data)
 
 

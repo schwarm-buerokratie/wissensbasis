@@ -4,7 +4,13 @@
 """Export one payroll year in the format of the Digitale LohnSchnittstelle (DLS).
 
 Usage:
+  uv run werkzeuge/lohn_dls.py <akte> JAHR [ZIELORDNER]
   uv run werkzeuge/lohn_dls.py BELEGORDNER JAHR ZIELORDNER
+
+With a Lohnakte (Entscheidung 0014) the export covers all persons under
+<akte>/personen/*/belege/ and lands in <akte>/dls/JAHR/ unless ZIELORDNER is
+given: employee master data, wage types and accounts of every person, the
+employer and program records once, the wage types used by anyone once.
 
 BELEGORDNER holds stammdaten-JJJJ.csv and lohnjournal-JJJJ.csv written by
 lohnbelege.py. The files of the year before and after are read from the
@@ -32,6 +38,7 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import lohnakte  # noqa: E402
 import lohnkonto as lk  # noqa: E402
 
 DLS_DIR = Path(__file__).parent / "dls"
@@ -459,13 +466,54 @@ def write(
     return [out / "index.xml", *written]
 
 
+# Files with one record for the whole export, and the wage type list merged by number.
+ONCE = ("programminfo.csv", "arbeitgeberstammdaten.csv")
+
+
+def build_akte(akte: Path, year: int) -> tuple[dict[str, list[list[str]]], dict, str, dict]:
+    """Export over all persons of a Lohnakte (Entscheidung 0014)."""
+    merged: dict[str, list[list[str]]] = {}
+    fields: dict = {}
+    version, latest = "", {}
+    found = []
+    for person in lohnakte.person_dirs(akte):
+        folder = person / "belege" / str(year)
+        try:
+            data, fields, version, own = build(folder, year)
+        except ExportError as exc:
+            if str(exc).startswith("Keine Buchungen"):
+                continue
+            raise ExportError(f"Person {person.name}: {exc}") from exc
+        found.append(person.name)
+        latest = own  # employer fields are the same for every person
+        for url, records in data.items():
+            if url in ONCE:
+                merged.setdefault(url, records)
+            elif url == "lohnartenstammdaten.csv":
+                have = merged.setdefault(url, [])
+                have += [r for r in records if r not in have]
+            else:
+                merged.setdefault(url, []).extend(records)
+    if not found:
+        raise ExportError(f"Keine Buchungen für {year} in {akte}/personen/")
+    merged["lohnartenstammdaten.csv"].sort(key=lambda r: r[0])
+    return merged, fields, version, latest
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 2 and lohnakte.is_lohnakte(Path(argv[0])):
+        argv = [argv[0], argv[1], str(Path(argv[0]) / "dls")]
     if len(argv) != 3:
         print(__doc__)
         return 2
     folder, year, target = Path(argv[0]), int(argv[1]), Path(argv[2])
     try:
-        data, fields, version, latest = build(folder, year)
+        if lohnakte.is_old_akte(folder):
+            raise ExportError(lohnakte.OLD_AKTE_HINT)
+        if lohnakte.is_lohnakte(folder):
+            data, fields, version, latest = build_akte(folder, year)
+        else:
+            data, fields, version, latest = build(folder, year)
         written = write(target, year, data, fields, version, latest)
     except (ExportError, lk.LedgerError) as exc:
         print(f"Fehler: {exc}")

@@ -14,7 +14,8 @@ Called through akte.py:
 What lands where, inside the case file:
   siegel.log            one JSON object per line, only ever appended
                         (art: siegel, buendel, upload, pruefung)
-  siegel/<stamp>.sha256 SHA-256 of every file under belege/ and of
+  siegel/<stamp>.sha256 SHA-256 of every file under belege/ (in a Lohnakte also
+                        personen/<nr>/belege/, Entscheidung 0014) and of
                         verfahrensdokumentation.md, readable with `shasum -a 256 -c`
   siegel/<bundle>.tsq/.tsr  RFC 3161 time stamp over the bundle's checksum
   siegel/tsa/           certificates of the time stamp service, to verify offline
@@ -218,14 +219,24 @@ class Akte:
             self.git("commit", "-q", "-m", message, "--", *existing)
 
 
+def belege_dirs(akte: Akte) -> list[Path]:
+    """belege/ and, in a Lohnakte, personen/<nr>/belege/ (Entscheidung 0014)."""
+    dirs = [akte.dir / d for d in SEALED_DIRS]
+    dirs += sorted(p for p in akte.dir.glob("personen/*/belege") if p.parent.name.isdigit())
+    return dirs
+
+
+def belege_csvs(akte: Akte) -> list[Path]:
+    return [f for d in belege_dirs(akte) if d.is_dir() for f in sorted(d.rglob("*.csv"))]
+
+
 def sealed_paths(akte: Akte) -> list[Path]:
     files = []
     for name in SEALED_FILES:
         p = akte.dir / name
         if p.is_file():
             files.append(p)
-    for d in SEALED_DIRS:
-        base = akte.dir / d
+    for base in belege_dirs(akte):
         if base.is_dir():
             files += sorted(
                 p for p in base.rglob("*") if p.is_file() and p.name != ".DS_Store"
@@ -292,11 +303,7 @@ def seal(akte: Akte, quiet: bool = False) -> dict:
 
 def chain_heads(akte: Akte) -> dict[str, str]:
     heads = {}
-    for f in (
-        sorted((akte.dir / "belege").rglob("*.csv"))
-        if (akte.dir / "belege").is_dir()
-        else []
-    ):
+    for f in belege_csvs(akte):
         rows = lk.read(f)
         if rows and "pruefsumme" in rows[-1]:
             heads[akte.rel(f)] = rows[-1]["pruefsumme"]
@@ -405,7 +412,8 @@ def lock_for(akte: Akte, z: dict) -> tuple[str, str, str]:
         )
     years = [
         int(p.name)
-        for p in (akte.dir / "belege").glob("*")
+        for d in belege_dirs(akte)
+        for p in d.glob("*")
         if re.fullmatch(r"\d{4}", p.name)
     ]
     year = max(years) if years else now_utc().year
@@ -721,11 +729,7 @@ def check(akte: Akte) -> int:
                 + (" …" if len(unsealed) > 5 else "")
             )
 
-    for f in (
-        sorted((akte.dir / "belege").rglob("*.csv"))
-        if (akte.dir / "belege").is_dir()
-        else []
-    ):
+    for f in belege_csvs(akte):
         cols = (
             lk.MASTER_COLUMNS
             if f.name.startswith("stammdaten")

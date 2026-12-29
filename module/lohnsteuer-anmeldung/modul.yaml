@@ -13,6 +13,7 @@ rechner: werkzeuge/lohnsteuer.py   # rechnet nach dem amtlichen Programmablaufpl
 patin: jakobwowy        # Modulpatin oder Modulpate, GitHub-Name, genau eine Person (MODULWEG.md)
 fachbegleitung: []      # optional, Personen aus Beratung, Verband oder Verwaltung
 diskussion: https://github.com/schwarm-buerokratie/wissensbasis/discussions/2
+akte: lohnakte          # gemeinsame Lohnakte des Arbeitgebers, Vorlage vorlagen/lohnakte (Entscheidung 0014)
 werkzeuge: kostenlos    # Mein ELSTER und der Rechner im Repository, keine kostenpflichtige Software
 grenzen:               # einzeln mit Bedingung als schwarm:luecke in luecken.md
   - Nur Fall A aus dem Konzept. Sobald weitere Personen Lohn bekommen (Minijob oder sozialversicherungspflichtig), braucht die Gesellschaft Meldungen an die Sozialversicherung. Das deckt dieses Modul nicht ab.

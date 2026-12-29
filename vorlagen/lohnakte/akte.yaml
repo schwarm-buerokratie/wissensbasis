@@ -1,6 +1,7 @@
-# Fallakte. Liegt bei der Person, nie im öffentlichen Repository (Entscheidung 0003).
-modul: {modul}
-modul_stand: {stand}        # Commit des Moduls beim Anlegen
+# Lohnakte des Arbeitgebers. Liegt bei der Person, nie im öffentlichen Repository (Entscheidungen 0003, 0014).
+art: lohnakte
+module:                    # Module, die diese Akte nutzen, mit Stand beim ersten Gebrauch
+  - {id: lohnsteuer-anmeldung, stand: {stand}}
 angelegt: {angelegt}
 kurzname: {kurzname}
 status: offen              # offen, laufend, eingereicht, abgeschlossen

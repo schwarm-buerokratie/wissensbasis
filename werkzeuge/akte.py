@@ -10,6 +10,12 @@ Usage:
   uv run werkzeuge/akte.py liste                        list case files with status and next deadline
   uv run werkzeuge/akte.py neu <modul-id> <kurzname>    create <ort>/<modul-id>/<kurzname>/
   uv run werkzeuge/akte.py neu <modul-id> <pfad>        create at an explicit path (contains a /)
+  uv run werkzeuge/akte.py neu lohn <kurzname>          payroll file of an employer, <ort>/lohn/<kurzname>/
+                                                        (Entscheidung 0014, template vorlagen/lohnakte)
+  uv run werkzeuge/akte.py person <akte>                add a person with the next free Personalnummer
+  uv run werkzeuge/akte.py umziehen <alte-akte> [<ziel>] [--bestaetigt]
+                                                        move a single-person payroll file into a Lohnakte,
+                                                        details in werkzeuge/lohnakte_umzug.py
   uv run werkzeuge/akte.py siegeln <akte>               seal belege/ and verfahrensdokumentation.md
   uv run werkzeuge/akte.py sichern <akte> [--ziel <n>]  seal, bundle, encrypt, time stamp, copy to targets
   uv run werkzeuge/akte.py pruefen <akte>               check seals, journal chains, time stamps, git
@@ -101,14 +107,28 @@ def cmd_liste() -> int:
     for f in files:
         meta = read_meta(f)
         rel = f.parent.relative_to(root)
+        persons = [p for p in (f.parent / "personen").glob("*") if p.is_dir() and p.name.isdigit()]
+        if persons:
+            rel = f"{rel} ({len(persons)} Person{'en' if len(persons) != 1 else ''})"
         print(
             f"| {rel} | {meta.get('status', '?')} | {meta.get('naechste_frist', '') or '-'} |"
         )
     return 0
 
 
+# Modules whose case file is the employer's Lohnakte (Entscheidung 0014).
+LOHN_MODULES = {"lohnsteuer-anmeldung", "sozialabgaben", "unfallversicherung"}
+LOHN_TEMPLATE = REPO_ROOT / "vorlagen" / "lohnakte"
+
+
 def cmd_neu(module_id: str, where: str) -> int:
-    template = REPO_ROOT / "module" / module_id / "akte-vorlage"
+    if module_id in LOHN_MODULES:
+        print(
+            f"Fehler: Das Modul '{module_id}' arbeitet in der Lohnakte des Arbeitgebers "
+            f"(Entscheidung 0014). Anlegen mit: uv run werkzeuge/akte.py neu lohn {where}"
+        )
+        return 1
+    template = LOHN_TEMPLATE if module_id == "lohn" else REPO_ROOT / "module" / module_id / "akte-vorlage"
     if not template.is_dir():
         print(f"Fehler: Modul '{module_id}' hat keine akte-vorlage/")
         return 1
@@ -122,7 +142,12 @@ def cmd_neu(module_id: str, where: str) -> int:
     if target.exists() and any(target.iterdir()):
         print(f"Fehler: {target} ist nicht leer. Bestehende Akte weiterverwenden.")
         return 1
-    shutil.copytree(template, target, dirs_exist_ok=True)
+    shutil.copytree(
+        template,
+        target,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns("_vorlage") if module_id == "lohn" else None,
+    )
     values = {
         "{modul}": module_id,
         "{stand}": module_commit(),
@@ -136,6 +161,34 @@ def cmd_neu(module_id: str, where: str) -> int:
                 text = text.replace(key, value)
             path.write_text(text)
     print(f"Fallakte angelegt: {target}")
+    if module_id == "lohn":
+        print(f"Erste Person anlegen: uv run werkzeuge/akte.py person {target}")
+    return 0
+
+
+def cmd_person(where: str) -> int:
+    """Add personen/<nr>/ from the template; numbers are never reused."""
+    akte = Path(where).expanduser().resolve()
+    if not (akte / "angaben" / "arbeitgeber.yaml").exists():
+        print(f"Fehler: {akte} ist keine Lohnakte (angaben/arbeitgeber.yaml fehlt)")
+        return 1
+    base = akte / "personen"
+    used = [int(p.name) for p in base.glob("*") if p.is_dir() and p.name.isdigit()] if base.is_dir() else []
+    # personen/vergeben.txt lists every number given out, so a number is never reused
+    taken = set(used)
+    log = base / "vergeben.txt"
+    if log.exists():
+        taken |= {int(x) for x in log.read_text().split() if x.isdigit()}
+    nr = str(max(taken, default=0) + 1)
+    target = base / nr
+    shutil.copytree(LOHN_TEMPLATE / "personen" / "_vorlage", target)
+    for path in target.rglob("*"):
+        if path.is_file() and path.suffix in {".yaml", ".md"}:
+            path.write_text(path.read_text().replace("{personalnummer}", nr))
+    with log.open("a") as f:
+        f.write(f"{nr}\n")
+    print(f"Person angelegt: {target}  (Personalnummer {nr})")
+    print(f"Stammdaten ausfüllen: {target / 'angaben' / 'stammdaten.yaml'}")
     return 0
 
 
@@ -146,6 +199,13 @@ def main(argv: list[str]) -> int:
         return cmd_liste()
     if len(argv) == 3 and argv[0] == "neu":
         return cmd_neu(argv[1], argv[2])
+    if len(argv) == 2 and argv[0] == "person":
+        return cmd_person(argv[1])
+    if argv[:1] == ["umziehen"]:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import lohnakte_umzug
+
+        return lohnakte_umzug.main(argv[1:])
     if argv[:1] and argv[0] in {"siegeln", "sichern", "pruefen", "wiederherstellen"}:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import akte_sichern

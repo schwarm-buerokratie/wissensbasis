@@ -113,6 +113,6 @@ quellen: [lstdv-4, bmf-dls-2017, bzst-dls]
 ```yaml schwarm:nachweis
 id: verfahrensdokumentation
 was: Kurze Verfahrensdokumentation zur Lohnabrechnung
-erklaerung: Beschreibt, wer wann womit abrechnet, wo die Dateien liegen, wie sie gegen Änderung geschützt und gesichert werden und welche Programmversion in welchem Jahr gerechnet hat. Bei einer Person und einem festen Gehalt reichen wenige Seiten (GoBD Rz. 151 bis 155). Die Vorlage `akte-vorlage/verfahrensdokumentation.md` legt `akte.py neu` mit an.
+erklaerung: Beschreibt, wer wann womit abrechnet, wo die Dateien liegen, wie sie gegen Änderung geschützt und gesichert werden und welche Programmversion in welchem Jahr gerechnet hat. Bei einer Person und einem festen Gehalt reichen wenige Seiten (GoBD Rz. 151 bis 155). Die Vorlage `vorlagen/lohnakte/verfahrensdokumentation.md` legt `akte.py neu lohn` mit an.
 quellen: [gobd]
 ```

@@ -688,7 +688,12 @@ def check_privacy(module: Module) -> None:
                 module.errors.append(
                     f"{folder}/{case_file.name}: 'ausgedacht: true' fehlt"
                 )
-    if not (module.path / "akte-vorlage" / "akte.yaml").exists():
+    shared = module.meta.get("akte")
+    if shared:
+        # the module works in a shared case file (Entscheidung 0014), e.g. akte: lohnakte
+        if not (REPO_ROOT / "vorlagen" / str(shared) / "akte.yaml").exists():
+            module.errors.append(f"modul.yaml: akte: {shared}, aber vorlagen/{shared}/akte.yaml fehlt (Entscheidung 0014)")
+    elif not (module.path / "akte-vorlage" / "akte.yaml").exists():
         module.errors.append("akte-vorlage/akte.yaml fehlt (Entscheidung 0003)")
 
 

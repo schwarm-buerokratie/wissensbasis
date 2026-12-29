@@ -9,7 +9,9 @@ Usage:
   uv run werkzeuge/szenarien.py <akte>/szenarien            (private, 0013)
 
 Each schwarm:szenario block (entscheidungen/0012) is played in a fresh,
-temporary Akte: states go to angaben/stammdaten.yaml, months are booked with
+temporary Lohnakte (Entscheidung 0014): states are split into
+angaben/arbeitgeber.yaml and personen/1/angaben/stammdaten.yaml (a state with
+fall.weitere_beschaeftigte: ja adds a person 2 from that month), months are booked with
 lohnbelege.py, the DLS export with lohn_dls.py. Every key under `erwartet`
 then gets one of these results:
 
@@ -48,6 +50,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import lohn_dls  # noqa: E402
+import lohnakte  # noqa: E402
 import lohnangaben as la  # noqa: E402
 import lohnbelege  # noqa: E402
 import lohnkonto as lk  # noqa: E402
@@ -204,18 +207,68 @@ class Run:
     last_month: str = ""
     unsupported: list[str] = field(default_factory=list)
 
+    # The scenario's person is Personalnummer 1 of a Lohnakte (Entscheidung 0014).
+    @property
+    def akte(self) -> Path:
+        return self.root / "akte"
+
+    @property
+    def person(self) -> Path:
+        return self.akte / "personen" / "1"
+
     @property
     def angaben(self) -> Path:
-        return self.root / "akte" / "angaben"
+        return self.person / "angaben"
 
     def belege(self, month: str) -> Path:
-        return self.root / "akte" / "belege" / month[:4]
+        return self.person / "belege" / month[:4]
 
     def write_states(self) -> None:
+        """Split the states into employer and person; weitere_beschaeftigte adds a person 2."""
+        employer, person = [], []
+        for st in self.states:
+            e, p = lohnakte.split_state(st)
+            if e:
+                employer.append(e)
+            if p:
+                person.append(p)
+        if employer and person and employer[0]["ab"] > person[0]["ab"]:
+            employer[0]["ab"] = person[0]["ab"]
         self.angaben.mkdir(parents=True, exist_ok=True)
-        (self.angaben / "stammdaten.yaml").write_text(
-            yaml.safe_dump({"staende": self.states}, allow_unicode=True)
+        (self.akte / "angaben").mkdir(parents=True, exist_ok=True)
+        (self.akte / "angaben" / lohnakte.EMPLOYER_FILE).write_text(
+            yaml.safe_dump({"staende": employer}, allow_unicode=True)
         )
+        (self.angaben / "stammdaten.yaml").write_text(
+            yaml.safe_dump({"staende": person}, allow_unicode=True)
+        )
+        self.write_other_person()
+
+    def write_other_person(self) -> None:
+        """A second person from the month a state says weitere_beschaeftigte: ja."""
+        start = end = None
+        for st in self.states:
+            flag = (st.get("fall") or {}).get("weitere_beschaeftigte")
+            if flag == "ja" and start is None:
+                start = st["ab"]
+            elif flag == "nein" and start is not None and end is None:
+                end = la.previous_month(st["ab"])
+        folder = self.akte / "personen" / "2" / "angaben"
+        if start is None:
+            if folder.exists():
+                (folder / "stammdaten.yaml").unlink(missing_ok=True)
+            return
+        folder.mkdir(parents=True, exist_ok=True)
+        an = {"personalnummer": "2", **({"austritt": f"{end}-28"} if end else {})}
+        other = {
+            "ab": start,
+            "beleg": "Szenario: weitere Person bekommt Lohn",
+            "arbeitnehmer": an,
+            "bruttolohn_monat": 500,
+            "steuerklasse": 6,
+            "krankenversicherung": "gesetzlich",
+        }
+        (folder / "stammdaten.yaml").write_text(yaml.safe_dump({"staende": [other]}, allow_unicode=True))
 
     def month_file(self, month: str) -> Path:
         path = self.angaben / f"{month}.yaml"
@@ -244,10 +297,10 @@ class Run:
         return rc
 
     def journal(self, year: str) -> list[dict]:
-        return lk.read(self.root / "akte" / "belege" / year / f"lohnjournal-{year}.csv")
+        return lk.read(self.person / "belege" / year / f"lohnjournal-{year}.csv")
 
     def all_journal(self) -> list[dict]:
-        base = self.root / "akte" / "belege"
+        base = self.person / "belege"
         return [
             r
             for d in sorted(base.glob("*"))
@@ -667,7 +720,7 @@ def ensure_dls(run: Run, year: int) -> Path | None:
         out = run.root / "dls"
         with contextlib.redirect_stdout(io.StringIO()):
             rc = lohn_dls.main(
-                [str(run.root / "akte" / "belege" / str(year)), str(year), str(out)]
+                [str(run.akte), str(year), str(out)]
             )
         if rc == 0:
             run.dls[year] = out / str(year)

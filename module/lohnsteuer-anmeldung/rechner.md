@@ -103,7 +103,7 @@ Der PAP rechnet die Jahreslohnsteuer mit und ohne den Bezug, die Differenz ist d
 
 ## Angaben in der Akte: Stammdaten und Monat
 
-In der Akte liegen die Angaben nicht als eine Datei je Monat, sondern auf zwei Ebenen ([Entscheidung 0010](../../entscheidungen/0010-angaben-mit-gueltigkeit.md)). Vorlage: `akte-vorlage/angaben/stammdaten.yaml`.
+In der Akte liegen die Angaben nicht als eine Datei je Monat, sondern auf zwei Ebenen ([Entscheidung 0010](../../entscheidungen/0010-angaben-mit-gueltigkeit.md)). Seit [Entscheidung 0014](../../entscheidungen/0014-lohnakte-je-arbeitgeber.md) gehört die Akte dem Arbeitgeber: Die Felder `arbeitgeber`, `anmeldezeitraum`, `fall.rechtsform`, `fall.lohnsteuer_vorjahr`, `fall.elster_zertifikat` und `fall.elstam_angemeldet` stehen als Stände in `angaben/arbeitgeber.yaml`, alles andere je Person unter `personen/<personalnummer>/angaben/`. Die Werkzeuge führen beide Ebenen zusammen, die Herkunft jedes Feldes nennt die Datei. `fall.weitere_beschaeftigte` leiten sie aus der Zahl der Personen mit Lohn im Monat ab. Vorlage: `vorlagen/lohnakte/`. Das Beispiel unten zeigt der Kürze halber alle Felder in einem Stand.
 
 | Datei | Inhalt |
 |---|---|
@@ -129,8 +129,8 @@ staende:
 ```
 
 ```bash
-uv run werkzeuge/lohnangaben.py <akte>/angaben 2027-07            # zusammengeführter Stand, Herkunft je Feld
-uv run werkzeuge/lohnangaben.py <akte>/angaben 2027-07 --flach    # nur die flache Datei
+uv run werkzeuge/lohnangaben.py <akte>/personen/1/angaben 2027-07            # zusammengeführter Stand, Herkunft je Feld
+uv run werkzeuge/lohnangaben.py <akte>/personen/1/angaben 2027-07 --flach    # nur die flache Datei
 ```
 
 So wird zusammengeführt: alle Stände bis zum Monat der Reihe nach, Gruppen (`arbeitgeber`, `arbeitnehmer`, `sachbezug`, `fall`) Feld für Feld, darüber `abweichend` und die übrigen Felder der Monatsdatei. Ein ELStAM-Abruf gilt weiter, bis eine spätere Monatsdatei einen neuen nennt. Das Geburtsjahr nimmt der Rechner aus `arbeitnehmer.geburtsdatum`, `geburtsjahr` braucht es nicht.
@@ -144,7 +144,7 @@ Für einen sonstigen Bezug leitet es die Jahreswerte ab, wenn die Monatsdatei si
 Ein Monat, in dem sich nichts ändert, läuft mechanisch durch. Aufmerksamkeit braucht nur, was anders ist als im Vormonat. Das zeigt
 
 ```bash
-uv run werkzeuge/lohnangaben.py <akte>/angaben 2027-07 --aenderungen
+uv run werkzeuge/lohnangaben.py <akte>/personen/1/angaben 2027-07 --aenderungen
 ```
 
 ohne Beträge, nur mit Feldnamen, damit auch der Agent es lesen darf:
@@ -192,7 +192,7 @@ Verzichtet die Person nach der Feststellung auf die Tantieme, ist das ein Zuflus
 ## Belege und Lohnkonto für den Monat
 
 ```bash
-uv run werkzeuge/lohnbelege.py <akte>/angaben/2027-01.yaml <akte>/belege/2027
+uv run werkzeuge/lohnbelege.py <akte>/personen/1/angaben/2027-01.yaml <akte>/personen/1/belege/2027
 ```
 
 Das Skript nimmt die Beträge aus dem Rechner, bucht den Monat ins Lohnkonto und schreibt, was sonst ein Lohnprogramm erzeugt:
@@ -237,7 +237,7 @@ Ein ausgedachtes Beispiel liegt in [beispiel-abrechnung.yaml](beispiel-abrechnun
 Ein zweiter Lauf für einen gebuchten Monat ändert nichts, wenn dieselben Beträge herauskommen. Weicht die neue Rechnung ab (zum Beispiel weil der PAP 2027 erscheint), bricht das Skript ab, statt zu überschreiben. Mit `--korrektur` hängt es die Differenz als neue Abrechnung an, mit Abrechnungszähler 2, 3 und so weiter:
 
 ```bash
-uv run werkzeuge/lohnbelege.py <akte>/angaben/2027-01.yaml <akte>/belege/2027 --korrektur --zahltag 2027-02-26
+uv run werkzeuge/lohnbelege.py <akte>/personen/1/angaben/2027-01.yaml <akte>/personen/1/belege/2027 --korrektur --zahltag 2027-02-26
 ```
 
 Die Differenz kommt in die Anmeldung der nächsten Lohnzahlung, also des Monats nach dem zuletzt gebuchten Monat (Regel `korrektur_naechste_lohnzahlung`, R 41c.1 Abs. 4 LStR). Die Anmeldungen der korrigierten Monate bleiben stehen. `--anmeldung JJJJ-MM` legt den Zeitraum ausdrücklich fest. `--berichtigen` bucht die Korrektur in den korrigierten Monat selbst, als berichtigte Anmeldung (Kennzahl 10). Das ist nur für einen Fehler beim Übertragen nach ELSTER gedacht.
@@ -257,7 +257,7 @@ Jede Jahreskorrektur hinterlässt `JJJJ_jahreskorrektur-N_angaben.yaml` mit den 
 Jede Zeile in Journal und Stammdaten trägt eine Prüfsumme über ihren Inhalt und die Prüfsumme der Zeile davor. Wird eine Zeile nachträglich geändert oder gelöscht, meldet das
 
 ```bash
-uv run werkzeuge/lohnbelege.py --pruefen <akte>/belege/2027
+uv run werkzeuge/lohnbelege.py --pruefen <akte>/personen/1/belege/2027
 ```
 
 Das ersetzt keine Sicherung. Die Akte gehört nach jedem Lauf in ein Versionsarchiv (Git) und zusätzlich an einen zweiten Ort im Inland oder in der EU: `uv run werkzeuge/akte.py sichern <akte>` siegelt, bündelt, verschlüsselt und kopiert an die Ziele aus `akte.yaml` (Entscheidung 0005, Verfahrensdokumentation in der Akte).
@@ -265,10 +265,10 @@ Das ersetzt keine Sicherung. Die Akte gehört nach jedem Lauf in ein Versionsarc
 ### Export für die Lohnsteuer-Außenprüfung
 
 ```bash
-uv run werkzeuge/lohn_dls.py <akte>/belege/2027 2027 <akte>/dls
+uv run werkzeuge/lohn_dls.py <akte> 2027
 ```
 
-schreibt den Datenbestand des Jahres im Format der Digitalen LohnSchnittstelle (§ 4 Abs. 2a LStDV) nach `<akte>/dls/2027/`: `index.xml`, DTD und sieben CSV-Dateien nach der Datensatzbeschreibung 2027.1 des BZSt ([werkzeuge/dls/](../../werkzeuge/dls/README.md)). In den Arbeitnehmerstammdaten steht je Abrechnungsmonat ein Satz, auch ohne Änderung, und je rückwirkende Korrektur ein weiterer mit dem Anmeldezeitraum der Korrektur und dem neuen Änderungszähler (FAQ Nr. 16, Beispiele zu Korrekturen der AN-Stammdaten 1.2 und 2). Eine Korrektur über den Jahreswechsel steht in beiden Jahresbeständen, dafür liest das Werkzeug die Nachbarordner `belege/JJJJ`. Den Export braucht erst ein Prüfer. Ihn einmal im Jahr zu erzeugen und mit abzulegen schadet nicht. Eine Testmöglichkeit der Finanzverwaltung gibt es nicht.
+schreibt den Datenbestand des Jahres im Format der Digitalen LohnSchnittstelle (§ 4 Abs. 2a LStDV) nach `<akte>/dls/2027/`: `index.xml`, DTD und sieben CSV-Dateien nach der Datensatzbeschreibung 2027.1 des BZSt ([werkzeuge/dls/](../../werkzeuge/dls/README.md)). In den Arbeitnehmerstammdaten steht je Abrechnungsmonat ein Satz, auch ohne Änderung, und je rückwirkende Korrektur ein weiterer mit dem Anmeldezeitraum der Korrektur und dem neuen Änderungszähler (FAQ Nr. 16, Beispiele zu Korrekturen der AN-Stammdaten 1.2 und 2). Eine Korrektur über den Jahreswechsel steht in beiden Jahresbeständen, dafür liest das Werkzeug die Nachbarordner `belege/JJJJ` jeder Person. Mehrere Personen stehen in einem Bestand. Den Export braucht erst ein Prüfer. Ihn einmal im Jahr zu erzeugen und mit abzulegen schadet nicht. Eine Testmöglichkeit der Finanzverwaltung gibt es nicht.
 
 Übermittelt wird nichts. Mein ELSTER hat keine Testumgebung, und die maschinelle Übermittlung ginge nur über die geschlossene ERiC-Bibliothek. Deshalb überträgt die Person die Werte aus der Ausfüllhilfe selbst.
 
@@ -278,7 +278,7 @@ Lohnsteuer, Solidaritätszuschlag und Kirchensteuer je Monat, bei mehreren Monat
 
 | Kennzahl | Inhalt |
 |---|---|
-| 86 | Zahl der Arbeitnehmer, hier 1 |
+| 86 | Zahl der Arbeitnehmer mit Lohn im Anmeldezeitraum, gezählt über die Personen der Lohnakte |
 | 42 | Summe der einzubehaltenden Lohnsteuer |
 | 48 | Verbleiben, hier gleich Kennzahl 42 |
 | 49 | Solidaritätszuschlag |

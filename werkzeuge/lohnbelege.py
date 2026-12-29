@@ -63,6 +63,7 @@ from pathlib import Path
 
 
 sys.path.insert(0, str(Path(__file__).parent))
+import lohnakte  # noqa: E402
 import lohnkonto as lk  # noqa: E402
 from herkunft import provenance  # noqa: E402
 from lohnangaben import next_month, plain, protocol, resolve, rule_answers, summary  # noqa: E402
@@ -172,18 +173,37 @@ def fill_aid(
     draft: str,
     warnings: list[str] = (),
     by_year: dict[str, dict] | None = None,
+    persons: int = 1,
+    share: str = "",
 ) -> str:
+    """Fill-in aid for Mein ELSTER; with share, the part of one person in a Lohnakte.
+
+    In a Lohnakte (Entscheidung 0014) the aid with all persons is written by
+    lohnanmeldung.py at the employer level; each person keeps a share with
+    the same table but without Kennzahl 86 and without the transfer steps.
+    """
     employer = data.get("arbeitgeber", {})
     tax, soli = sums["9000"], sums["9010"]
     ev, rk = sums["9020"], sums["9021"]
     total = tax + soli + ev + rk
-    lines = [f"# Ausfüllhilfe Lohnsteuer-Anmeldung {label}", ""]
+    if share:
+        lines = [f"# Anteil an der Lohnsteuer-Anmeldung {label}, Personalnummer {share}", ""]
+    else:
+        lines = [f"# Ausfüllhilfe Lohnsteuer-Anmeldung {label}", ""]
     if draft:
         lines += [DRAFT_NOTE.format(why=draft), ""]
     lines += warned_note(list(warnings))
+    if share:
+        lines += [
+            "Nicht übertragen. Das ist der Anteil dieser Person. Die Ausfüllhilfe für Mein ELSTER mit allen "
+            "Personen steht in belege/ der Lohnakte (lohnanmeldung.py, Entscheidung 0014).",
+        ]
+    else:
+        lines += [
+            "Vorbereitet aus dem Lohnjournal, nicht übermittelt. Übertragen und absenden macht die Person selbst in Mein ELSTER:",
+            "Formulare & Leistungen → Alle Formulare, dort nach „Lohnsteuer-Anmeldung“ suchen und das Jahr des Anmeldezeitraums wählen.",
+        ]
     lines += [
-        "Vorbereitet aus dem Lohnjournal, nicht übermittelt. Übertragen und absenden macht die Person selbst in Mein ELSTER:",
-        "Formulare & Leistungen → Alle Formulare, dort nach „Lohnsteuer-Anmeldung“ suchen und das Jahr des Anmeldezeitraums wählen.",
         "",
         "| Feld im Formular | Kennzahl | Wert |",
         "|---|---|---|",
@@ -191,7 +211,7 @@ def fill_aid(
         f"| Finanzamt | | {employer.get('finanzamt', '(wird aus der Steuernummer ermittelt)')} |",
         f"| Anmeldungszeitraum | | {label} |",
         f"| Berichtigte Anmeldung | 10 | {'ja (1 eintragen)' if amended else 'nein (leer lassen)'} |",
-        "| Zahl der Arbeitnehmer | 86 | 1 |",
+        *([] if share else [f"| Zahl der Arbeitnehmer | 86 | {persons} |"]),
         f"| Summe der einzubehaltenden Lohnsteuer | 42 | {fmt(tax)} |",
         "| Summe der pauschalen Lohnsteuer | 41 | leer |",
         f"| Verbleiben | 48 | {fmt(tax)} (rechnet ELSTER) |",
@@ -220,15 +240,18 @@ def fill_aid(
             "Nachzahlen oder erstattet bekommen wird die Differenz zur ersten Anmeldung.",
             "",
         ]
-    lines += [
-        f"**Fällig:** Abgabe und Zahlung bis zum 10. des Monats nach dem Anmeldezeitraum. Zu zahlen: **{fmt(total)} €**.",
-        "",
-        "Vor dem Absenden prüfen:",
-        "",
-        "- Stimmen Steuerklasse und PKV-Beitrag mit dem aktuellen ELStAM-Abruf überein? Sonst die Eingabedatei anpassen und neu rechnen.",
-        "- Zeigt ELSTER bei Kennzahl 83 denselben Betrag wie hier?",
-        "- Nach dem Absenden das Übertragungsprotokoll speichern und zum Lohnkonto legen.",
-    ]
+    if share:
+        lines += [f"Anteil dieser Person: **{fmt(total)} €**."]
+    else:
+        lines += [
+            f"**Fällig:** Abgabe und Zahlung bis zum 10. des Monats nach dem Anmeldezeitraum. Zu zahlen: **{fmt(total)} €**.",
+            "",
+            "Vor dem Absenden prüfen:",
+            "",
+            "- Stimmen Steuerklasse und PKV-Beitrag mit dem aktuellen ELStAM-Abruf überein? Sonst die Eingabedatei anpassen und neu rechnen.",
+            "- Zeigt ELSTER bei Kennzahl 83 denselben Betrag wie hier?",
+            "- Nach dem Absenden das Übertragungsprotokoll speichern und zum Lohnkonto legen.",
+        ]
     for n in dict.fromkeys(notes):
         lines += ["", f"Hinweis: {n}"]
     lines += [
@@ -908,7 +931,9 @@ def main(argv: list[str]) -> int:
         name = label.replace(", ", "-").replace(". Quartal", "Q").replace(" (Jahr)", "")
         folder = lk.year_folder(target, filing[0])
         folder.mkdir(parents=True, exist_ok=True)
-        aid = folder / f"{name}_ausfuellhilfe.md"
+        akte = lohnakte.lohnakte_of_belege(target)
+        share = lohnakte.personalnummer_of_belege(target) if akte else ""
+        aid = folder / (f"{name}_anteil.md" if share else f"{name}_ausfuellhilfe.md")
         aid.write_text(
             fill_aid(
                 data,
@@ -923,10 +948,18 @@ def main(argv: list[str]) -> int:
                     for y in sorted({r["abr_jahr"] for r in all_rows
                                      if (int(r["anm_jahr"]), int(r["anm_ztr"])) == filing})
                 },
+                share=share,
             )
             + origin
         )
         written.append(aid)
+        if akte:
+            import lohnanmeldung  # late import, lohnanmeldung uses fill_aid
+
+            path, problems = lohnanmeldung.write_aid(akte, filing)
+            written.append(path)
+            for problem in problems:
+                print(f"Hinweis zur Anmeldung {label}: {problem}")
     if not draft:
         for y in years:
             mpath, jpath = (

@@ -1,8 +1,8 @@
-# Angaben
+# Angaben dieser Person
 
 Die Eingaben der Lohnabrechnung liegen auf zwei Ebenen ([Entscheidung 0010](https://github.com/schwarm-buerokratie/wissensbasis/blob/main/entscheidungen/0010-angaben-mit-gueltigkeit.md), Felder in `module/lohnsteuer-anmeldung/rechner.md`):
 
-- `stammdaten.yaml`: alles, was ab einem Monat gilt, bis sich etwas ändert. Eine Änderung ist ein neuer Stand mit `ab` und `beleg`, alte Stände bleiben stehen.
+- `stammdaten.yaml`: alles zur Person, was ab einem Monat gilt, bis sich etwas ändert. Eine Änderung ist ein neuer Stand mit `ab` und `beleg`, alte Stände bleiben stehen.
 - `JJJJ-MM.yaml`: nur, was diesen Monat betrifft. Meist reichen zwei Zeilen:
 
 ```yaml
@@ -17,11 +17,13 @@ zahltag: 2027-02-26
 Den zusammengeführten Stand eines Monats zeigen, mit Herkunft je Feld:
 
 ```bash
-uv run werkzeuge/lohnangaben.py <akte>/angaben JJJJ-MM
+uv run werkzeuge/lohnangaben.py <akte>/personen/<nr>/angaben JJJJ-MM
 ```
 
 Belege für einen Monat erzeugen, aus dem Repository heraus:
 
 ```bash
-uv run werkzeuge/lohnbelege.py <akte>/angaben/JJJJ-MM.yaml <akte>/belege/JJJJ
+uv run werkzeuge/lohnbelege.py <akte>/personen/<nr>/angaben/JJJJ-MM.yaml <akte>/personen/<nr>/belege/JJJJ
 ```
+
+Die Ausfüllhilfe der Lohnsteuer-Anmeldung mit allen Personen entsteht dabei unter `<akte>/belege/JJJJ/`; neu erzeugen mit `uv run werkzeuge/lohnanmeldung.py <akte> JJJJ-MM`.

@@ -4,7 +4,7 @@ Dieses Repository ist öffentlich. Es enthält allgemeingültiges Wissen über V
 
 ## Bevor du mit einem Vorgang anfängst
 
-1. **Fallakte klären.** Frag die Person, wo die Fallakte für diesen Vorgang liegt oder liegen soll. `uv run werkzeuge/akte.py ort` zeigt den Aktenort (Standard: `../akten/`, neben diesem Repository; die Person kann einen anderen wählen), `liste` die vorhandenen Akten. Gibt es noch keine, leg sie an: `uv run werkzeuge/akte.py neu <modul-id> <kurzname>`. Siehe [Entscheidung 0003](entscheidungen/0003-modul-und-fallakte.md). Nennt `akte.yaml` unter `betrieb:` weitere Unterlagen der Person, lies sie, bevor du etwas empfiehlst ([Entscheidung 0009](entscheidungen/0009-akte-und-betrieb.md)).
+1. **Fallakte klären.** Frag die Person, wo die Fallakte für diesen Vorgang liegt oder liegen soll. `uv run werkzeuge/akte.py ort` zeigt den Aktenort (Standard: `../akten/`, neben diesem Repository; die Person kann einen anderen wählen), `liste` die vorhandenen Akten. Gibt es noch keine, leg sie an: `uv run werkzeuge/akte.py neu <modul-id> <kurzname>`, für Lohnmodule die Lohnakte des Arbeitgebers mit `uv run werkzeuge/akte.py neu lohn <kurzname>` und je Person `akte.py person <akte>` ([Entscheidung 0014](entscheidungen/0014-lohnakte-je-arbeitgeber.md)). Siehe [Entscheidung 0003](entscheidungen/0003-modul-und-fallakte.md). Nennt `akte.yaml` unter `betrieb:` weitere Unterlagen der Person, lies sie, bevor du etwas empfiehlst ([Entscheidung 0009](entscheidungen/0009-akte-und-betrieb.md)).
 2. **Modul lesen.** `module/<id>/SKILL.md` beschreibt den Ablauf.
 
 ## Wenn du ein Modul baust
