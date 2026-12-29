@@ -12,10 +12,15 @@ import subprocess
 import sys
 import threading
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "skills/schwarm/scripts"))
+import melden  # noqa: E402
+
 MODULE = "lohnsteuer-anmeldung"
 EXAMPLE = ROOT / "module" / MODULE / "beispiel-abrechnung.yaml"
 
@@ -68,6 +73,7 @@ def env(tmp_path, release):
         "quelle": f"http://127.0.0.1:{server.server_port}/",
         "daten": str(tmp_path / "daten"),
         "akten": str(tmp_path / "akten"),
+        "browser": "aus",
     }
     (skill / "scripts/einstellungen.json").write_text(json.dumps(settings))
 
@@ -96,7 +102,9 @@ def test_status_is_small(release):
 def test_skill_archive_is_complete(release, tmp_path):
     shutil.unpack_archive(release / "schwarm-skill.zip", tmp_path)
     files = {p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*") if p.is_file()}
-    assert {"schwarm/SKILL.md", "schwarm/scripts/schwarm.py", "schwarm/references/akte.md", "schwarm/LICENSE"} == files
+    assert {"schwarm/SKILL.md", "schwarm/scripts/schwarm.py",
+        "schwarm/scripts/melden.py",
+        "schwarm/references/melden.md", "schwarm/references/akte.md", "schwarm/LICENSE"} == files
 
 
 def test_find_load_calculate(env):
@@ -205,6 +213,113 @@ def test_unknown_names(env):
     env("laden", MODULE)
     assert env("werkzeug", "../akte")[0] == 1
     assert env("quatsch")[0] == 2
+
+
+REPORT = """# Stolperstein: Frage zur Krankenversicherung unklar
+
+## Modul
+
+lohnsteuer-anmeldung
+
+## Wo hat es gehakt?
+
+{was}
+
+## Was hätte geholfen?
+
+Ein Beispiel & ein Bild.
+
+## Umgebung
+
+Module 0.1.0, macOS
+"""
+
+
+def report(tmp_path, was):
+    path = tmp_path / "meldung.md"
+    path.write_text(REPORT.format(was=was), encoding="utf-8")
+    return path
+
+
+def test_report_opens_prefilled_form(env, tmp_path):
+    code, out = env("melden", report(tmp_path, "Der Begriff war unklar."))
+    assert code == 0, out
+    url = next(line for line in out.splitlines() if line.startswith("https://"))
+    query = parse_qs(urlparse(url).query)
+    assert query["template"] == ["stolperstein.yml"] and query["was"] == ["Der Begriff war unklar."]
+    assert query["hilfe"] == ["Ein Beispiel & ein Bild."] and "labels" not in query
+
+
+@pytest.mark.parametrize(
+    "was",
+    [
+        "Meine ID 12 345 678 911 ging nicht.",
+        "DE12 3456 7890 1234 5678 90",
+        "Steuernummer 201/123/12345",
+        "schreib an max@example.org",
+        "Tel. 0351 1234567",
+        "Datei /Users/maxmuster/akte",
+        "Frau Musterfrau kam nicht weiter",
+        "bei 6.543 Euro Lohn",
+        "bei 6543 Euro Lohn",
+    ],
+)
+def test_report_with_personal_data_stays_here(env, tmp_path, was):
+    person = tmp_path / "akten/lohn/x/personen/1/angaben"
+    person.mkdir(parents=True)
+    (person / "stammdaten.yaml").write_text(
+        "staende:\n  - ab: 2027-01\n    arbeitnehmer:\n      nachname: Musterfrau  # x\n    bruttolohn_monat: 6543\n"
+    )
+    path = report(tmp_path, was)
+    code, out = env("melden", path)
+    assert code == 1 and "FUND  Zeile 9" in out and "https://github" not in out
+    assert was not in out and "Musterfrau" not in out and "6543" not in out
+    code, out = env("melden", path, "--trotzdem")
+    assert code == 0 and "https://github" in out
+
+
+def test_report_placeholders_and_hints_do_not_stop(env, tmp_path):
+    code, out = env("melden", report(tmp_path, "Mit ID 00000000000 und 952,83 € am 10.02.2027."))
+    assert code == 0 and "HINWEIS  Zeile 9: Betrag mit Cent" in out
+
+
+def test_report_template_must_be_filled(env):
+    for kind in ("stolperstein", "fehler"):
+        _, out = env("melden", kind)
+        path = out.splitlines()[0].removeprefix("Vorlage: ")
+        code, out = env("melden", path)
+        assert code == 1 and "Noch auszufüllen: Titel, Modul" in out
+
+
+def test_report_works_without_loaded_module_and_too_long_is_refused(env, tmp_path):
+    env.go_offline()
+    assert env("melden", report(tmp_path, "Laden ging nicht."))[0] == 0
+    code, out = env("melden", report(tmp_path, "zu lang " * 2000))
+    assert code == 1 and "zu lang" in out
+
+
+def test_form_fields_match_issue_templates():
+    folder = ROOT.parent / ".github/.github/ISSUE_TEMPLATE"
+    if not folder.is_dir():
+        pytest.skip("Repository .github liegt nicht daneben")
+    for kind, fields in melden.KINDS.items():
+        form = yaml.safe_load((folder / f"{kind}.yml").read_text(encoding="utf-8"))
+        ids = {f["id"]: f for f in form["body"] if "id" in f}
+        assert set(fields.values()) == set(ids) - {"geprueft"}
+        assert {h: i for h, i in fields.items()} == {ids[i]["attributes"]["label"]: i for i in fields.values()}
+        required = {i for i in fields.values() if ids[i].get("validations", {}).get("required")}
+        assert required == {i for h, i in fields.items() if h not in melden.OPTIONAL}
+
+
+def test_skill_versions_agree_and_newer_skill_is_announced(env):
+    skill = yaml.safe_load((ROOT / "skills/schwarm/SKILL.md").read_text(encoding="utf-8").split("---")[1])
+    source = (ROOT / "skills/schwarm/scripts/schwarm.py").read_text(encoding="utf-8")
+    assert f'VERSION = "{skill["metadata"]["version"]}"' in source
+    env("laden", MODULE)
+    assert "Für den Skill selbst" not in env("stand", "--jetzt")[1]
+    path = env.source / "status.json"
+    path.write_text(json.dumps(json.loads(path.read_text(encoding="utf-8")) | {"skill": "9.0.0"}))
+    assert "Für den Skill selbst gibt es Version 9.0.0" in env("stand", "--jetzt")[1]
 
 
 if __name__ == "__main__":

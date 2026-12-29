@@ -105,7 +105,7 @@ Zum Start werden nur Agenten-Programme unterstützt, die Skripte lokal ausführe
 
 - Welche Freigaben verlangen die Agenten-Programme für Download, Start und Schreiben in die Akte?
 - Eine Prüfsumme erkennt beschädigte Downloads, aber kein übernommenes GitHub-Konto. Brauchen wir Signaturen?
-- Wie erfährt die Person von einer neuen Fassung des Skills selbst?
+- Wie erreicht jemand ohne GitHub-Konto die Modulpatin?
 - Wo liegt die Statusdatei, und wer gibt Versionen und Warnungen frei?
 
 ## Technischer Aufbau
@@ -130,13 +130,13 @@ Der Agent ruft `uv run <skill-ordner>/scripts/schwarm.py <befehl>` auf. Es läuf
 
 | Befehl (Arbeitsname) | Aufgabe | Stand |
 |---|---|---|
-| `finden` | Verzeichnis der Module mit Zielgruppe und Reifegrad | fehlt |
-| `laden` | Modul in freigegebener Version holen | fehlt |
-| `stand` | Version, Warnungen, Rechtsstand | fehlt |
+| `finden` | Verzeichnis der Module mit Zielgruppe und Reifegrad | im Skill |
+| `laden` | Modul in freigegebener Version holen | im Skill |
+| `stand` | Version, Warnungen, Rechtsstand | im Skill |
 | `regeln` | Regeln, offene Fragen und Lücken für diesen Fall | `regeln_fuer_fall.py` |
 | `akte` | anlegen, finden, sichern | `akte.py`, `akte_sichern.py` |
 | `rechnen` | rechnen und Belege erzeugen | Lohnwerkzeuge |
-| `melden` | Meldung vorbereiten und auf Personendaten prüfen | fehlt, Suchmuster in `pruefen.py` |
+| `melden` | Meldung vorbereiten und auf Personendaten prüfen | im Skill ab 0.2.0 |
 
 Welches Skript ein Befehl startet, steht in einer Datei im geladenen Paket. Neue Rechner brauchen so kein Update des Skills. Das Startskript nutzt nur die Standardbibliothek von Python. Ob `uv` da ist, prüft der Agent zuerst und hilft sonst bei der Einrichtung.
 

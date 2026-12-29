@@ -1,0 +1,144 @@
+"""Prepare a report for the project without personal data. Standard library only.
+
+A report is a Markdown file with fixed headings. It is checked for patterns of
+personal data and for values from the person's own case files, then handed to
+the browser as a filled GitHub form. Only a human can submit that form.
+Findings name the kind and the line, never the value.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from urllib.parse import urlencode
+
+REPOSITORY = "https://github.com/schwarm-buerokratie/wissensbasis"
+MAX_URL = 7000  # GitHub answers longer addresses with an error
+
+# heading in the file -> field id of the issue form (.github, ISSUE_TEMPLATE)
+KINDS = {
+    "stolperstein": {
+        "Modul": "modul",
+        "Wo hat es gehakt?": "was",
+        "Was hätte geholfen?": "hilfe",
+        "Umgebung": "umgebung",
+    },
+    "fehler": {
+        "Modul": "modul",
+        "Was ist passiert?": "was",
+        "Was wäre richtig gewesen, und woher weißt du das?": "erwartet",
+        "Kleinster Fall mit ausgedachten Werten": "nachbau",
+        "Umgebung": "umgebung",
+    },
+}
+OPTIONAL = {"Was hätte geholfen?", "Umgebung"}
+
+# same patterns as PERSONAL_PATTERNS in werkzeuge/pruefen.py, plus contact data
+PATTERNS = {
+    "Steuer-ID": re.compile(r"(?<![\w/])\d{2} ?\d{3} ?\d{3} ?\d{3}(?![\w/])"),
+    "IBAN": re.compile(r"\b[A-Z]{2}\d{2}(?: ?\d{4}){4,7}(?: ?\d{1,3})?\b"),
+    "Steuernummer": re.compile(r"\b\d{2,3}/\d{3}/\d{4,5}\b"),
+    "Versicherungsnummer": re.compile(r"\b\d{2}/\d{2}/\d\.\d{6}\.\d\b|\b\d{2} ?\d{6} ?[A-Z] ?\d{3}\b"),
+    "E-Mail-Adresse": re.compile(r"[\w.+-]+@[\w-]+\.\w{2,}"),
+    "Telefonnummer": re.compile(r"(?<![\w/])(?:\+49|0)[1-9]\d{1,4}[ /-]?\d{5,}\b"),
+    "Ordner mit Benutzernamen": re.compile(r"/(?:Users|home)/[^/\s]+|[A-Z]:\\Users\\[^\\\s]+"),
+}
+# worth a look, but often harmless
+HINTS = {
+    "genaues Datum": re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.\d{4}\b"),
+    "Betrag mit Cent": re.compile(r"\d[.,]\d{2} ?(?:€|Euro\b|EUR\b)"),
+}
+CASE_LINE = re.compile(r"^[ \t]*(?:- )?(\w+):[ \t]+([^#\n]+)", re.M)
+CASE_TEXT = {
+    "name", "vorname", "nachname", "strasse", "plz", "ort", "finanzamt",
+    "steuernummer", "steuer_id", "geburtsdatum", "iban", "versicherungsnummer",
+}  # fmt: skip
+CASE_MONEY = re.compile(r"lohn|beitrag|zuschuss|tantieme|vorjahr|betrag")
+
+
+class ReportError(Exception):
+    """The report cannot be used yet; the message says what to change."""
+
+
+def template(kind: str, version: str | None, system: str) -> str:
+    lines = [f"# {kind.capitalize()}: <kurzer Titel>", ""]
+    for heading in KINDS[kind]:
+        lines += [f"## {heading}", ""]
+        if heading == "Umgebung":
+            lines += [f"Module {version or 'nicht geladen'}, {system}, <Agenten-Programm und Modell>", ""]
+        else:
+            lines += ["<ausfüllen>", ""]
+    return "\n".join(lines)
+
+
+def parse(text: str) -> tuple[str, str, dict[str, str]]:
+    """Kind, title and the sections by heading."""
+    first = re.match(r"\s*# (\w+): *(.+)", text)
+    if not first or first[1].lower() not in KINDS:
+        raise ReportError("Die erste Zeile muss '# Stolperstein: Titel' oder '# Fehler: Titel' heißen.")
+    kind, title = first[1].lower(), first[2].strip()
+    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    sections = {h.strip(): body.strip() for h, body in zip(parts[1::2], parts[2::2])}
+    unknown = [h for h in sections if h not in KINDS[kind]]
+    if unknown:
+        raise ReportError(f"Unbekannte Überschrift: {', '.join(unknown)}. Erlaubt: {', '.join(KINDS[kind])}")
+    empty = [h for h in KINDS[kind] if h not in OPTIONAL and sections.get(h, "") in ("", "<ausfüllen>")]
+    if empty or "<" in title:
+        raise ReportError(f"Noch auszufüllen: {', '.join((['Titel'] if '<' in title else []) + empty)}")
+    return kind, title, {h: b for h, b in sections.items() if b and b != "<ausfüllen>"}
+
+
+def case_values(folder: Path | None) -> dict[str, set[str]]:
+    """Values of the person's case files that must not appear, by field name."""
+    values: dict[str, set[str]] = {}
+    if not folder or not folder.is_dir():
+        return values
+    for path in folder.rglob("*.yaml"):
+        for key, raw in CASE_LINE.findall(path.read_text(encoding="utf-8", errors="replace")):
+            value = raw.strip().strip("\"'")
+            if key in CASE_TEXT and len(value) >= 3 and value != "null" and not re.fullmatch(r"[0/ -]+", value):
+                values.setdefault(key, set()).add(value)
+            elif CASE_MONEY.search(key) and re.fullmatch(r"\d{3,}(\.\d+)?", value):
+                values.setdefault(key, set()).update(money_forms(float(value)))
+    return values
+
+
+def money_forms(amount: float) -> set[str]:
+    whole = int(amount)
+    grouped = f"{whole:,}".replace(",", ".")
+    if amount == whole:
+        return {str(whole), grouped}
+    cents = f"{amount:.2f}"[-2:]
+    return {f"{whole}.{cents}", f"{whole},{cents}", f"{grouped},{cents}"}
+
+
+def check(text: str, folder: Path | None) -> tuple[list[str], list[str]]:
+    """(findings, hints), each with the line number and without the value."""
+    findings, hints = [], []
+    known = case_values(folder)
+    for number, line in enumerate(text.splitlines(), 1):
+        for label, pattern in PATTERNS.items():
+            if any(looks_real(m[0]) for m in pattern.finditer(line)):
+                findings.append(f"Zeile {number}: sieht aus wie {label}")
+        for key, values in known.items():
+            if any(re.search(rf"(?<!\w){re.escape(v)}(?!\w)", line, re.I) for v in values):
+                findings.append(f"Zeile {number}: enthält einen Wert aus deiner Akte (Feld {key})")
+        for label, pattern in HINTS.items():
+            if pattern.search(line):
+                hints.append(f"Zeile {number}: {label}")
+    return findings, hints
+
+
+def looks_real(match: str) -> bool:
+    """Trailing zeros mark a placeholder, as in werkzeuge/pruefen.py."""
+    digits = re.sub(r"\D", "", match)
+    return len(digits) < 5 or digits[-5:] != "00000"
+
+
+def form_url(kind: str, title: str, sections: dict[str, str]) -> str:
+    query = {"template": f"{kind}.yml", "title": f"[{kind.capitalize()}] {title}"}
+    query |= {KINDS[kind][heading]: body for heading, body in sections.items()}
+    url = f"{REPOSITORY}/issues/new?{urlencode(query)}"
+    if len(url) > MAX_URL:
+        raise ReportError("Die Meldung ist zu lang für das Formular. Kürze sie auf das Wesentliche.")
+    return url

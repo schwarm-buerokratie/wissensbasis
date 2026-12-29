@@ -1,6 +1,6 @@
 # Installation
 
-*Testversion 0.1.0. Sie enthält ein Modul, die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/) für den eigenen Geschäftsführer einer GmbH oder UG, Reifegrad 1 von 3 und nicht fachlich begleitet. Probier sie zuerst mit ausgedachten Zahlen aus.*
+*Testversion. Sie enthält ein Modul, die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/) für den eigenen Geschäftsführer einer GmbH oder UG, Reifegrad 1 von 3 und nicht fachlich begleitet. Probier sie zuerst mit ausgedachten Zahlen aus.*
 
 Du brauchst ein Agenten-Programm und [uv](https://docs.astral.sh/uv/getting-started/installation/). Dieses Repository musst du nicht klonen.
 
@@ -53,10 +53,12 @@ Getestet am 29.12.2026 auf macOS mit Claude Code 2.1.357, Codex CLI 0.180.0 und 
 
 ## Aktualisieren und entfernen
 
-Gibt es eine neue Version der Module, sagt es dir der Agent und fragt, ob er aktualisieren soll. Den Skill selbst aktualisierst du, indem du Schritt 1 wiederholst.
+Gibt es eine neue Version der Module, sagt es dir der Agent und fragt, ob er aktualisieren soll. Auch eine neue Fassung des Skills selbst meldet er (ab 0.2.0). Den Skill aktualisierst du, indem du Schritt 1 wiederholst.
 
 Zum Entfernen löschst du den Ordner `schwarm` im Skill-Ordner und die geladenen Module unter `~/.local/share/schwarm-buerokratie` (Windows: `%LOCALAPPDATA%\schwarm-buerokratie`). Deine Akten liegen an dem Ort, den du gewählt hast, und bleiben erhalten.
 
 ## Rückmeldung
 
-Etwas hakt oder ist unverständlich? Schreib ein [Issue](https://github.com/schwarm-buerokratie/wissensbasis/issues/new/choose), bitte ohne Namen, Kennnummern und echte Beträge.
+Etwas hakt oder ist unverständlich? Sag deinem Agenten: „Melde das der Schwarm-Bürokratie.“ Er schreibt den Text ohne Personendaten und zeigt ihn dir. Nach deinem Ja prüft ihn das Skript auf Kennnummern und Angaben aus deiner Akte und öffnet das ausgefüllte Formular bei GitHub. Abschicken klickst du selbst, dafür brauchst du ein GitHub-Konto. Dein GitHub-Name steht dann öffentlich neben der Meldung.
+
+Du kannst auch direkt ein [Issue](https://github.com/schwarm-buerokratie/wissensbasis/issues/new/choose) schreiben, bitte ohne Namen, Kennnummern und echte Beträge.

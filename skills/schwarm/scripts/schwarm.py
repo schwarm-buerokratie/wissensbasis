@@ -12,6 +12,8 @@ Usage: uv run <skill>/scripts/schwarm.py <befehl>
   regeln <modul> [<angaben>]      Regeln, offene Fragen und Lücken für den Fall
   rechnen <modul> <datei.yaml>    Beträge berechnen
   akte ort|liste|neu|person ...   Akten der Person
+  melden stolperstein|fehler      Vorlage für eine Meldung ans Projekt anlegen
+  melden <datei> [--trotzdem]     prüfen und als Formular im Browser öffnen
   werkzeug <name> ...             jedes andere Werkzeug des Pakets
 
 Standard library only. The logic lives in functions that return plain data; the
@@ -28,6 +30,7 @@ import hashlib
 import io
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -35,9 +38,13 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+import webbrowser
 import zipfile
 from pathlib import Path
 
+import melden
+
+VERSION = "0.2.0"  # of this skill, as in SKILL.md
 SCRIPT = Path(__file__).resolve()
 DEFAULT_SOURCE = "https://github.com/schwarm-buerokratie/wissensbasis/releases/latest/download/"
 CHECK_INTERVAL = dt.timedelta(days=1)
@@ -219,6 +226,7 @@ def state(module: str | None = None, force: bool = False) -> dict:
         "aktuell": active == status["version"],
         "aenderungen": status.get("aenderungen", []) if active and active != status["version"] else [],
         "module": modules,
+        "skill": status.get("skill", VERSION),
         "hinweis": note,
     }
 
@@ -264,6 +272,10 @@ def quote(path: Path) -> str:
     return f'"{path}"' if " " in str(path) else str(path)
 
 
+def version_key(version: str) -> list[int]:
+    return [int(n) for n in re.findall(r"\d+", version)[:3]]
+
+
 def call(rest: str) -> str:
     return f"uv run {quote(SCRIPT)} {rest}"
 
@@ -271,6 +283,11 @@ def call(rest: str) -> str:
 def print_state(info: dict) -> None:
     if info["hinweis"]:
         print(f"HINWEIS  {info['hinweis']}")
+    if version_key(info["skill"]) > version_key(VERSION):
+        print(
+            f"HINWEIS  Für den Skill selbst gibt es Version {info['skill']}, installiert ist {VERSION}. Sag der "
+            "Person, wie sie ihn aktualisiert: https://github.com/schwarm-buerokratie/wissensbasis/blob/main/INSTALLATION.md"
+        )
     for entry in info["module"]:
         if info["geladen"] is None:
             print(f"--   {entry['id']}: nicht geladen, freigegeben ist {info['neueste']}")
@@ -306,6 +323,46 @@ def cmd_load(module: str) -> int:
     print(f"Anleitung: {skill}")
     print(f"Befehle der Form 'uv run werkzeuge/NAME.py ...' darin rufst du so auf: {call('werkzeug NAME ...')}")
     print(f"Nächster Schritt: Antworten in eine Datei schreiben und prüfen, ob der Fall passt: {call(f'regeln {module} <angaben.yaml>')}")
+    return 0
+
+
+def cmd_new_report(kind: str) -> int:
+    folder = data_dir() / "meldungen"
+    folder.mkdir(parents=True, exist_ok=True)
+    stem = f"{dt.date.today().isoformat()}-{kind}"
+    path = next(p for n in range(1, 1000) if not (p := folder / f"{stem}-{n}.md").exists())
+    path.write_text(melden.template(kind, active_version(), platform.system()), encoding="utf-8")
+    print(f"Vorlage: {path}")
+    print("Füll sie aus, ohne Namen, Kennnummern und echte Beträge. Ein Fehler wird mit ausgedachten Werten nachgebaut.")
+    print(f"Nächster Schritt: Text der Person vollständig zeigen, nach ihrem Ja: {call(f'melden {quote(path)}')}")
+    return 0
+
+
+def cmd_report(file: str, despite: bool) -> int:
+    path = Path(file)
+    if not path.is_file():
+        raise SchwarmError(f"Datei nicht gefunden: {file}. Vorlage anlegen: {call('melden stolperstein|fehler')}")
+    text = path.read_text(encoding="utf-8")
+    try:
+        url = melden.form_url(*melden.parse(text))
+    except melden.ReportError as error:
+        raise SchwarmError(str(error)) from error
+    findings, hints = melden.check(text, akten_dir())
+    for hint in hints:
+        print(f"HINWEIS  {hint}. Ist es ausgedacht oder unverfänglich?")
+    for finding in findings:
+        print(f"FUND  {finding}")
+    if findings and not despite:
+        print("Nichts geöffnet. Ändere die Stellen. Ist ein Fund harmlos, etwa weil der Wert ausgedacht ist, und")
+        print(f"die Person bestätigt das ausdrücklich: {call(f'melden {quote(path)} --trotzdem')}")
+        return 1
+    if SETTINGS.get("browser") == "aus" or not webbrowser.open(url):
+        print(f"Kein Browser geöffnet. Die Person öffnet diese Adresse selbst:\n{url}")
+    else:
+        print("OK   Formular im Browser geöffnet, noch nichts abgeschickt.")
+    print("Sag der Person: Lies den Text im Formular und schick ihn selbst ab. Dein GitHub-Name steht dann öffentlich")
+    print("daneben, und was einmal dort steht, lässt sich nicht vollständig zurückholen.")
+    print(f"Ohne GitHub-Konto oder ohne eigenen Namen: Die Modulpatin kann die Datei einreichen: {path}")
     return 0
 
 
@@ -352,6 +409,10 @@ def main(argv: list[str]) -> int:
                 print("Noch kein Aktenort gewählt.")
                 return 0
             return run_tool("akte", rest)
+        case ["melden", kind] if kind in melden.KINDS:
+            return cmd_new_report(kind)
+        case ["melden", file] | ["melden", file, "--trotzdem"]:
+            return cmd_report(file, despite=argv[-1] == "--trotzdem")
         case ["werkzeug", name, *rest]:
             return run_tool(name, rest)
     print(__doc__)

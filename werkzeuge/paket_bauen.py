@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import zipfile
 from pathlib import Path
@@ -86,6 +87,7 @@ def main() -> int:
 
     status = {
         "version": args.version,
+        "skill": re.search(r'version: "([\d.]+)"', (ROOT / "skills/schwarm/SKILL.md").read_text(encoding="utf-8"))[1],
         "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
         "aenderungen": args.aenderung,
         "module": entries,

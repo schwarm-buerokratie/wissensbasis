@@ -4,7 +4,7 @@ description: Lohnsteuer berechnen und die Lohnsteuer-Anmeldung vorbereiten (GmbH
 license: AGPL-3.0
 compatibility: Braucht uv und Netzzugriff zum Laden. Skripte laufen auf dem Rechner der Person.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Schwarm-Bürokratie
@@ -29,6 +29,8 @@ Fehlt `uv`, hilf bei der Installation (https://docs.astral.sh/uv/). Verlangt dei
 4. `regeln <modul> <angaben.yaml>` prüft, ob der Fall passt. Lege dafür eine Datei mit den Antworten an, Feldnamen wie in `fragen.md` des Moduls. Endet eine Weiche mit nein, erkläre den Grund und hör auf. Rechne dann nichts.
 5. Passt der Fall, leg mit der Person eine Akte an: [references/akte.md](references/akte.md).
 6. `rechnen <modul> <datei.yaml>` berechnet die Beträge.
+
+Hakt etwas, ist etwas unverständlich oder stimmt ein Ergebnis nicht, biete eine Meldung ans Projekt an: [references/melden.md](references/melden.md). Frag nicht ohne Anlass danach.
 
 `stand` zeigt, ob es eine neue Version gibt. Aktualisiere nur, wenn die Person zustimmt.
 
