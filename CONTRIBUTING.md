@@ -30,6 +30,8 @@ Ausgedachte Testfälle zeigen, ob ein Modul in sich stimmt. Ob es so rechnet wie
 
 Namen, Kennnummern und echte Beträge stehen nie im Repository. Dein Agent sagt dir vorher, welches Restrisiko bleibt, und zeigt dir den Text, bevor etwas rausgeht. Wenn dein GitHub-Name nicht neben dem Beitrag stehen soll, reicht ihn die Modulpatin für dich ein.
 
+Mit dem Skill `schwarm` (ab 0.2.0) bereitet dein Agent Stufe 1 und 2 vor und öffnet das ausgefüllte Formular. Wer einen eingereichten Fall übernimmt, speichert den Block in einer Datei und prüft ihn mit `uv run werkzeuge/beitrag_pruefen.py module/<id> <datei.md>`. Bei einem Ablauf ergänzt das Projekt danach die erwarteten Beträge und lässt ihn mit `werkzeuge/szenarien.py` laufen.
+
 ## Textänderungen vorschlagen
 
 Wenn du einen Text konkret verbessern willst:

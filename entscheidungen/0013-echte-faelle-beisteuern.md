@@ -88,6 +88,15 @@ Das dritte ist die Rückrechnung vom April 2023 für Januar bis März. Die Kanzl
 
 Der Fall von 2026 steht verfremdet im Katalog (`pkv-nachgemeldet-rueckrechnung-2026`), mit Zustimmung der Patin nach Abschnitt 5. Gehalt und Beitrag sind nicht nur gerundet, sondern durch andere runde Werte ersetzt, weil die gerundeten noch nah an den echten lagen. Die erwarteten Beträge kommen von der BMF-Schnittstelle. `pruefen.py` lässt `ausgedacht: false` jetzt nur mit `herkunft: verfremdet` und `zugestimmt: true` zu und weist Tagesdaten, Cent-Beträge in den Schritten und ungerundete Geldwerte zurück. Erfahrung daraus: Runden allein reicht nicht immer, der Agent soll zeigen, wie nah die Werte am echten Fall liegen, und andere anbieten.
 
+## Nachtrag: Beisteuern mit dem Skill (29.12.2026)
+
+Der Skill `schwarm` bereitet ab 0.2.0 Stufe 1 (`melden ergebnis`) und Stufe 2 (`melden ablauf`) vor, prüft mit `werkzeuge/beitrag_pruefen.py` und öffnet ein ausgefülltes Formular. Absenden muss die Person. Zwei Punkte weichen von oben ab:
+
+- **Beträge ergänzt das Projekt.** Nach Abschnitt 4 fragt der Agent der Person sie beim BMF ab. Im Skill lässt er sie weg, und Beträge mit Cent werden abgelehnt. So kann kein echtes Ergebnis hineingeraten, und die Person braucht das Ablaufwerkzeug nicht.
+- **Ein Issue statt eines Pull Requests.** Dafür muss niemand klonen. Der GitHub-Name steht auch dort daneben.
+
+Aus der Erfahrung mit dem ersten Fall prüft das Skript außerdem, ob ein ersetzter Betrag weniger als 5 % vom Wert desselben Felds in der Akte entfernt ist.
+
 ## Nicht entschieden
 
 - Ob ein verfremdetes Szenario ein ausgedachtes mit gleichen Klassen ersetzt oder daneben steht.

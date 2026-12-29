@@ -30,7 +30,7 @@ Fehlt `uv`, hilf bei der Installation (https://docs.astral.sh/uv/). Verlangt dei
 5. Passt der Fall, leg mit der Person eine Akte an: [references/akte.md](references/akte.md).
 6. `rechnen <modul> <datei.yaml>` berechnet die Beträge.
 
-Hakt etwas, ist etwas unverständlich oder stimmt ein Ergebnis nicht, biete eine Meldung ans Projekt an: [references/melden.md](references/melden.md). Frag nicht ohne Anlass danach.
+Hakt etwas, ist etwas unverständlich oder stimmt ein Ergebnis nicht, biete eine Meldung ans Projekt an: [references/melden.md](references/melden.md). Ist eine Vorjahresprobe fertig oder der Ablauf ungewöhnlich, kann die Person ihren Fall beisteuern: [references/fall.md](references/fall.md). Frag nicht ohne Anlass danach.
 
 `stand` zeigt, ob es eine neue Version gibt. Aktualisiere nur, wenn die Person zustimmt.
 

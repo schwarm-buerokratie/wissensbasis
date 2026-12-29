@@ -104,7 +104,7 @@ def test_skill_archive_is_complete(release, tmp_path):
     files = {p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*") if p.is_file()}
     assert {"schwarm/SKILL.md", "schwarm/scripts/schwarm.py",
         "schwarm/scripts/melden.py",
-        "schwarm/references/melden.md", "schwarm/references/akte.md", "schwarm/LICENSE"} == files
+        "schwarm/references/melden.md", "schwarm/references/fall.md", "schwarm/references/akte.md", "schwarm/LICENSE"} == files
 
 
 def test_find_load_calculate(env):
@@ -298,12 +298,134 @@ def test_report_works_without_loaded_module_and_too_long_is_refused(env, tmp_pat
     assert code == 1 and "zu lang" in out
 
 
+PROPOSAL = """# Vorschlag für module/<id>/abdeckung.md
+id: probe-2026-NN
+jahr: 2026
+art: vorjahresprobe
+quelle_ergebnis: lohnprogramm
+merkmale:
+  steuerklasse: 1
+  kirchensteuer: nein
+ergebnis:
+  gleich: 3
+  abweichung_erklaert: 0
+  offen: 0
+  nicht_abgedeckt: 0
+eingaben_aus_ergebnis: []
+luecken: []
+zugestimmt: false
+"""
+COURSE = """id: gehalt-rueckwirkend
+ausgedacht: false
+herkunft: verfremdet
+zugestimmt: true
+zone: innen
+ablauf:
+- stand: {ab: 2026-01, beleg: Vertrag, bruttolohn_monat: 5000, steuerklasse: 1}
+- {buchen: 2026-01..2026-03}
+erwartet:
+  differenz_in_anmeldung: 2026-04
+notiz: Reihenfolge echt, Beträge ersetzt"""
+
+
+def new_case(env, *args):
+    code, out = env("melden", *args)
+    assert code == 0 and "Restrisiko" in out, out
+    path = Path(out.splitlines()[0].removeprefix("Vorlage: "))
+    text = path.read_text(encoding="utf-8").replace("<kurzer Titel>", "Ein Fall")
+    path.write_text(text.replace("## Modul\n\n<ausfüllen>", f"## Modul\n\n{MODULE}"), encoding="utf-8")
+    return path
+
+
+def edit(path, old, new):
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def test_result_needs_consent_then_opens_form(env, tmp_path):
+    env("laden", MODULE)
+    proposal = tmp_path / "abdeckung-vorschlag.yaml"
+    proposal.write_text(PROPOSAL, encoding="utf-8")
+    path = new_case(env, "ergebnis", proposal)
+    code, out = env("melden", path)
+    assert code == 1 and "ohne Zustimmung" in out and "https://github" not in out
+    edit(path, "zugestimmt: false", "zugestimmt: true")
+    code, out = env("melden", path)
+    assert code == 0, out
+    query = parse_qs(urlparse(next(x for x in out.splitlines() if x.startswith("https://"))).query)
+    assert query["template"] == ["fall.yml"] and "gleich: 3" in query["fall"][0] and "notiz" not in query
+    edit(path, "kirchensteuer: nein", "kirchensteuer: rk\n  bundesland: sachsen")
+    edit(path, "luecken: []", "luecken: []\nbruttolohn: 5000")
+    code, out = env("melden", path, "--trotzdem")
+    assert code == 1 and "'rk'" in out and "'bundesland'" in out and "unbekanntes Feld: bruttolohn" in out
+
+
+def test_result_without_proposal_explains(env):
+    code, out = env("melden", "ergebnis")
+    assert code == 1 and "Vorjahresprobe" in out
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("", "", None),
+        ("ab: 2026-01", "ab: 2026-01-15", "Tagesdatum"),
+        ("5000", "5123", "nicht auf 10 € gerundet"),
+        ("herkunft: verfremdet", "herkunft: echt", "nur mit herkunft: verfremdet"),
+        ("ausgedacht: false\nherkunft: verfremdet", "ausgedacht: true", "ausgedacht: false"),
+        ("2026-04\n", "2026-04\n  lohnsteuer: 952.83\n", "Betrag mit Cent"),
+        ("Beträge ersetzt", "Lohnsteuer 952,83", "Betrag mit Cent"),
+        ("ablauf:", "ablauf: [", "YAML nicht lesbar"),
+    ],
+)
+def test_course_must_be_disguised(env, old, new, message):
+    env("laden", MODULE)
+    path = new_case(env, "ablauf")
+    assert "noch auszufüllen" in env("melden", path)[1]
+    edit(path, melden.COURSE, COURSE.replace(old, new) if old else COURSE)
+    code, out = env("melden", path)
+    assert (code, "https://github" in out) == ((0, True) if message is None else (1, False)), out
+    assert message is None or message in out
+
+
+@pytest.mark.parametrize(("real", "stops"), [(5000, True), (4870.55, True), (6200, False)])
+def test_course_close_to_real_amount_is_found(env, tmp_path, real, stops):
+    env("laden", MODULE)
+    person = tmp_path / "akten/lohn/x/personen/1/angaben"
+    person.mkdir(parents=True)
+    (person / "stammdaten.yaml").write_text(f"staende:\n  - ab: 2026-01\n    bruttolohn_monat: {real}\n")
+    path = new_case(env, "ablauf")
+    edit(path, melden.COURSE, COURSE)
+    code, out = env("melden", path)
+    assert code == int(stops) and ("FUND" in out) == stops and str(real) not in out.replace(COURSE, "")[:400]
+
+
+def test_case_needs_a_package_that_can_check(env):
+    env("laden", MODULE)
+    path = new_case(env, "ablauf")
+    (env.data / "versionen/0.1.0/werkzeuge/beitrag_pruefen.py").unlink()
+    code, out = env("melden", path)
+    assert code == 1 and "zu alt" in out
+
+
+def test_accepted_cases_of_the_module_pass_the_check():
+    """The contribution check and pruefen.py agree on what is already in the repository."""
+    sys.path.insert(0, str(ROOT / "werkzeuge"))
+    import beitrag_pruefen
+    from pruefen import BLOCK, Module
+
+    folder = ROOT / "module" / MODULE
+    for kind, body in BLOCK.findall((folder / "abdeckung.md").read_text(encoding="utf-8")):
+        assert beitrag_pruefen.problems(Module(folder), f"```yaml schwarm:{kind}\n{body}```\n") == []
+
+
 def test_form_fields_match_issue_templates():
     folder = ROOT.parent / ".github/.github/ISSUE_TEMPLATE"
     if not folder.is_dir():
         pytest.skip("Repository .github liegt nicht daneben")
     for kind, fields in melden.KINDS.items():
-        form = yaml.safe_load((folder / f"{kind}.yml").read_text(encoding="utf-8"))
+        form = yaml.safe_load((folder / f"{'fall' if kind in melden.CASES else kind}.yml").read_text(encoding="utf-8"))
         ids = {f["id"]: f for f in form["body"] if "id" in f}
         assert set(fields.values()) == set(ids) - {"geprueft"}
         assert {h: i for h, i in fields.items()} == {ids[i]["attributes"]["label"]: i for i in fields.values()}

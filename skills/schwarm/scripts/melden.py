@@ -30,8 +30,44 @@ KINDS = {
         "Kleinster Fall mit ausgedachten Werten": "nachbau",
         "Umgebung": "umgebung",
     },
+    # a real case, levels 1 and 2 of entscheidungen/0013
+    "ergebnis": {
+        "Modul": "modul",
+        "Fall": "fall",
+        "Was ist daran wichtig?": "notiz",
+        "Umgebung": "umgebung",
+    },
+    "ablauf": {
+        "Modul": "modul",
+        "Fall": "fall",
+        "Was ist daran wichtig?": "notiz",
+        "Umgebung": "umgebung",
+    },
 }
-OPTIONAL = {"Was hätte geholfen?", "Umgebung"}
+CASES = {"ergebnis", "ablauf"}
+OPTIONAL = {"Was hätte geholfen?", "Was ist daran wichtig?", "Umgebung"}
+DISCLOSURE = (
+    "Was du teilst, enthält keine Namen, Kennnummern oder echten Beträge. Dass dich jemand daraus wiedererkennt, "
+    "ist sehr unwahrscheinlich. Das Restrisiko liegt bei Menschen, die schon etwas über dich wissen, und bei deinem "
+    "GitHub-Namen, der neben dem Beitrag steht. Wenn du das vermeiden willst, reicht die Modulpatin ihn für dich ein. "
+    "Ein Kirchensteuermerkmal sagt etwas über deine Religion. Was einmal öffentlich steht, lässt sich nicht "
+    "vollständig zurückholen."
+)
+COURSE = """id: <kurzer-name>
+ausgedacht: false
+herkunft: verfremdet
+zugestimmt: false            # true erst nach dem Ja der Person zum fertigen Text
+zone: innen
+ablauf:                      # nur Monate, runde Beträge, die nicht nah an den echten liegen
+- stand: {ab: <JJJJ-MM>, beleg: <woher bekannt>, bruttolohn_monat: <Betrag>, steuerklasse: <Zahl>}
+- {buchen: <JJJJ-MM..JJJJ-MM>}
+- stand: {ab: <JJJJ-MM>, beleg: <was sich geändert hat und wann es bekannt wurde>}
+- {abrechnen: <JJJJ-MM>}
+erwartet:                    # was das Lohnprogramm getan hat, ohne Beträge
+  differenz_in_anmeldung: <JJJJ-MM>
+  berichtigte_anmeldung: <ja oder nein>
+notiz: <was echt ist und was ersetzt wurde>"""
+NEAR = 0.05  # a rounded value this close still shows the real one
 
 # same patterns as PERSONAL_PATTERNS in werkzeuge/pruefen.py, plus contact data
 PATTERNS = {
@@ -54,18 +90,23 @@ CASE_TEXT = {
     "steuernummer", "steuer_id", "geburtsdatum", "iban", "versicherungsnummer",
 }  # fmt: skip
 CASE_MONEY = re.compile(r"lohn|beitrag|zuschuss|tantieme|vorjahr|betrag")
+AMOUNT = re.compile(r"\d{3,}(\.\d+)?")
 
 
 class ReportError(Exception):
     """The report cannot be used yet; the message says what to change."""
 
 
-def template(kind: str, version: str | None, system: str) -> str:
+def template(kind: str, version: str | None, system: str, result: str = "") -> str:
+    """The report to fill in; result is the proposal of the Vorjahresprobe."""
     lines = [f"# {kind.capitalize()}: <kurzer Titel>", ""]
     for heading in KINDS[kind]:
         lines += [f"## {heading}", ""]
         if heading == "Umgebung":
             lines += [f"Module {version or 'nicht geladen'}, {system}, <Agenten-Programm und Modell>", ""]
+        elif heading == "Fall":
+            block, body = ("szenario", COURSE) if kind == "ablauf" else ("abdeckung", result.strip())
+            lines += [f"```yaml schwarm:{block}", body, "```", ""]
         else:
             lines += ["<ausfüllen>", ""]
     return "\n".join(lines)
@@ -75,7 +116,7 @@ def parse(text: str) -> tuple[str, str, dict[str, str]]:
     """Kind, title and the sections by heading."""
     first = re.match(r"\s*# (\w+): *(.+)", text)
     if not first or first[1].lower() not in KINDS:
-        raise ReportError("Die erste Zeile muss '# Stolperstein: Titel' oder '# Fehler: Titel' heißen.")
+        raise ReportError("Die erste Zeile muss '# Art: Titel' heißen, Art ist eine von: " + ", ".join(KINDS))
     kind, title = first[1].lower(), first[2].strip()
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     sections = {h.strip(): body.strip() for h, body in zip(parts[1::2], parts[2::2])}
@@ -85,22 +126,42 @@ def parse(text: str) -> tuple[str, str, dict[str, str]]:
     empty = [h for h in KINDS[kind] if h not in OPTIONAL and sections.get(h, "") in ("", "<ausfüllen>")]
     if empty or "<" in title:
         raise ReportError(f"Noch auszufüllen: {', '.join((['Titel'] if '<' in title else []) + empty)}")
+    sections = {h: b.replace(", <Agenten-Programm und Modell>", "") for h, b in sections.items()}
     return kind, title, {h: b for h, b in sections.items() if b and b != "<ausfüllen>"}
+
+
+def case_lines(folder: Path | None):
+    """Field name and value of every line in the person's case files."""
+    if not folder or not folder.is_dir():
+        return
+    for path in folder.rglob("*.yaml"):
+        for key, raw in CASE_LINE.findall(path.read_text(encoding="utf-8", errors="replace")):
+            yield key, raw.strip().strip("\"'")
 
 
 def case_values(folder: Path | None) -> dict[str, set[str]]:
     """Values of the person's case files that must not appear, by field name."""
     values: dict[str, set[str]] = {}
-    if not folder or not folder.is_dir():
-        return values
-    for path in folder.rglob("*.yaml"):
-        for key, raw in CASE_LINE.findall(path.read_text(encoding="utf-8", errors="replace")):
-            value = raw.strip().strip("\"'")
-            if key in CASE_TEXT and len(value) >= 3 and value != "null" and not re.fullmatch(r"[0/ -]+", value):
-                values.setdefault(key, set()).add(value)
-            elif CASE_MONEY.search(key) and re.fullmatch(r"\d{3,}(\.\d+)?", value):
-                values.setdefault(key, set()).update(money_forms(float(value)))
+    for key, value in case_lines(folder):
+        if key in CASE_TEXT and len(value) >= 3 and value != "null" and not re.fullmatch(r"[0/ -]+", value):
+            values.setdefault(key, set()).add(value)
+        elif CASE_MONEY.search(key) and AMOUNT.fullmatch(value):
+            values.setdefault(key, set()).update(money_forms(float(value)))
     return values
+
+
+def near_values(text: str, folder: Path | None) -> list[str]:
+    """Replaced amounts that still lie close to the real one of the same field."""
+    real: dict[str, set[float]] = {}
+    for key, value in case_lines(folder):
+        if CASE_MONEY.search(key) and AMOUNT.fullmatch(value):
+            real.setdefault(key, set()).add(float(value))
+    found = []
+    for number, line in enumerate(text.splitlines(), 1):
+        for key, value in re.findall(r"(\w+): *(\d{3,}(?:\.\d+)?)(?![\w.-])", line):
+            if any(0 < abs(float(value) - r) <= NEAR * r for r in real.get(key, ())):
+                found.append(f"Zeile {number}: {key} liegt nah am Wert in deiner Akte, nimm einen anderen runden")
+    return found
 
 
 def money_forms(amount: float) -> set[str]:
@@ -136,7 +197,8 @@ def looks_real(match: str) -> bool:
 
 
 def form_url(kind: str, title: str, sections: dict[str, str]) -> str:
-    query = {"template": f"{kind}.yml", "title": f"[{kind.capitalize()}] {title}"}
+    form = "fall" if kind in CASES else kind
+    query = {"template": f"{form}.yml", "title": f"[{kind.capitalize()}] {title}"}
     query |= {KINDS[kind][heading]: body for heading, body in sections.items()}
     url = f"{REPOSITORY}/issues/new?{urlencode(query)}"
     if len(url) > MAX_URL:

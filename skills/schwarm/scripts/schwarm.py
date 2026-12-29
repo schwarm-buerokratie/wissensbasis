@@ -13,6 +13,8 @@ Usage: uv run <skill>/scripts/schwarm.py <befehl>
   rechnen <modul> <datei.yaml>    Beträge berechnen
   akte ort|liste|neu|person ...   Akten der Person
   melden stolperstein|fehler      Vorlage für eine Meldung ans Projekt anlegen
+  melden ergebnis <vorschlag>     Ergebnis der Vorjahresprobe beisteuern, ohne Beträge
+  melden ablauf                   verfremdeten Ablauf eines echten Falls beisteuern
   melden <datei> [--trotzdem]     prüfen und als Formular im Browser öffnen
   werkzeug <name> ...             jedes andere Werkzeug des Pakets
 
@@ -326,16 +328,39 @@ def cmd_load(module: str) -> int:
     return 0
 
 
-def cmd_new_report(kind: str) -> int:
+def cmd_new_report(kind: str, proposal: str | None = None) -> int:
+    result = ""
+    if kind == "ergebnis":
+        if not proposal or not Path(proposal).is_file():
+            raise SchwarmError(
+                "Dafür braucht es das Ergebnis einer Vorjahresprobe (abdeckung-vorschlag.yaml im Probenordner der Akte): "
+                + call("melden ergebnis <abdeckung-vorschlag.yaml>")
+            )
+        lines = Path(proposal).read_text(encoding="utf-8").splitlines()
+        result = "\n".join(line for line in lines if not line.startswith("#"))
     folder = data_dir() / "meldungen"
     folder.mkdir(parents=True, exist_ok=True)
     stem = f"{dt.date.today().isoformat()}-{kind}"
     path = next(p for n in range(1, 1000) if not (p := folder / f"{stem}-{n}.md").exists())
-    path.write_text(melden.template(kind, active_version(), {"Darwin": "macOS"}.get(platform.system(), platform.system())), encoding="utf-8")
+    path.write_text(melden.template(kind, active_version(), {"Darwin": "macOS"}.get(platform.system(), platform.system()), result), encoding="utf-8")
     print(f"Vorlage: {path}")
-    print("Füll sie aus, ohne Namen, Kennnummern und echte Beträge. Ein Fehler wird mit ausgedachten Werten nachgebaut.")
+    if kind in melden.CASES:
+        print("Füll sie aus. Behalte, was passiert ist und in welcher Reihenfolge, und ersetz alle Beträge.")
+        print(f"Sag der Person vor ihrer Entscheidung, wörtlich: {melden.DISCLOSURE}")
+        print("Stimmt sie dem fertigen Text zu, setz darin zugestimmt: true.")
+    else:
+        print("Füll sie aus, ohne Namen, Kennnummern und echte Beträge. Ein Fehler wird mit ausgedachten Werten nachgebaut.")
     print(f"Nächster Schritt: Text der Person vollständig zeigen, nach ihrem Ja: {call(f'melden {quote(path)}')}")
     return 0
+
+
+def case_format_ok(module: str, path: Path) -> bool:
+    root = package_dir()
+    if not (root / "werkzeuge/beitrag_pruefen.py").exists():
+        raise SchwarmError(f"Dafür ist die geladene Version zu alt. Frag die Person, ob du aktualisieren sollst: {call('laden <modul>')}")
+    if not re.fullmatch(r"[a-z0-9-]+", module) or not (root / "module" / module).is_dir():
+        raise SchwarmError("Unter 'Modul' muss die Kennung eines geladenen Moduls stehen, wie 'finden' sie nennt.")
+    return run_tool("beitrag_pruefen", [str(root / "module" / module), str(path.resolve())]) == 0
 
 
 def cmd_report(file: str, despite: bool) -> int:
@@ -344,10 +369,16 @@ def cmd_report(file: str, despite: bool) -> int:
         raise SchwarmError(f"Datei nicht gefunden: {file}. Vorlage anlegen: {call('melden stolperstein|fehler')}")
     text = path.read_text(encoding="utf-8")
     try:
-        url = melden.form_url(*melden.parse(text))
+        kind, title, sections = melden.parse(text)
+        url = melden.form_url(kind, title, sections)
     except melden.ReportError as error:
         raise SchwarmError(str(error)) from error
+    if kind in melden.CASES and not case_format_ok(sections["Modul"], path):
+        print("Nichts geöffnet. So nimmt das Projekt den Fall nicht an, ändere die Stellen.")
+        return 1
     findings, hints = melden.check(text, akten_dir())
+    if kind == "ablauf":
+        findings += melden.near_values(text, akten_dir())
     for hint in hints:
         print(f"HINWEIS  {hint}. Ist es ausgedacht oder unverfänglich?")
     for finding in findings:
@@ -411,6 +442,8 @@ def main(argv: list[str]) -> int:
             return run_tool("akte", rest)
         case ["melden", kind] if kind in melden.KINDS:
             return cmd_new_report(kind)
+        case ["melden", "ergebnis", proposal]:
+            return cmd_new_report("ergebnis", proposal)
         case ["melden", file] | ["melden", file, "--trotzdem"]:
             return cmd_report(file, despite=argv[-1] == "--trotzdem")
         case ["werkzeug", name, *rest]:

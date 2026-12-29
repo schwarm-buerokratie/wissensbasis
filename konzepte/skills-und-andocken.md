@@ -67,6 +67,15 @@ Warnungen sollen später die Wächter vorschlagen, bis dahin achtet die Modulpat
 
 Jedes Modul nennt außerdem ein Datum, bis zu dem sein Rechtsstand geprüft ist. Liegt der Zeitraum des Vorgangs danach, weist der Agent darauf hin, auch ohne Netz. Klappt das Nachsehen nicht, arbeitet er mit der vorhandenen Version weiter und sagt, wann zuletzt nachgesehen wurde. Er warnt und fragt nach, er sperrt nicht.
 
+### Wann eine neue Version erscheint
+
+| Art | Nummer | Wann |
+|---|---|---|
+| **Korrektur** | 0.1.1, 0.1.2 | sofort, wenn ein Rechner falsch rechnet, eine Regel nicht stimmt, sich ein Gesetz oder Steuerwert ändert oder bei einem Sicherheitsproblem |
+| **Funktionen** | 0.2.0, 0.3.0 | gebündelt, wenn ein Thema rund ist, ohne festen Takt |
+
+Jede Version führt bei Anwendern zu einer Rückfrage, deshalb nicht für jede Kleinigkeit. Neue Funktionen liegen bis zur Veröffentlichung auf einem eigenen Branch. `main` passt so zur Anleitung, und eine Korrektur kann jederzeit ohne halbfertige Funktionen erscheinen.
+
 ### Wenig laden, wenig lesen
 
 | Stufe | Was geladen wird | Wann |
@@ -118,7 +127,8 @@ Das Projekt soll in vielen Agenten-Programmen laufen, zuerst in quelloffenen. Ge
 schwarm/
   SKILL.md                 Einstieg und feste Regeln
   references/akte.md       Umgang mit Akte und Schutzstufe
-  references/melden.md     Rückmelden und Fälle beisteuern
+  references/melden.md     Stolpersteine und Fehler melden
+  references/fall.md       echte Fälle beisteuern
   scripts/schwarm.py       lädt Module, prüft Versionen, startet Werkzeuge
 ```
 
@@ -137,6 +147,7 @@ Der Agent ruft `uv run <skill-ordner>/scripts/schwarm.py <befehl>` auf. Es läuf
 | `akte` | anlegen, finden, sichern | `akte.py`, `akte_sichern.py` |
 | `rechnen` | rechnen und Belege erzeugen | Lohnwerkzeuge |
 | `melden` | Meldung vorbereiten und auf Personendaten prüfen | im Skill ab 0.2.0 |
+| `melden ergebnis`, `melden ablauf` | echten Fall beisteuern, Stufe 1 und 2 nach [0013](../entscheidungen/0013-echte-faelle-beisteuern.md) | im Skill ab 0.2.0 |
 
 Welches Skript ein Befehl startet, steht in einer Datei im geladenen Paket. Neue Rechner brauchen so kein Update des Skills. Das Startskript nutzt nur die Standardbibliothek von Python. Ob `uv` da ist, prüft der Agent zuerst und hilft sonst bei der Einrichtung.
 
@@ -288,5 +299,4 @@ Der Hinweis ersetzt keine Sorgfalt: Bekannte Lücken und Auslegungen nennt der A
 
 ## Noch zu besprechen
 
-- Rückmelden und Fälle beisteuern
 - Skills für den Bau und die Prüfung von Modulen
