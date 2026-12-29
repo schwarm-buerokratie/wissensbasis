@@ -331,7 +331,7 @@ def cmd_new_report(kind: str) -> int:
     folder.mkdir(parents=True, exist_ok=True)
     stem = f"{dt.date.today().isoformat()}-{kind}"
     path = next(p for n in range(1, 1000) if not (p := folder / f"{stem}-{n}.md").exists())
-    path.write_text(melden.template(kind, active_version(), platform.system()), encoding="utf-8")
+    path.write_text(melden.template(kind, active_version(), {"Darwin": "macOS"}.get(platform.system(), platform.system())), encoding="utf-8")
     print(f"Vorlage: {path}")
     print("Füll sie aus, ohne Namen, Kennnummern und echte Beträge. Ein Fehler wird mit ausgedachten Werten nachgebaut.")
     print(f"Nächster Schritt: Text der Person vollständig zeigen, nach ihrem Ja: {call(f'melden {quote(path)}')}")
