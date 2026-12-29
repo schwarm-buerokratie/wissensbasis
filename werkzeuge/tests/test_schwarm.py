@@ -93,6 +93,12 @@ def test_status_is_small(release):
     assert (release / "status.json").stat().st_size < 2000
 
 
+def test_skill_archive_is_complete(release, tmp_path):
+    shutil.unpack_archive(release / "schwarm-skill.zip", tmp_path)
+    files = {p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*") if p.is_file()}
+    assert {"schwarm/SKILL.md", "schwarm/scripts/schwarm.py", "schwarm/references/akte.md", "schwarm/LICENSE"} == files
+
+
 def test_find_load_calculate(env):
     code, out = env("finden")
     assert code == 0 and MODULE in out and "Reifegrad 1" in out

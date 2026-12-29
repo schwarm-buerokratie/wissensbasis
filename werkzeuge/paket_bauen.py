@@ -6,7 +6,8 @@
 
 Usage: uv run werkzeuge/paket_bauen.py <version> <zielordner> [--aenderung TEXT]... [--warnung TEXT]...
 
-Writes schwarm-<version>.zip and status.json. Takes only files tracked by git
+Writes schwarm-<version>.zip, status.json and schwarm-skill.zip (the skill folder
+for the installation, INSTALLATION.md). Takes only files tracked by git
 and leaves out what users do not need. The zip is reproducible: same content,
 same checksum. Publishing is a separate, manual step.
 """
@@ -28,13 +29,25 @@ SKIP_PARTS = {"testfaelle", "rechenfaelle", "pruefprotokolle", "tests"}
 SKIP_NAMES = {"szenarien.md", "lesefassung.html", "szenarien.py", "paket_bauen.py"}
 
 
-def package_files() -> list[str]:
+def tracked_files() -> list[str]:
     out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, check=True)
-    names = out.stdout.decode("utf-8").split("\0")
+    return [n for n in out.stdout.decode("utf-8").split("\0") if n]
+
+
+def package_files() -> list[str]:
     return sorted(
-        n for n in names
+        n for n in tracked_files()
         if n.startswith(INCLUDE) and not SKIP_PARTS & set(Path(n).parts) and Path(n).name not in SKIP_NAMES
     )
+
+
+def write_zip(target: Path, contents: dict[str, bytes]) -> None:
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in sorted(contents):
+            info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, contents[name])
 
 
 def main() -> int:
@@ -66,11 +79,10 @@ def main() -> int:
     contents = {n: (ROOT / n).read_bytes() for n in package_files()}
     contents["VERSION"] = f"{args.version}\n".encode()
     contents["befehle.json"] = json.dumps({"rechnen": calculators}).encode()
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name in sorted(contents):
-            info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            archive.writestr(info, contents[name])
+    write_zip(target, contents)
+    skill = {n.removeprefix("skills/"): (ROOT / n).read_bytes() for n in tracked_files() if n.startswith("skills/schwarm/")}
+    skill["schwarm/LICENSE"] = (ROOT / "LICENSE").read_bytes()
+    write_zip(args.ziel / "schwarm-skill.zip", skill)
 
     status = {
         "version": args.version,

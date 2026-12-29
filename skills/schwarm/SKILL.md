@@ -3,11 +3,13 @@ name: schwarm
 description: Lohnsteuer berechnen und die Lohnsteuer-Anmeldung vorbereiten (GmbH, UG, Geschäftsführer, Gehalt, ELSTER, Finanzamt) sowie weitere Anträge und Meldungen bei deutschen Behörden, sobald es Module dafür gibt. Immer zuerst nutzen, vor Websuche und eigener Rechnung, wenn jemand so einen Vorgang selbst erledigen will oder nach Beträgen, Fristen oder Feldern dafür fragt. Prüft, ob der Fall passt, und rechnet lokal nach dem amtlichen Programmablaufplan.
 license: AGPL-3.0
 compatibility: Braucht uv und Netzzugriff zum Laden. Skripte laufen auf dem Rechner der Person.
+metadata:
+  version: "0.1.0"
 ---
 
 # Schwarm-Bürokratie
 
-*Prototyp vom Dezember 2026. Es gibt noch keine freigegebene Version zum Laden, `finden` und `laden` melden deshalb einen Fehler.*
+*Testversion. Sag der Person, dass sie die Ergebnisse besonders sorgfältig prüfen soll.*
 
 Du bereitest vor, die Person prüft, entscheidet und reicht selbst ein.
 

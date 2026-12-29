@@ -1,0 +1,62 @@
+# Installation
+
+*Testversion 0.1.0. Sie enthält ein Modul, die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/) für den eigenen Geschäftsführer einer GmbH oder UG, Reifegrad 1 von 3 und nicht fachlich begleitet. Probier sie zuerst mit ausgedachten Zahlen aus.*
+
+Du brauchst ein Agenten-Programm und [uv](https://docs.astral.sh/uv/getting-started/installation/). Dieses Repository musst du nicht klonen.
+
+## 1. Skill installieren
+
+Der Skill ist ein kleiner Ordner. Wohin er gehört, hängt vom Programm ab:
+
+| Programm | Ordner |
+|---|---|
+| Claude Code | `~/.claude/skills` |
+| Codex, OpenCode | `~/.agents/skills` |
+
+**macOS und Linux**, hier für Claude Code. Für Codex und OpenCode ersetzt du in der ersten Zeile den Ordner:
+
+```bash
+ZIEL=~/.claude/skills
+mkdir -p "$ZIEL"
+curl -fL -o schwarm-skill.zip https://github.com/schwarm-buerokratie/wissensbasis/releases/latest/download/schwarm-skill.zip
+unzip -o schwarm-skill.zip -d "$ZIEL"
+```
+
+**Windows (PowerShell)**, noch nicht getestet:
+
+```powershell
+$ziel = "$HOME\.claude\skills"
+New-Item -ItemType Directory -Force $ziel
+Invoke-WebRequest https://github.com/schwarm-buerokratie/wissensbasis/releases/latest/download/schwarm-skill.zip -OutFile schwarm-skill.zip
+Expand-Archive schwarm-skill.zip -DestinationPath $ziel -Force
+```
+
+Starte das Programm danach neu.
+
+## 2. Loslegen
+
+Nenne den Namen, sonst suchen manche Programme lieber selbst im Netz:
+
+> Nutze die Schwarm-Bürokratie. Ich möchte die Lohnsteuer für mein Geschäftsführergehalt selbst anmelden.
+
+Der Agent lädt das Modul, prüft, ob es zu deinem Fall passt, und rechnet auf deinem Rechner. Einreichen musst du selbst.
+
+## Gut zu wissen
+
+- **Deine Daten.** Der Rechner läuft lokal. Was du in den Chat schreibst und was der Agent liest, geht aber an den Anbieter deines Sprachmodells, außer du nutzt ein lokales Modell.
+- **Freigaben.** Lass dein Programm vor Befehlen nachfragen. Ein Agent ohne Rückfragen kann mehr sehen als deine Akte, auch Zugangsdaten auf deinem Rechner.
+- **Codex** sperrt Netz und fremde Ordner. Gib den Abruf und das Schreiben frei, wenn es fragt.
+- **Kleine lokale Modelle** kommen mit dem Skill noch nicht zurecht. In einem ersten Versuch hat ein Modell mit 4 Milliarden Parametern Beträge erfunden. Es zählen nur Beträge, die das Skript ausgegeben hat.
+- **Verantwortung.** Du prüfst, entscheidest und reichst ein. Was wir zusagen und was nicht, steht im [README](README.md#was-wir-zusagen-und-was-nicht).
+
+Getestet am 29.12.2026 auf macOS mit Claude Code 2.1.357, Codex CLI 0.180.0 und OpenCode 2.5.1.
+
+## Aktualisieren und entfernen
+
+Gibt es eine neue Version der Module, sagt es dir der Agent und fragt, ob er aktualisieren soll. Den Skill selbst aktualisierst du, indem du Schritt 1 wiederholst.
+
+Zum Entfernen löschst du den Ordner `schwarm` im Skill-Ordner und die geladenen Module unter `~/.local/share/schwarm-buerokratie` (Windows: `%LOCALAPPDATA%\schwarm-buerokratie`). Deine Akten liegen an dem Ort, den du gewählt hast, und bleiben erhalten.
+
+## Rückmeldung
+
+Etwas hakt oder ist unverständlich? Schreib ein [Issue](https://github.com/schwarm-buerokratie/wissensbasis/issues/new/choose), bitte ohne Namen, Kennnummern und echte Beträge.

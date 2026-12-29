@@ -8,7 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
-- Prototyp des Skills [`schwarm`](skills/schwarm/SKILL.md) für Anwender (29.12.2026): Module finden, laden, prüfen und rechnen über ein Startskript, dazu `werkzeuge/paket_bauen.py` für Paket und Statusdatei. Noch ohne Release, also noch nicht nutzbar. Akte und Lohnkonto vermerken bei einem Paket die Versionsnummer statt des Commits, `modul.yaml` kennt `nicht_fuer`.
+- Prototyp des Skills [`schwarm`](skills/schwarm/SKILL.md) für Anwender (29.12.2026): Module finden, laden, prüfen und rechnen über ein Startskript, dazu `werkzeuge/paket_bauen.py` für Paket und Statusdatei. Anleitung in [INSTALLATION.md](INSTALLATION.md), erste Testversion 0.1.0. Akte und Lohnkonto vermerken bei einem Paket die Versionsnummer statt des Commits, `modul.yaml` kennt `nicht_fuer`.
 - Konzept [„Skills und Andocken“](konzepte/skills-und-andocken.md), erster Abschnitt „Installation und Aktualität“ (29.12.2026): kleiner Skill für Anwender, Klon für Contributors, Module bei Bedarf in freigegebener Version von GitHub, Nachsehen mit kleiner Statusdatei, Warnungen getrennt von neuen Versionen. Noch nicht umgesetzt.
 - Konzept „Skills und Andocken“, zweiter Abschnitt „Erster Start und Entscheidungen des Anwenders“ (29.12.2026): Akte erst nach der Fallprüfung, Schutzstufe „sparsam“ als Empfehlung, Beiträge nur bei Anlass, Hinweis zur Verantwortung vor dem Laden und vor jeder Übergabe.
 - Konzept „Skills und Andocken“, Abschnitt „Technischer Aufbau“ (29.12.2026): ein Skill-Ordner statt eines Plugins als Kern, Befehle, Ausbaustufen bis MCP, quelloffene Agenten-Programme zuerst, Testliste mit Betriebssystemen.
