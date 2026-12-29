@@ -3,37 +3,37 @@
 - **Stand:** 29.12.2026
 - **Anlass:** Wer einen eigenen Agenten hat, soll ihn einfach an das Projekt anbinden können. Bisher geht das nur, indem man dieses Repository klont.
 - **Bezug:** [KONZEPT.md](../KONZEPT.md#schnittstellen) (Schnittstellen), [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte), [Entscheidung 0013](../entscheidungen/0013-echte-faelle-beisteuern.md) (echte Fälle), [Welche Daten sieht der Agent?](datenschutz-agent-und-akte.md) (Schutzstufen).
-- **Status der Inhalte:** Die Abschnitte „Installation und Aktualität“ und „Erster Start“ sind besprochen, nicht umgesetzt. Der Hinweistext zur Verantwortung ist ein Entwurf und nicht anwaltlich geprüft. Weitere Abschnitte folgen. Aussagen zu Claude Code und Codex stammen aus deren Dokumentation, ausprobiert ist noch nichts.
+- **Status der Inhalte:** Die Abschnitte „Installation und Aktualität“ und „Erster Start“ sind besprochen, nicht umgesetzt. Der Hinweistext zur Verantwortung ist ein Entwurf und nicht anwaltlich geprüft. Weitere Abschnitte folgen. Der Abschnitt „Technischer Aufbau“ ist der Vorschlag für den Prototyp. Aussagen zu Agenten-Programmen stammen aus deren Dokumentation (29.12.2026), ausprobiert ist noch nichts.
 
 ## Installation und Aktualität
 
 ### Kurz gesagt
 
-Anwender installieren ein kleines Plugin in ihrem Agenten-Programm. Es lädt Module bei Bedarf in einer freigegebenen Version von GitHub und sieht regelmäßig nach, ob es Neues gibt. Contributors klonen das Repository.
+Anwender installieren einen kleinen Skill in ihrem Agenten-Programm. Er lädt Module bei Bedarf in einer freigegebenen Version von GitHub und sieht regelmäßig nach, ob es Neues gibt. Contributors klonen das Repository.
 
 ### Anwender und Contributor
 
 | | Anwender | Contributor |
 |---|---|---|
 | Will | den eigenen Vorgang erledigen, Rückmeldung geben, Fälle beisteuern | Module bauen oder ändern |
-| Installiert | ein Plugin im eigenen Agenten-Programm | Klon oder Fork |
+| Installiert | einen Skill-Ordner im eigenen Agenten-Programm | Klon oder Fork |
 | Bekommt | Einstieg und die Module, die gebraucht werden | alles, dazu die Skills zum Bauen |
 | Stand | freigegebene Version | aktueller Stand in Git |
 | Braucht | Agenten-Programm und `uv`, für die Aktensicherung auch `git` und `age` | zusätzlich ein GitHub-Konto |
 
 Rückmeldungen und Fallspenden gehören zum Anwender. Wer einen Stolperstein meldet, muss dafür nichts klonen. Contributor wird, wer Dateien im Repository ändert.
 
-Die Skills zum Bauen liegen in den Projektordnern, die Agenten-Programme beim Öffnen des Repositorys selbst lesen. Im Plugin sind sie nicht enthalten.
+Die Skills zum Bauen liegen in den Projektordnern, die Agenten-Programme beim Öffnen des Repositorys selbst lesen. Im Skill für Anwender sind sie nicht enthalten.
 
 ### Was wo liegt
 
 | Teil | Inhalt | Aktualisierung |
 |---|---|---|
-| **Plugin** | Einstieg, Umgang mit Akte und Schutzstufe, Rückmeldung, Ladeskript | selten, über das Agenten-Programm |
+| **Skill `schwarm`** | Einstieg, Umgang mit Akte und Schutzstufe, Rückmeldung, Startskript | selten |
 | **Von GitHub geladen** | Modulverzeichnis, Module, die dazugehörigen Rechner und Vorlagen | bei jeder Freigabe |
 | **Beim Anwender** | Akte und geladene Versionen, getrennt voneinander | nur mit Zustimmung |
 
-Die Rechner werden zusammen mit dem Modul geladen. Lägen sie im Plugin, bräuchte jeder neue Programmablaufplan ein Plugin-Update, und Regeln und Rechner könnten auseinanderlaufen. Am Grundsatz aus KONZEPT.md ändert das nichts: Module enthalten keinen ausführbaren Code, die Rechner gehören zum Kern und kommen im selben Paket.
+Die Rechner werden zusammen mit dem Modul geladen. Lägen sie im Skill, bräuchte jeder neue Programmablaufplan ein Update des Skills, und Regeln und Rechner könnten auseinanderlaufen. Am Grundsatz aus KONZEPT.md ändert das nichts: Module enthalten keinen ausführbaren Code, die Rechner gehören zum Kern und kommen im selben Paket.
 
 ### Nur freigegebene Versionen
 
@@ -47,7 +47,7 @@ Gibt es eine neue Version, erklärt der Agent, was sich geändert hat und ob es 
 
 ### Wann nachgesehen wird
 
-Das Nachsehen ist fest im Ladeskript eingebaut und hängt nicht daran, dass der Agent daran denkt:
+Das Nachsehen ist fest im Startskript eingebaut und hängt nicht daran, dass der Agent daran denkt:
 
 - zu Beginn jedes Vorgangs, auch bei einer bestehenden Akte,
 - vor jedem Schritt, der zählt, beim Lohn vor dem Rechnen und Buchen eines Monats.
@@ -92,7 +92,7 @@ Warnungen filtert das Skript lokal anhand der Akte, mit Bedingungen wie `wann` i
 
 ### Was sich dafür ändern muss
 
-1. **Aktenort.** Der Standard ist heute `akten/` neben dem Repository. Aus einem Plugin oder einem geladenen Paket heraus läge die Akte damit neben Programmdateien und könnte bei einem Update oder beim Deinstallieren verloren gehen. Anwender wählen den Ort deshalb beim ersten Start.
+1. **Aktenort.** Der Standard ist heute `akten/` neben dem Repository. Aus einem geladenen Paket heraus läge die Akte damit neben Programmdateien und könnte bei einem Update oder beim Deinstallieren verloren gehen. Anwender wählen den Ort deshalb beim ersten Start.
 2. **Version.** Akte und Belege halten den Stand heute als Git-Commit fest. Ein geladenes Paket braucht stattdessen eine Versionsnummer.
 3. **Pfade.** Skills rufen `werkzeuge/...` relativ zum Repository auf. Das muss auch aus einem geladenen Paket heraus gehen.
 4. **Freigabe.** Es braucht einen Ablauf, der Paket, Statusdatei und Änderungsliste erzeugt, und eine Regel, wer freigibt.
@@ -103,10 +103,87 @@ Zum Start werden nur Agenten-Programme unterstützt, die Skripte lokal ausführe
 
 ### Offen
 
-- Lassen Claude Code und Codex den Download und den Start der geladenen Skripte ohne umständliche Freigaben zu?
-- Wie findet ein Skill in Codex die Skripte im Plugin?
-- Wie prüft das Ladeskript, dass ein Paket unverändert ist?
+- Welche Freigaben verlangen die Agenten-Programme für Download, Start und Schreiben in die Akte?
+- Eine Prüfsumme erkennt beschädigte Downloads, aber kein übernommenes GitHub-Konto. Brauchen wir Signaturen?
+- Wie erfährt die Person von einer neuen Fassung des Skills selbst?
 - Wo liegt die Statusdatei, und wer gibt Versionen und Warnungen frei?
+
+## Technischer Aufbau
+
+### Ein Skill-Ordner als Kern
+
+Das Projekt soll in vielen Agenten-Programmen laufen, zuerst in quelloffenen. Gemeinsam haben sie das Skill-Format (`SKILL.md`) und die Kommandozeile. Plugins hat jedes Programm in einem eigenen Format. Deshalb steht ein Skill-Ordner im Zentrum, Plugins sind später eine bequemere Verpackung desselben Ordners.
+
+```text
+schwarm/
+  SKILL.md                 Einstieg und feste Regeln
+  references/akte.md       Umgang mit Akte und Schutzstufe
+  references/melden.md     Rückmelden und Fälle beisteuern
+  scripts/schwarm.py       lädt Module, prüft Versionen, startet Werkzeuge
+```
+
+Alles Nötige liegt im Ordner selbst, weil Installer teils nur ihn kopieren. Er heißt wie der Skill, das verlangen manche Programme. `~/.agents/skills` und `~/.claude/skills` decken die meisten Programme ab. Geladene Pakete und Akte liegen außerhalb, so lässt sich das Agenten-Programm wechseln und dieselbe Akte weiternutzen.
+
+### Befehle
+
+Der Agent ruft `uv run <skill-ordner>/scripts/schwarm.py <befehl>` auf. Es läuft kein Server.
+
+| Befehl (Arbeitsname) | Aufgabe | Stand |
+|---|---|---|
+| `finden` | Verzeichnis der Module mit Zielgruppe und Reifegrad | fehlt |
+| `laden` | Modul in freigegebener Version holen | fehlt |
+| `stand` | Version, Warnungen, Rechtsstand | fehlt |
+| `regeln` | Regeln, offene Fragen und Lücken für diesen Fall | `regeln_fuer_fall.py` |
+| `akte` | anlegen, finden, sichern | `akte.py`, `akte_sichern.py` |
+| `rechnen` | rechnen und Belege erzeugen | Lohnwerkzeuge |
+| `melden` | Meldung vorbereiten und auf Personendaten prüfen | fehlt, Suchmuster in `pruefen.py` |
+
+Welches Skript ein Befehl startet, steht in einer Datei im geladenen Paket. Neue Rechner brauchen so kein Update des Skills. Das Startskript nutzt nur die Standardbibliothek von Python. Ob `uv` da ist, prüft der Agent zuerst und hilft sonst bei der Einrichtung.
+
+Die Module selbst werden nicht als Skills installiert. Der Agent liest `SKILL.md` des Moduls nach dem Laden, einzelne Regeln und Quellen nur bei Bedarf.
+
+### Was fest vorgegeben ist
+
+- Beträge kommen aus dem Rechner, nie vom Sprachmodell.
+- Personendaten gehören in die Akte, nicht in Meldungen.
+- Der Hinweis zur Verantwortung kommt vor dem Laden und vor der Übergabe.
+- Unsicheres und bekannte Lücken werden benannt.
+- **Eine Meldung sendet der Mensch ab.** Einige Agenten-Programme führen Befehle ohne Rückfrage aus. `melden` bereitet deshalb nur vor und öffnet das ausgefüllte Formular bei GitHub im Browser. Zugangsdaten für GitHub braucht das Skript nicht.
+
+Wie der Agent fragt und erklärt, bleibt ihm überlassen.
+
+### Ausbaustufen
+
+| Stufe | Was dazukommt | Für wen |
+|---|---|---|
+| **1** | Skill-Ordner mit Skript | Programme mit Skills und Kommandozeile |
+| **2** | lokaler MCP-Server mit denselben Funktionen | Desktop-Programme ohne Kommandozeile |
+| **3** | MCP-Dienst nur für öffentliche Inhalte, ohne Rechnen mit echten Angaben | Web-Chats |
+
+Die Logik steht in Python-Funktionen mit klaren Ein- und Ausgaben. Kommandozeile und MCP rufen nur diese Funktionen auf.
+
+### Welche Programme zuerst
+
+| Programm | Warum | Worauf zu achten ist |
+|---|---|---|
+| **OpenCode** | verbreitet, Terminal und Desktop, lokale Modelle | erlaubt vieles ohne Rückfrage |
+| **Goose** | Desktop-App, auch ohne Terminal nutzbar, lokale Modelle | arbeitet standardmäßig ohne Rückfrage |
+| **Mistral Vibe** | europäischer Anbieter, lokale Modelle | kleinere Verbreitung |
+| **Codex CLI** | verbreitet, quelloffen, strengste Voreinstellung | Netz aus, Schreiben nur im Arbeitsordner |
+
+Claude Code wird mitgetestet, ist aber nicht quelloffen. Danach folgen Cline, Kilo Code, Qwen Code, Pi und OpenHands. Andere Programme sind nicht ausgeschlossen, wir haben sie dann nur nicht geprüft.
+
+### Testliste und Betriebssysteme
+
+Als „getestet“ gilt nur, was jemand wirklich ausprobiert hat, mit Programm, Version, Betriebssystem, Datum und Ergebnis. Begonnen wird auf macOS. Windows und Linux kann die Community beisteuern, das ist ein guter Einstieg zum Mitmachen.
+
+Einrichtungsprobleme auf Windows, etwa ein fehlendes `uv` oder ein Pfad, kann der Agent mit der Person meist selbst lösen. Was in unseren Skripten steckt, soll er nicht bei jeder Person neu umgehen müssen. Beim Durchsehen des Codes fielen auf:
+
+- Viele Lese- und Schreibzugriffe nennen keine Zeichenkodierung. Mit älteren Python-Versionen können auf Windows Umlaute kaputtgehen.
+- Es gibt keine `.gitattributes`. Git kann auf Windows Zeilenenden umschreiben, dann passen Prüfsummen abgelegter Quellen nicht mehr. Das trifft vor allem Contributors.
+- `.claude/skills/modul-bauen` ist ein symbolischer Link, den Windows je nach Einstellung nicht anlegt.
+
+Kleine und lokale Modelle sind ein eigener Arbeitszweig: [Kleine und lokale Modelle](kleine-modelle.md).
 
 ## Erster Start und Entscheidungen des Anwenders
 
@@ -160,7 +237,7 @@ Die Person sieht jedes Mal den vollständigen Text, bevor etwas rausgeht. Eine Z
 
 ### Wer wofür verantwortlich ist
 
-Die Regelung steht im [README](../README.md#was-wir-zusagen-und-was-nicht). Wer nur das Plugin benutzt, liest sie dort kaum. Deshalb sagt der Agent sie im Ablauf, kurz und an den Stellen, an denen sie zählt:
+Die Regelung steht im [README](../README.md#was-wir-zusagen-und-was-nicht). Wer nur den Skill benutzt, liest sie dort kaum. Deshalb sagt der Agent sie im Ablauf, kurz und an den Stellen, an denen sie zählt:
 
 | Wann | Was der Agent sagt |
 |---|---|
