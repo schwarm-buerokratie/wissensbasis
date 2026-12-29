@@ -3,7 +3,7 @@
 - **Stand:** 29.12.2026
 - **Anlass:** Wer einen eigenen Agenten hat, soll ihn einfach an das Projekt anbinden können. Bisher geht das nur, indem man dieses Repository klont.
 - **Bezug:** [KONZEPT.md](../KONZEPT.md#schnittstellen) (Schnittstellen), [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte), [Entscheidung 0013](../entscheidungen/0013-echte-faelle-beisteuern.md) (echte Fälle), [Welche Daten sieht der Agent?](datenschutz-agent-und-akte.md) (Schutzstufen).
-- **Status der Inhalte:** Abschnitt „Installation und Aktualität“ besprochen, nicht umgesetzt. Die übrigen Abschnitte folgen. Aussagen zu Claude Code und Codex stammen aus deren Dokumentation, ausprobiert ist noch nichts.
+- **Status der Inhalte:** Die Abschnitte „Installation und Aktualität“ und „Erster Start“ sind besprochen, nicht umgesetzt. Der Hinweistext zur Verantwortung ist ein Entwurf und nicht anwaltlich geprüft. Weitere Abschnitte folgen. Aussagen zu Claude Code und Codex stammen aus deren Dokumentation, ausprobiert ist noch nichts.
 
 ## Installation und Aktualität
 
@@ -108,8 +108,86 @@ Zum Start werden nur Agenten-Programme unterstützt, die Skripte lokal ausführe
 - Wie prüft das Ladeskript, dass ein Paket unverändert ist?
 - Wo liegt die Statusdatei, und wer gibt Versionen und Warnungen frei?
 
+## Erster Start und Entscheidungen des Anwenders
+
+### Leitgedanke
+
+Jede Entscheidung kommt erst dann, wenn sie Folgen hat, immer mit einer Empfehlung. Beim Installieren selbst wird nichts gefragt.
+
+### Die Geschichte von Mira
+
+Mira ist ausgedacht. Sie hat eine UG, ist alleinige Gesellschafterin und Geschäftsführerin und bekommt als Einzige Lohn. Bisher rechnet ein Steuerbüro ab.
+
+| Schritt | Was passiert | Was Mira entscheidet |
+|---|---|---|
+| **1. Einstieg** | Mira schreibt: „Ich will meine Lohnsteuer selbst anmelden.“ Der Agent nennt das passende Modul, seinen Reifegrad und wer wofür verantwortlich ist (siehe unten). | Modul laden? |
+| **2. Passt der Fall?** | Der Agent sagt, dass alles im Chat beim Anbieter des Sprachmodells ankommt und er noch keine Namen oder Nummern braucht. Dann stellt er die Fragen aus „Passt der Fall?“. | nichts, sie antwortet nur |
+| **3. Akte anlegen** | Der Fall passt, erst jetzt gibt es etwas zu speichern. Die Antworten aus Schritt 2 werden übernommen. | Speicherort und Schutzstufe |
+| **4. Vorjahresprobe** | Der Agent bietet an, alte Abrechnungen lokal nachzurechnen. | Probe machen? |
+| **5. Erster Beitrag** | Die Probe stimmt. Der Agent fragt, ob das Ergebnis ohne Beträge ins Projekt zurückfließen darf. | Teilen? Selbst oder über die Patin? |
+| **6. Erster Monat** | Angaben sammeln, rechnen, Werte prüfen. Mira überträgt sie selbst in Mein ELSTER. | Stimmen die Werte? Absenden |
+| **7. Sichern** | In der Akte liegen jetzt Belege, die aufbewahrt werden müssen. | Sicherungsort |
+| **8. Folgemonate** | Der Agent erkennt die Akte wieder und fragt nur nach Änderungen. | nur bei Änderungen oder neuer Version |
+
+Passt der Fall in Schritt 2 nicht, endet es dort, ohne Akte und ohne Einrichtung.
+
+### Speicherort
+
+Der Agent schlägt einen konkreten Ordner vor, die Person bestätigt oder nennt einen anderen. Wird der Ordner mit einer Cloud abgeglichen, sagt er das dazu. Der Ort gilt danach für alle weiteren Akten.
+
+### Schutzstufe
+
+Zum Start stehen zwei Stufen zur Wahl. Für „pseudonym“ und „lokal“ fehlen noch die Werkzeuge.
+
+- **Sparsam (empfohlen):** Steuer-ID, Anschrift und Geburtsdatum trägt die Person selbst in eine Datei ein. Gehalt und Steuermerkmale sieht der Agent, sonst kann er kaum helfen.
+- **Offen:** Der Agent darf alles in der Akte lesen. Das ist bequemer, dafür gehen mehr Daten an den Anbieter.
+
+Die Stufe lässt sich jederzeit ändern. Was schon beim Anbieter liegt, holt ein Wechsel nicht zurück.
+
+### Beitragen bei Anlass
+
+Am Anfang fragt der Agent nicht nach Beiträgen. Die Person weiß dann noch nicht, was sie beitragen könnte und ob ihr das Modul hilft.
+
+| Anlass | Angebot |
+|---|---|
+| etwas hakt oder ist unverständlich | Stolperstein melden |
+| eine Abweichung lässt sich nicht erklären | Fehler mit ausgedachten Werten nachbauen und melden |
+| die Vorjahresprobe ist fertig | Ergebnis ohne Beträge teilen |
+| der erste Monat ist abgegeben | kurzer Erfahrungsbericht |
+| der Fall ist selten und fehlt im Katalog | verfremdeten Ablauf spenden |
+
+Die Person sieht jedes Mal den vollständigen Text, bevor etwas rausgeht. Eine Zustimmung gilt nur für diesen einen Beitrag. Sagt sie „frag mich nicht mehr“, merkt sich das die Akte.
+
+### Wer wofür verantwortlich ist
+
+Die Regelung steht im [README](../README.md#was-wir-zusagen-und-was-nicht). Wer nur das Plugin benutzt, liest sie dort kaum. Deshalb sagt der Agent sie im Ablauf, kurz und an den Stellen, an denen sie zählt:
+
+| Wann | Was der Agent sagt |
+|---|---|
+| **Vor dem Laden eines Moduls** (Schritt 1) | den Text unten, mit Link auf die vollständige Regelung |
+| **Vor jeder Übergabe** (Schritt 6) | einen Satz zum konkreten Ergebnis: was die Person prüfen soll, was ungeprüft oder Auslegung ist, und dass sie entscheidet und absendet |
+| **In erzeugten Ausfüllhilfen** | eine Zeile im Abschnitt „Herkunft“: Vorbereitungshilfe, vor dem Absenden selbst prüfen |
+
+Entwurf für den Text vor dem Laden:
+
+> Die Schwarm-Bürokratie ist ein freies Open-Source-Projekt. Ich arbeite dir zu: Ich erkläre, rechne und bereite vor. Du prüfst die Ergebnisse, entscheidest und reichst selbst ein. Die Verantwortung für das, was du abgibst, liegt bei dir. Das Projekt sagt nicht zu, dass jedes Ergebnis richtig und aktuell ist, und ersetzt keine Steuer- oder Rechtsberatung. Was das für Gewährleistung und Haftung heißt, steht hier: [Link].
+
+Lädt die Person danach das Modul, genügt das. Die Akte hält beim Anlegen fest, wann der Hinweis in welcher Fassung gezeigt wurde. Vollständig wiederholt wird er nur, wenn sich der Text ändert oder ein neues Modul dazukommt. Ein Hinweis, der jeden Monat gleich erscheint, wird nicht mehr gelesen.
+
+Zwei Formulierungen vermeidet der Text bewusst:
+
+- **„Gemeinnützig“** erst, wenn es einen anerkannten Träger gibt. Bis dahin „freies Open-Source-Projekt“.
+- **„Jede Gewährleistung und Haftung ist ausgeschlossen“** trägt nach deutschem Recht voraussichtlich nicht ([Open-Source-Werkzeuge und Haftung](open-source-werkzeuge-und-haftung.md)). Der Text sagt, was das Projekt nicht zusagt, und verweist für die Haftung auf die Regelung im README.
+
+Der Hinweis ersetzt keine Sorgfalt: Bekannte Lücken und Auslegungen nennt der Agent weiterhin dort, wo sie den Fall betreffen ([Entscheidung 0006](../entscheidungen/0006-herkunft-und-nachpruefbarkeit.md)).
+
+### Was sich dafür ändern muss
+
+1. [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md), `AGENTS.md` und der Modul-Skill verlangen die Akte vor der ersten Frage. Künftig entsteht sie nach der Fallprüfung.
+2. `akte.yaml` bekommt Felder für die Schutzstufe, den gezeigten Hinweis und den Wunsch, nicht nach Beiträgen gefragt zu werden.
+3. Der Hinweistext und die Regelung im README gehen zusammen in die anwaltliche Prüfung.
+
 ## Noch zu besprechen
 
-- Erster Start beim Anwender: Einstieg, Aktenort, Schutzstufe
 - Rückmelden und Fälle beisteuern
 - Skills für den Bau und die Prüfung von Modulen
