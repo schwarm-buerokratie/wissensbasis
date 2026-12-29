@@ -155,9 +155,18 @@ def booked_months(belege: Path) -> list[str]:
     return sorted(months)
 
 
+def months_to_check(old: Path) -> list[str]:
+    """Booked months plus every month file, booked or not."""
+    files = {
+        f.stem for f in (old / "angaben").glob("*.yaml")
+        if len(f.stem) == 7 and f.stem[4] == "-" and f.stem.replace("-", "").isdigit()
+    }
+    return sorted(files | set(booked_months(old / "belege")))
+
+
 def compare_inputs(old: Path, new: Path, nr: str) -> list[str]:
     problems = []
-    months = booked_months(old / "belege")
+    months = months_to_check(old)
     la.ALLOW_OLD_LAYOUT = True
     try:
         for m in months:
@@ -245,12 +254,13 @@ def build(old: Path, new: Path) -> list[str]:
     unterlagen = [
         p for p in pairs if p[0].relative_to(old).parts[:2] == ("belege", "unterlagen")
     ]
-    months = booked_months(old / "belege")
+    months = months_to_check(old)
+    booked = booked_months(old / "belege")
     report = [
         f"Neue Lohnakte: {new}",
         f"Person {nr}: {len(per)} Stände, Arbeitgeber: {len(emp)} Stände",
         f"Kopiert: {len(pairs)} Dateien, alle byteweise gleich",
-        f"Gebuchte Monate geprüft: {len(months)}, Angaben überall gleich",
+        f"Monate geprüft: {len(months)}, davon gebucht {len(booked)}, Angaben überall gleich",
     ]
     if unterlagen:
         report.append(

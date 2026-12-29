@@ -361,3 +361,12 @@ def test_move_aborts_and_leaves_nothing_on_difference(tmp_path: Path, monkeypatc
     assert lohnakte_umzug.main([str(old), str(new)]) == 1
     assert not new.exists()
     assert lohnakte.is_old_akte(old)
+
+
+def test_move_checks_unbooked_month_files(tmp_path: Path, capsys):
+    old = old_akte(tmp_path)
+    month(old / "angaben", "2027-03")  # draft month, not booked yet
+    assert lohnakte_umzug.months_to_check(old) == ["2027-01", "2027-02", "2027-03"]
+    new = tmp_path / "akten" / "lohn" / "beispiel"
+    assert lohnakte_umzug.main([str(old), str(new)]) == 0
+    assert "Monate geprüft: 3, davon gebucht 2" in capsys.readouterr().out
