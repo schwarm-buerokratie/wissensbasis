@@ -1,0 +1,115 @@
+# Konzept: Skills und Andocken
+
+- **Stand:** 29.12.2026
+- **Anlass:** Wer einen eigenen Agenten hat, soll ihn einfach an das Projekt anbinden können. Bisher geht das nur, indem man dieses Repository klont.
+- **Bezug:** [KONZEPT.md](../KONZEPT.md#schnittstellen) (Schnittstellen), [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte), [Entscheidung 0013](../entscheidungen/0013-echte-faelle-beisteuern.md) (echte Fälle), [Welche Daten sieht der Agent?](datenschutz-agent-und-akte.md) (Schutzstufen).
+- **Status der Inhalte:** Abschnitt „Installation und Aktualität“ besprochen, nicht umgesetzt. Die übrigen Abschnitte folgen. Aussagen zu Claude Code und Codex stammen aus deren Dokumentation, ausprobiert ist noch nichts.
+
+## Installation und Aktualität
+
+### Kurz gesagt
+
+Anwender installieren ein kleines Plugin in ihrem Agenten-Programm. Es lädt Module bei Bedarf in einer freigegebenen Version von GitHub und sieht regelmäßig nach, ob es Neues gibt. Contributors klonen das Repository.
+
+### Anwender und Contributor
+
+| | Anwender | Contributor |
+|---|---|---|
+| Will | den eigenen Vorgang erledigen, Rückmeldung geben, Fälle beisteuern | Module bauen oder ändern |
+| Installiert | ein Plugin im eigenen Agenten-Programm | Klon oder Fork |
+| Bekommt | Einstieg und die Module, die gebraucht werden | alles, dazu die Skills zum Bauen |
+| Stand | freigegebene Version | aktueller Stand in Git |
+| Braucht | Agenten-Programm und `uv`, für die Aktensicherung auch `git` und `age` | zusätzlich ein GitHub-Konto |
+
+Rückmeldungen und Fallspenden gehören zum Anwender. Wer einen Stolperstein meldet, muss dafür nichts klonen. Contributor wird, wer Dateien im Repository ändert.
+
+Die Skills zum Bauen liegen in den Projektordnern, die Agenten-Programme beim Öffnen des Repositorys selbst lesen. Im Plugin sind sie nicht enthalten.
+
+### Was wo liegt
+
+| Teil | Inhalt | Aktualisierung |
+|---|---|---|
+| **Plugin** | Einstieg, Umgang mit Akte und Schutzstufe, Rückmeldung, Ladeskript | selten, über das Agenten-Programm |
+| **Von GitHub geladen** | Modulverzeichnis, Module, die dazugehörigen Rechner und Vorlagen | bei jeder Freigabe |
+| **Beim Anwender** | Akte und geladene Versionen, getrennt voneinander | nur mit Zustimmung |
+
+Die Rechner werden zusammen mit dem Modul geladen. Lägen sie im Plugin, bräuchte jeder neue Programmablaufplan ein Plugin-Update, und Regeln und Rechner könnten auseinanderlaufen. Am Grundsatz aus KONZEPT.md ändert das nichts: Module enthalten keinen ausführbaren Code, die Rechner gehören zum Kern und kommen im selben Paket.
+
+### Nur freigegebene Versionen
+
+Geladen wird die neueste freigegebene Version, nie der laufende Stand von `main`:
+
+- **Nachvollziehbarkeit.** Dieselbe Abrechnung soll morgen nicht unbemerkt anders ausfallen. Die Akte hält fest, mit welcher Version gerechnet wurde.
+- **Sicherheit.** Rechner sind Code, der neben den Gehaltsdaten der Person läuft. Ein fehlerhafter oder manipulierter Commit soll nicht sofort bei allen ankommen.
+- **Halbfertiges** bleibt bei den Contributors.
+
+Gibt es eine neue Version, erklärt der Agent, was sich geändert hat und ob es den Fall betrifft, und fragt, bevor er aktualisiert. Ist eine Version geladen, geht die Arbeit damit auch ohne Netz.
+
+### Wann nachgesehen wird
+
+Das Nachsehen ist fest im Ladeskript eingebaut und hängt nicht daran, dass der Agent daran denkt:
+
+- zu Beginn jedes Vorgangs, auch bei einer bestehenden Akte,
+- vor jedem Schritt, der zählt, beim Lohn vor dem Rechnen und Buchen eines Monats.
+
+Liegt die letzte Prüfung weniger als einen Tag zurück, wird nichts abgerufen. Ein Agent läuft nur, wenn jemand ihn benutzt, deshalb zählt der Zeitpunkt des Rechnens und nicht ein fester Abstand. Wer will, lässt sich zusätzlich erinnern, wenn das eigene Programm geplante Aufgaben kann.
+
+### Neue Version und Warnung
+
+Eine neue Version gibt es erst, wenn jemand das Modul angepasst hat. Das Recht kann sich schon vorher ändern. Deshalb werden zwei Arten von Meldungen veröffentlicht:
+
+| Meldung | Beispiel | Was der Agent tut |
+|---|---|---|
+| **Neue Version** | „Rechner für das neue Jahr ergänzt“ | erklärt die Änderung und fragt, ob er aktualisieren soll |
+| **Warnung** | „Regel X ändert sich zum 1. Januar, Modul noch nicht angepasst“ | sagt es vor dem Rechnen, wenn es den Fall betrifft |
+
+Warnungen sollen später die Wächter vorschlagen, bis dahin achtet die Modulpatin selbst auf Änderungen.
+
+Jedes Modul nennt außerdem ein Datum, bis zu dem sein Rechtsstand geprüft ist. Liegt der Zeitraum des Vorgangs danach, weist der Agent darauf hin, auch ohne Netz. Klappt das Nachsehen nicht, arbeitet er mit der vorhandenen Version weiter und sagt, wann zuletzt nachgesehen wurde. Er warnt und fragt nach, er sperrt nicht.
+
+### Wenig laden, wenig lesen
+
+| Stufe | Was geladen wird | Wann |
+|---|---|---|
+| **1. Nachsehen** | Statusdatei mit Version, Rechtsstand und Kurzwarnungen je Modul, Ziel unter 2 KB | höchstens einmal am Tag |
+| **2. Änderungen lesen** | kurze Änderungsliste des betroffenen Moduls | nur bei neuer Version |
+| **3. Aktualisieren** | das Paket | nur nach Zustimmung |
+
+- **Bedingter Abruf.** Hat sich die Statusdatei nicht geändert, antwortet der Server ohne Inhalt.
+- **Einfache Datei statt GitHub-API.** Die API begrenzt Abrufe ohne Anmeldung je IP-Adresse, das wird in einem Büro mit gemeinsamem Anschluss schnell eng.
+- **Größenordnung.** 10.000 Anwender mit täglichem Abruf von 2 KB ergeben rund 600 MB im Monat. Ein Paket von 3 MB für alle sind 30 GB. Gespart wird deshalb vor allem am Paket: Testfälle, Szenarien und Entwicklungsunterlagen bleiben draußen.
+- **Klein anfangen.** Zuerst lädt das Skript ein Paket mit allen Modulen. Pakete je Modul kommen, wenn es mehrere Module gibt. Für die Person ändert sich dadurch nichts.
+
+Der Agent liest die Statusdatei nicht. Das Skript vergleicht und gibt meist eine Zeile aus:
+
+```text
+OK   lohnsteuer-anmeldung 1.4.0 aktuell, geprüft heute
+```
+
+Warnungen filtert das Skript lokal anhand der Akte, mit Bedingungen wie `wann` in `luecken.md`. Ist unklar, ob eine Warnung zutrifft, wird sie gezeigt.
+
+**Datenschutz.** Abgerufen werden nur öffentliche Dateien. Angaben aus der Akte werden nicht übertragen. GitHub sieht den Abruf mit IP-Adresse und, sobald es Pakete je Modul gibt, welches Modul geladen wird.
+
+### Was sich dafür ändern muss
+
+1. **Aktenort.** Der Standard ist heute `akten/` neben dem Repository. Aus einem Plugin oder einem geladenen Paket heraus läge die Akte damit neben Programmdateien und könnte bei einem Update oder beim Deinstallieren verloren gehen. Anwender wählen den Ort deshalb beim ersten Start.
+2. **Version.** Akte und Belege halten den Stand heute als Git-Commit fest. Ein geladenes Paket braucht stattdessen eine Versionsnummer.
+3. **Pfade.** Skills rufen `werkzeuge/...` relativ zum Repository auf. Das muss auch aus einem geladenen Paket heraus gehen.
+4. **Freigabe.** Es braucht einen Ablauf, der Paket, Statusdatei und Änderungsliste erzeugt, und eine Regel, wer freigibt.
+
+### Grenzen
+
+Zum Start werden nur Agenten-Programme unterstützt, die Skripte lokal ausführen. In Chat-Anwendungen, die Skripte in der Cloud ausführen, läge die Akte nicht mehr nur bei der Person. Das sagen wir offen dazu.
+
+### Offen
+
+- Lassen Claude Code und Codex den Download und den Start der geladenen Skripte ohne umständliche Freigaben zu?
+- Wie findet ein Skill in Codex die Skripte im Plugin?
+- Wie prüft das Ladeskript, dass ein Paket unverändert ist?
+- Wo liegt die Statusdatei, und wer gibt Versionen und Warnungen frei?
+
+## Noch zu besprechen
+
+- Erster Start beim Anwender: Einstieg, Aktenort, Schutzstufe
+- Rückmelden und Fälle beisteuern
+- Skills für den Bau und die Prüfung von Modulen
