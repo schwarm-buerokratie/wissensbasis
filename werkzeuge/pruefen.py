@@ -73,7 +73,8 @@ def disguise_problems(block: dict) -> list[str]:
     """
     out = []
     for path, value in walk(block):
-        if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+        # YAML reads an unquoted day as a date
+        if isinstance(value, (str, int, float, dt.date)) and not isinstance(value, bool):
             text = str(value)
             if DAY_DATE.search(text):
                 out.append(f"{path}: Tagesdatum, nur Monat erlaubt")
