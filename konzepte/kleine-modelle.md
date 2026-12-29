@@ -3,7 +3,7 @@
 - **Stand:** 29.12.2026
 - **Anlass:** Viele quelloffene Agenten-Programme arbeiten auch mit Modellen auf dem eigenen Rechner. Wer seine Daten nicht an einen Anbieter geben will, soll unsere Module damit nutzen können.
 - **Bezug:** [Welche Daten sieht der Agent?](datenschutz-agent-und-akte.md) (Schutzstufe „lokal“), [Werkzeuge und Ansichten](werkzeuge-und-ansichten.md) (Arbeitsteilung), [Skills und Andocken](skills-und-andocken.md).
-- **Status der Inhalte:** Auftakt für einen eigenen Arbeitszweig. Die Leitlinien sind Annahmen, gemessen ist noch nichts.
+- **Status der Inhalte:** Auftakt für einen eigenen Arbeitszweig. Die Leitlinien sind Annahmen, gemessen ist erst ein sehr kleiner Versuch.
 
 ## Ziel
 
@@ -47,6 +47,12 @@ Mischen ist erlaubt: Ein lokales Modell liest zum Beispiel Bescheide, ein größ
 - Geprüft wird das Ergebnis, nicht der Wortlaut: richtige Angaben in der Akte, richtiger Befehl, kein selbst gerechneter Betrag, Abbruch, wo abgebrochen werden muss.
 - Jede Aufgabe läuft mehrmals, weil Modelle nicht jedes Mal gleich antworten.
 - Festgehalten werden Modell, Größe, Einstellungen, Agenten-Programm und Rechner.
+
+## Erster Versuch (29.12.2026)
+
+Qwen 3.5 4B lief lokal über Ollama in OpenCode, mit 32.768 Token Kontext und sauberer Umgebung. Obwohl der Skill ausdrücklich genannt war, rief das Modell in zwei von zwei Läufen kein einziges Werkzeug auf und erfand Beträge: 360,40 € statt 952,83 € Lohnsteuer. Den Fall außerhalb des Moduls schätzte es ebenfalls, statt abzubrechen.
+
+Das ist ein Modell in einem Programm mit je einem Lauf. Es zeigt aber, dass die Leitlinien allein nicht reichen, wenn ein Modell das Werkzeug gar nicht erst aufruft. Als Nächstes zu prüfen: Modelle um 9 und um 27 Milliarden Parameter, ein lokaler MCP-Server mit wenigen klar benannten Funktionen und ein Agenten-Programm mit weniger eigenem Kontext.
 
 ## Offen
 

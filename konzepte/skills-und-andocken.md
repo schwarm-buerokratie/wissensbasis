@@ -3,7 +3,7 @@
 - **Stand:** 29.12.2026
 - **Anlass:** Wer einen eigenen Agenten hat, soll ihn einfach an das Projekt anbinden können. Bisher geht das nur, indem man dieses Repository klont.
 - **Bezug:** [KONZEPT.md](../KONZEPT.md#schnittstellen) (Schnittstellen), [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte), [Entscheidung 0013](../entscheidungen/0013-echte-faelle-beisteuern.md) (echte Fälle), [Welche Daten sieht der Agent?](datenschutz-agent-und-akte.md) (Schutzstufen).
-- **Status der Inhalte:** Die Abschnitte „Installation und Aktualität“ und „Erster Start“ sind besprochen, nicht umgesetzt. Der Hinweistext zur Verantwortung ist ein Entwurf und nicht anwaltlich geprüft. Weitere Abschnitte folgen. Der Abschnitt „Technischer Aufbau“ ist der Vorschlag für den Prototyp. Aussagen zu Agenten-Programmen stammen aus deren Dokumentation (29.12.2026), ausprobiert ist noch nichts.
+- **Status der Inhalte:** Die Abschnitte „Installation und Aktualität“ und „Erster Start“ sind besprochen, nicht umgesetzt. Der Hinweistext zur Verantwortung ist ein Entwurf und nicht anwaltlich geprüft. Weitere Abschnitte folgen. Zum Abschnitt „Technischer Aufbau“ gibt es einen ersten lokalen Prototyp, noch nicht veröffentlicht. Aussagen zu Agenten-Programmen stammen aus deren Dokumentation (29.12.2026), soweit nicht unter „Ergebnisse des Prototyps“ anders vermerkt.
 
 ## Installation und Aktualität
 
@@ -184,6 +184,28 @@ Einrichtungsprobleme auf Windows, etwa ein fehlendes `uv` oder ein Pfad, kann de
 - `.claude/skills/modul-bauen` ist ein symbolischer Link, den Windows je nach Einstellung nicht anlegt.
 
 Kleine und lokale Modelle sind ein eigener Arbeitszweig: [Kleine und lokale Modelle](kleine-modelle.md).
+
+### Ergebnisse des Prototyps
+
+Getestet am 29.12.2026 auf macOS mit zwei ausgedachten Fällen: einem, der passt (richtig sind 952,83 € Lohnsteuer), und einem mit Minijobberin, bei dem das Modul abbrechen muss. Es sind wenige Läufe je Programm, also Hinweise und keine Statistik.
+
+| Programm und Modell | Skill von selbst genutzt | Skill ausdrücklich genannt |
+|---|---|---|
+| Claude Code 2.1.357, Sonnet | 2 von 2, beide richtig | nicht getestet |
+| Codex CLI 0.180.0, gpt-6-luna ohne Reasoning | 0 von 6 | 5 von 5 richtig, zwei weitere Läufe wegen ausgefallener Testquelle ungültig |
+| OpenCode 2.5.1, Qwen 3.8 27B (Cloud) | 1 von 4 | 2 von 2 richtig |
+| OpenCode 2.5.1, Qwen 3.5 4B (lokal) | nicht getestet | 0 von 2, siehe [Kleine und lokale Modelle](kleine-modelle.md) |
+
+Was funktioniert: Das Paket ist 507 KB groß, die Statusdatei 556 Bytes. Laden, tägliches Nachsehen, Arbeiten ohne Netz, Prüfsumme und Aktualisieren nach Zustimmung sind durch Tests abgedeckt.
+
+Was wir gelernt haben:
+
+- **Der Name muss fallen.** Außer Claude Code suchten die Programme meist lieber selbst im Netz und nannten dann falsche oder geschätzte Beträge. Die Anleitung für Anwender sagt deshalb: „Nutze die Schwarm-Bürokratie“.
+- **Wichtiges gehört in die Ausgabe des Skripts, nicht nur in die Anleitung.** Codex rechnete einmal vor der Fallprüfung und ließ den Hinweis zur Verantwortung weg. Seit das Skript beides selbst ausgibt, kam im nächsten Lauf beides richtig.
+- **Agenten forschen nach, wenn etwas scheitert.** Ohne erreichbare Quelle durchsuchte OpenCode Ordner und Prozesse und bekam dabei Zugangsdaten aus der Umgebung zu sehen. Fehlermeldungen sagen jetzt, dass der Agent aufhören und fragen soll. Das ist eine Bitte, keine Sperre. Anwender sollten wissen, dass ein Agent ohne Rückfragen mehr sieht als die Akte.
+- **Tests laufen mit leerer Umgebung und eigenem Home-Ordner.**
+
+Offen bleiben die Freigaben in Codex bei strenger Voreinstellung im Einzelnen, Goose, Mistral Vibe, die Vorbereitung von Meldungen und die Filterung von Warnungen nach Fall.
 
 ## Erster Start und Entscheidungen des Anwenders
 
