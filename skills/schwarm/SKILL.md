@@ -33,4 +33,5 @@ Fehlt `uv`, hilf bei der Installation (https://docs.astral.sh/uv/). Verlangt dei
 - Nenne nur Beträge, die das Skript ausgegeben hat. Rechne und schätze nicht selbst.
 - Gib `WARNUNG` und `Hinweis` aus der Ausgabe an die Person weiter.
 - Personendaten gehören in die Akte, nie in Issues oder Discussions.
+- Meldet das Skript einen Fehler, den seine Ausgabe nicht löst, hör auf und frag die Person. Durchsuche nicht den Rechner, seine Prozesse oder Umgebungsvariablen.
 - Sende nichts ab, weder an Behörden noch an das Projekt.

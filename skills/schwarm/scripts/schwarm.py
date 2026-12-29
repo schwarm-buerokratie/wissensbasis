@@ -151,7 +151,8 @@ def offline(cache: dict, error: Exception) -> tuple[dict, str]:
     if not cache:
         raise SchwarmError(
             f"Verzeichnis nicht erreichbar ({error}). Prüfe, ob dein Programm "
-            "Netzzugriff für diesen Befehl erlaubt, und rufe ihn dann noch einmal auf."
+            "Netzzugriff für diesen Befehl erlaubt, und rufe ihn dann noch einmal auf. "
+            "Klappt es wieder nicht, hör auf und sag es der Person. Such nicht selbst auf dem Rechner nach der Ursache."
         )
     return cache["status"], f"Nachsehen nicht möglich, letzter Stand vom {cache['geprueft'][:10]}"
 
