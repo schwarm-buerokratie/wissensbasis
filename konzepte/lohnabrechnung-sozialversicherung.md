@@ -15,6 +15,7 @@ Quellenkennzeichen: **P** Primärquelle (Gesetz, Verordnung, Bekanntmachung, Vor
 3. **Die eigentliche Hürde ist die Betriebsprüfung.** Elektronische Entgeltunterlagen und die elektronisch unterstützte Betriebsprüfung (euBP) setzen ein systemgeprüftes Programm voraus. Mit dem Portal allein geht das nicht. Bis Ende 2026 kann man sich befreien lassen, eine Verlängerung bis Ende 2027 ist beschlossen, aber am 29.12.2026 noch nicht verkündet. Was ab 2028 gilt, ist offen. Davon hängt ab, ob ein Weg ohne Lohnprogramm auf Dauer trägt.
 4. **Für die Beiträge gibt es keinen Programmablaufplan.** Die Rechenregeln stehen verstreut in Gesetz, Beitragsverfahrensverordnung und Rundschreiben. Die Werte gibt es maschinenlesbar in der Stammdatendatei der ITSG, einschließlich Zusatzbeitrag und Umlagen je Kasse, aber ohne freie Lizenz. Eine Testschnittstelle wie beim BMF fehlt. Prüfen lässt sich gegen die Cent-Beispiele der Rundschreiben und die Rechner von Minijob-Zentrale, Knappschaft-Bahn-See und Rentenversicherung.
 5. **Vorschlag:** nach Entscheidung 0004 ein Modul `sozialabgaben` mit dem Minijob als erstem Fall und ein kleines Modul `unfallversicherung`, davor eine gemeinsame Lohnakte für mehrere Beschäftigte. Fall C kommt in dasselbe Modul, sobald ein echter oder gespendeter Fall da ist.
+6. **Perspektive:** ein offenes, kostenloses und systemgeprüftes Lohn- und Meldewerkzeug unter einem gemeinnützigen Träger. Die Prüfung ist gebührenfrei, aber der Umfang entspricht einem vollständigen Lohnprogramm mit jährlicher Neuprüfung. Sinnvoll als spätere Ausbaustufe, vorbereitet durch die Module dieses Konzepts (Abschnitt 11).
 
 ## 1. Schnittstellen
 
@@ -358,7 +359,50 @@ Beim Recherchieren zeigen sich Hürden, die für Kleinstarbeitgeber unverhältni
 
 Eine Rückmeldung wirkt stärker mit Belegen aus der Praxis: wie lange ein Monat am Portal dauert, was eine Betriebsprüfung ohne Programm verlangt hat. Diese Erfahrungen sammeln die Module als Stolpersteine. Eingereicht wird erst, wenn mindestens ein echter Durchlauf von Fall B dahintersteht.
 
-## 11. Offene Entscheidungen für Jakob
+## 11. Ausbaustufe: gemeinnütziges, systemgeprüftes Meldewerkzeug
+
+Die Module dieses Konzepts übermitteln nichts. Eine spätere Ausbaustufe könnte ein offenes, kostenloses Lohn- und Meldewerkzeug unter einem gemeinnützigen Träger sein, das die Systemuntersuchung besteht und selbst meldet. Ziel: Kleinstbetriebe sparen die Kosten eines Lohnprogramms und die Zeit am Portal, und sie erfüllen die elektronisch unterstützte Betriebsprüfung, die mit dem Portal allein nicht geht. Ab 2028 könnte das der einzige kostenlose Weg sein, falls die Befreiung nicht verlängert wird (Abschnitt 1).
+
+### Was dafür gilt
+
+| Vorgabe | Inhalt | Quelle | Folge für ein offenes Projekt |
+|---|---|---|---|
+| Antragsteller | „Software-Ersteller“ beantragt und schließt die Vereinbarung | Gemeinsame Grundsätze § 22 DEÜV, Ziff. 2.1 (P) | braucht einen Träger als Rechtsperson ([Träger und Haftung](traeger-und-haftung.md)). Ob ein gemeinnütziger Träger mit offenem Quellcode angenommen wird, ist nicht geregelt und zu erfragen |
+| Umfang | vollständiges Basismodul: Beitragsberechnung, Rückrechnung, Aufrollung, Entgeltunterlagen, Meldungen, Beitragsnachweise, Lohnnachweis, AAG, eAU, EEL, A1, euBP; Ausfüllhilfen „gleichermaßen“ | ebd. Ziff. 3.1, 4; [Pflichtenheft 2027.1](https://gkv-ag.de/wp-content/uploads/2026/12/Pflichtenheft_EA-2027.1.pdf), 654 Seiten (P) | der Umfang eines vollständigen Lohnprogramms, kein Teilprodukt für Minijobs |
+| Ablauf | Pflichtenheft, Testaufgaben, Pilotprüfung bei mindestens zwei Arbeitgebern innerhalb von neun Monaten; entfällt nur für Eigenentwickler | ebd. Ziff. 2.3 (P) | ein Werkzeug für viele Betriebe ist keine Eigenentwicklung, die Pilotbetriebe müssen gefunden werden |
+| Fortbestand | Qualitätskontrolle anlassbezogen, mindestens jährlich, mit neuer Mod-ID; neue Prüfung bei wesentlicher Änderung; bei negativem Ergebnis endet die Zulassung nach drei Monaten | ebd. Ziff. 2.5.1 (P); [§ 20 DEÜV](https://www.gesetze-im-internet.de/de_v/__20.html) (P) | jedes Jahr zum 01.01. eine geprüfte Fassung, unterjährige Änderungen dazu. Das ist die eigentliche Dauerlast |
+| Gebühren | Prüfung grundsätzlich kostenfrei, zehn Beratungsstunden je Jahr inklusive, jede weitere 140 € netto | [GKV-AG, Preisgestaltung](https://gkv-ag.de/systemuntersuchung/preisgestaltung/) (P) | Geld ist nicht die Hürde, die Arbeit ist es |
+| Übermittlung | eXTra per HTTPS an den Kommunikationsserver, signiert und verschlüsselt, Zertifikat des Trust-Centers zur Betriebsnummer | Gemeinsame Grundsätze Technik (P) | jeder Betrieb braucht ein Zertifikat, 79 € netto im ersten Jahr, dann 49 € ([Trust-Center](https://www.itsg.de/wp-content/uploads/Trust-Center-Nutzungsbedingungen-4.pdf), P). Ohne Klärung wäre das Werkzeug kostenlos, die Nutzung nicht |
+| Fehlerprüfungen | festgelegte Prüfungen sind umzusetzen; Kernprüfprogramme kostenlos, aber nicht übertragbar | ebd. Ziff. 2.2 (P); [DSRV, Kernprüfung](https://www.dsrv.info/de/Navigation/20_Unsere_Verfahren/01_Nationaler_Datenaustausch/09_Kernpr%C3%BCfung/Kernpr%C3%BCfung_node.html) (P) | das Werkzeug lädt sie beim Betrieb, statt sie mitzuliefern; Lizenzfrage für diesen Weg klären |
+| Werte | Abrechnungsprogramme verwenden die Stammdatendatei | § 95b, [§ 98a SGB IV](https://www.gesetze-im-internet.de/sgb_4/__98a.html) (P) | zur Laufzeit laden wie in Abschnitt 3 |
+| Lohnsteuer | Übermittlung an die Finanzverwaltung über die kostenlose, aber geschlossene Bibliothek ERiC; Programmhinweise nach § 87c AO | [§ 87c AO](https://www.gesetze-im-internet.de/ao_1977/__87c.html) (P) | eine geschlossene Komponente im offenen Werkzeug, wie bei jeder ELSTER-fähigen Software |
+| Offener Quellcode | die Prüfung gilt für eine bestimmte Fassung mit Mod-ID | ebd. Ziff. 2.4, 2.5.1 (P) | geprüft ist nur der Build des Trägers. Geänderte Forks sind nicht geprüft und dürfen nicht melden; das muss im Werkzeug und in der Lizenz sichtbar sein |
+
+### Was es bringen würde
+
+- Kostenlos und offen für die Betriebe, für die ein Lohnprogramm im Verhältnis zur Lohnsumme am teuersten ist.
+- Die euBP wäre für Kleinstbetriebe ohne kommerzielles Programm erfüllbar.
+- Nachprüfbar wie die Lohnsteuerwerkzeuge: Regeln mit Herkunft, Rechenfälle, Szenarien, Prüfprotokolle.
+- Lokale Schnittstelle für Agenten, ohne Portal und ohne Abtippen. Ein geprüftes Programm darf das, das Portal nicht.
+
+### Was dagegen spricht
+
+- Der Erstbau entspricht einem vollständigen Lohnprogramm. Nach unserer Einschätzung sind das mehrere Personenjahre und danach mindestens eine dauerhafte Stelle für Pflege, Jahreswechsel und Rückfragen der Kassen. Kommerzielle Anbieter tragen das über viele zahlende Kunden.
+- Haftung: Ein Träger, der Meldesoftware herausgibt, steht für Fehler anders ein als ein Repository mit Erklärwerkzeugen. Das ist im Konzept [Träger und Haftung](traeger-und-haftung.md) noch nicht betrachtet.
+- Abhängigkeit von Personen: Fällt die Pflege aus, endet die Zulassung nach drei Monaten, und alle Betriebe müssen kurzfristig wechseln.
+
+### Der Weg dorthin
+
+| Stufe | Inhalt | Prüfung nötig |
+|---|---|---|
+| 1 | Module dieses Konzepts: offener Beitragsrechner mit Rechenfällen, Ausfüllblätter für das Portal | nein |
+| 2 | Anfrage bei GKV-AG und ITSG: Antragsberechtigung eines gemeinnützigen Trägers, Verteilung als offener Quellcode, Builds und Mod-ID, Kernprüfung, Zertifikatskosten für die Betriebe | nein |
+| 3 | Rechner und Meldelogik an den Kriterien des Pflichtenhefts ausrichten und jedes Kriterium als erfüllt, offen oder bewusst ausgelassen führen | nein |
+| 4 | mit Träger, Förderung und zwei Pilotbetrieben: Systemuntersuchung des Basismoduls, eigene Übermittlung, euBP | ja |
+
+Ein anderer Weg zum selben Ziel: Die Träger erweitern das SV-Meldeportal um Import, Beitragsrechner und euBP (Abschnitt 10). Für die Allgemeinheit wäre das billiger als ein zweites Werkzeug. Beides schließt sich nicht aus. Die Rückmeldung kommt zuerst, und wenn sie nichts bewegt, ist das eigene Werkzeug die Antwort.
+
+## 12. Offene Entscheidungen für Jakob
 
 1. **Zuschnitt nach 0004.** Statt der Module „Minijob“ und „sozialversicherungspflichtige Beschäftigung“ aus dem Konzept vom 24.12.2026 ein Modul `sozialabgaben` mit B und C als Fällen und ein kleines Modul `unfallversicherung`; die Pauschsteuer bleibt im Lohnsteuermodul. **Empfehlung:** so machen. Das folgt aus 0004, und das ältere Konzept wird mit einem Verweis auf dieses Dokument nachgezogen.
 2. **Reihenfolge.** Erst die gemeinsame Lohnakte (Baustein 1 und 2), dann Fall B, Fall C erst mit einem echten oder gespendeten Fall. **Empfehlung:** so machen. Ohne die Akte für mehrere Personen passt keiner der Fälle, und C ohne Fall wäre viel ungeprüfte Fläche.
@@ -373,8 +417,9 @@ Eine Rückmeldung wirkt stärker mit Belegen aus der Praxis: wie lange ein Monat
 11. **Grenzen.** Die Liste in Abschnitt 5. **Empfehlung:** so übernehmen; kurzfristige Beschäftigung und Sofortmeldebranchen als `grenze` statt `aussen`, weil sie nah am Minijob liegen.
 12. **Schwelle zum Lohnprogramm.** Die Tabelle aus Abschnitt 9 wird als Regel ins Modul übernommen, der Agent empfiehlt oberhalb ausdrücklich ein Programm und bietet das Werkzeug als Zweitmeinung an. **Empfehlung:** ja, die Schwelle nach dem ersten echten Fall B nachschärfen.
 13. **Rückmeldung an Normenkontrollrat und Bürokratieentlastung.** **Empfehlung:** die Liste aus Abschnitt 10 pflegen und einreichen, sobald ein echter Durchlauf von Fall B dahintersteht; den Kanal vorher klären.
+14. **Ausbaustufe Meldewerkzeug.** Ein gemeinnütziges, systemgeprüftes Lohn- und Meldewerkzeug als Perspektive in die Roadmap aufnehmen, Stufen 1 bis 3 aus Abschnitt 11 jetzt mitdenken, Stufe 4 erst mit Träger, Förderung und Pilotbetrieben. **Empfehlung:** ja; die Anfrage aus Stufe 2 mit den Anfragen aus Entscheidung 4 und 6 bündeln.
 
-## 12. Was vor dem Bau am Original zu prüfen ist
+## 13. Was vor dem Bau am Original zu prüfen ist
 
 - Verkündung des Pflegeneuordnungsgesetzes: PV-Zuschlag, PV-Bemessungsgrenze, Befreiung bis 31.12.2027.
 - Faktor F 2027: Berichtigung des Bundesanzeigers oder Begründung der abweichenden Zahl.
