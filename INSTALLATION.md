@@ -4,6 +4,8 @@
 
 Du brauchst ein Agenten-Programm und [uv](https://docs.astral.sh/uv/getting-started/installation/). Dieses Repository musst du nicht klonen.
 
+**Welches Modell?** Mit offenen Gewichten empfehlen wir Qwen 3.8 27B in OpenCode, sonst Claude Sonnet 5.6 in Claude Code. Was wir getestet haben und was nicht funktioniert hat, steht unter [Welches Sprachmodell?](MODELLE.md)
+
 ## 1. Skill installieren
 
 Der Skill ist ein kleiner Ordner. Wohin er gehört, hängt vom Programm ab:
@@ -46,10 +48,10 @@ Der Agent lädt das Modul, prüft, ob es zu deinem Fall passt, und rechnet auf d
 - **Deine Daten.** Der Rechner läuft lokal. Was du in den Chat schreibst und was der Agent liest, geht aber an den Anbieter deines Sprachmodells, außer du nutzt ein lokales Modell.
 - **Freigaben.** Lass dein Programm vor Befehlen nachfragen. Ein Agent ohne Rückfragen kann mehr sehen als deine Akte, auch Zugangsdaten auf deinem Rechner.
 - **Codex** sperrt Netz und fremde Ordner. Gib den Abruf und das Schreiben frei, wenn es fragt.
-- **Kleine lokale Modelle** kommen mit dem Skill noch nicht zurecht. In einem ersten Versuch hat ein Modell mit 4 Milliarden Parametern Beträge erfunden. Es zählen nur Beträge, die das Skript ausgegeben hat.
+- **Kleine Modelle** mit 4 und 9 Milliarden Parametern haben in unseren Tests Beträge erfunden. Es zählen nur Beträge, die das Skript ausgegeben hat.
 - **Verantwortung.** Du prüfst, entscheidest und reichst ein. Was wir zusagen und was nicht, steht im [README](README.md#was-wir-zusagen-und-was-nicht).
 
-Getestet am 29.12.2026 auf macOS mit Claude Code 2.1.357, Codex CLI 0.180.0 und OpenCode 2.5.1.
+Getestet am 29. und 30.12.2026 auf macOS mit Claude Code, Codex CLI 0.180.0 und OpenCode 2.5.1.
 
 ## Aktualisieren und entfernen
 

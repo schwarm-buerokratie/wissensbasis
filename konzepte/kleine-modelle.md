@@ -3,6 +3,7 @@
 - **Stand:** 30.12.2026
 - **Anlass:** Viele quelloffene Agenten-Programme arbeiten auch mit Modellen auf dem eigenen Rechner. Wer seine Daten nicht an einen Anbieter geben will, soll unsere Module damit nutzen können.
 - **Bezug:** [Welche Daten sieht der Agent?](datenschutz-agent-und-akte.md) (Schutzstufe „lokal“), [Werkzeuge und Ansichten](werkzeuge-und-ansichten.md) (Arbeitsteilung), [Skills und Andocken](skills-und-andocken.md).
+- **Für Anwender:** Empfehlung und getestete Modelle stehen kurz in [MODELLE.md](../MODELLE.md). Neue Ergebnisse kommen an beide Stellen.
 - **Status der Inhalte:** Auftakt für einen eigenen Arbeitszweig. Die Leitlinien sind Annahmen, gemessen sind erst wenige Läufe.
 
 ## Ziel

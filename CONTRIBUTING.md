@@ -15,6 +15,7 @@ Das Projekt steht am Anfang. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module
 - **Modulwünsche.** Für welchen Vorgang hättest du gern ein Modul? Trag ihn in den [Discussions](../../discussions) unter „Modulwünsche“ ein oder vote einen vorhandenen Wunsch hoch. Selbst bauen musst du dafür nicht.
 
 - **Echte Fälle beisteuern.** Du hast alte Lohnabrechnungen oder andere Unterlagen zu einem Vorgang? Dann kann dein Agent ein Modul damit prüfen, lokal bei dir. Meist musst du dafür gar nichts teilen, nur gefundene Fehler melden (siehe unten).
+- **Sprachmodelle testen.** Du nutzt ein anderes Modell oder betreibst eines auf deinem Rechner? Sag uns, wie es mit dem Modul zurechtkommt. Was wir schon wissen, steht unter [Welches Sprachmodell?](MODELLE.md)
 
 Der einfachste Weg ist ein [Issue](../../issues/new/choose). Formlos in Stichpunkten reicht völlig. Bitte ohne Personendaten.
 

@@ -53,6 +53,8 @@ Wir sagen zu, dass jede Regel ihre Quelle in einer bestimmten Fassung nennt, das
 
 | Dokument | Inhalt |
 |---|---|
+| [INSTALLATION.md](INSTALLATION.md) | Wie du das erste Modul mit deinem Agenten ausprobierst |
+| [MODELLE.md](MODELLE.md) | Welche Sprachmodelle wir empfehlen und welche wir getestet haben |
 | [MANIFEST.md](MANIFEST.md) | Warum wir das machen, wofür wir stehen, wie wir zusammenarbeiten |
 | [VISION.md](VISION.md) | Wohin das Projekt in zehn Jahren führen soll und wer es dann trägt |
 | [KONZEPT.md](KONZEPT.md) | Wie es funktioniert: Module, Reifegrade, Schnittstellen, Abgrenzung |
