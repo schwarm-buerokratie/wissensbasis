@@ -48,6 +48,25 @@ Mischen ist erlaubt: Ein lokales Modell liest zum Beispiel Bescheide, ein größ
 - Jede Aufgabe läuft mehrmals, weil Modelle nicht jedes Mal gleich antworten.
 - Festgehalten werden Modell, Größe, Einstellungen, Agenten-Programm und Rechner.
 
+## Modellklassen
+
+Maßstab sind Modelle mit offenen Gewichten, die auf einem eigenen Rechner laufen könnten. Als Programm dient OpenCode.
+
+| Klasse | Rechner (Schätzung) | Modelle | Download, komprimiert | Rolle |
+|---|---|---|---|---|
+| Mittel, 26 bis 27 Milliarden Parameter | 32 GB Arbeitsspeicher | Qwen 3.8 27B, Gemma 4 26B | 18 GB, 16 GB | Damit soll der Skill funktionieren |
+| Klein, 9 bis 12 Milliarden | 16 GB | Qwen 3.5 9B, Gemma 4 12B | 6,6 GB, 8 GB | Wird erprobt, Ergebnis steht beim Modul |
+
+Modelle unter 9 Milliarden Parametern testen und empfehlen wir vorerst nicht. Getestet wird bei einem Cloud-Anbieter, weil ein ausgelasteter Rechner das Ergebnis verfälschen kann.
+
+### Zwischenstand vom 30.12.2026
+
+Drei Aufgaben mit ausgedachtem Fall: Lohnsteuer rechnen, Ergebnis einer Vorjahresprobe beisteuern, verfremdeten Ablauf beisteuern. Je Aufgabe ein vollständiger Lauf, das ist noch keine belastbare Aussage.
+
+- **Qwen 3.8 27B:** alle drei Aufgaben bestanden.
+- **Gemma 4 26B:** rechnet in drei von drei Läufen richtig, nimmt aber eine Lohnsteuer des Vorjahres von 0 an und nennt deshalb in zwei Läufen eine jährliche Anmeldung. Beim Beisteuern scheiterte es: Skill nicht geladen, Firmenname im Titel, genauer Tag im Text. Der Skill wurde danach angepasst, der erneute Test steht aus.
+- **Qwen 3.5 9B:** noch kein verlässliches Ergebnis. Auf einem ausgelasteten Rechner kam ein Lauf nicht bis zur Rechnung und fragte nach schon genannten Angaben, der nächste wurde abgebrochen. Der Test wird in der Cloud wiederholt.
+
 ## Erster Versuch (29.12.2026)
 
 Qwen 3.5 4B lief lokal über Ollama in OpenCode, mit 32.768 Token Kontext und sauberer Umgebung. Obwohl der Skill ausdrücklich genannt war, rief das Modell in zwei von zwei Läufen kein einziges Werkzeug auf und erfand Beträge: 360,40 € statt 952,83 € Lohnsteuer. Den Fall außerhalb des Moduls schätzte es ebenfalls, statt abzubrechen.
@@ -56,7 +75,6 @@ Das ist ein Modell in einem Programm mit je einem Lauf. Es zeigt aber, dass die 
 
 ## Offen
 
-- Welche Modelle und welche Rechnerausstattung nehmen wir als Maßstab?
 - Ab welchem Ergebnis nennen wir ein Modell „geeignet“ für ein Modul?
 - Warnt der Agent, wenn ein Modell für einen Vorgang nicht getestet ist?
 - Wer betreut den Zweig?
