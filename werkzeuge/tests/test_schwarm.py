@@ -7,6 +7,8 @@
 import functools
 import http.server
 import json
+import os
+import time
 import shutil
 import subprocess
 import sys
@@ -50,6 +52,10 @@ def build(folder, version, *args):
 def release(tmp_path_factory):
     folder = tmp_path_factory.mktemp("release")
     build(folder, "0.1.0")
+    # Last-Modified counts whole seconds, a newer version must not fall into the same one
+    earlier = time.time() - 60
+    for path in folder.iterdir():
+        os.utime(path, (earlier, earlier))
     return folder
 
 
@@ -431,6 +437,18 @@ def test_case_needs_a_package_that_can_check(env):
     (env.data / "versionen/0.1.0/werkzeuge/beitrag_pruefen.py").unlink()
     code, out = env("melden", path)
     assert code == 1 and "zu alt" in out
+
+
+def test_result_names_no_amounts():
+    """Not even invented ones: a small model replaced real amounts and sent them along."""
+    sys.path.insert(0, str(ROOT / "werkzeuge"))
+    import beitrag_pruefen
+    from pruefen import BLOCK, Module
+
+    folder = ROOT / "module" / MODULE
+    body = next(b for k, b in BLOCK.findall((folder / "abdeckung.md").read_text(encoding="utf-8")) if k == "abdeckung")
+    text = f"```yaml schwarm:abdeckung\n{body}```\n\nLohnsteuer: 400 Euro\n"
+    assert any("Betrag im Text" in p for p in beitrag_pruefen.problems(Module(folder), text))
 
 
 def test_accepted_cases_of_the_module_pass_the_check():

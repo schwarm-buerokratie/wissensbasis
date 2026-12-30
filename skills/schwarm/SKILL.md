@@ -19,6 +19,8 @@ Alle Befehle laufen über ein Skript in diesem Skill-Ordner:
 uv run <ordner dieser SKILL.md>/scripts/schwarm.py <befehl>
 ```
 
+Nimm den vollständigen Pfad und bleib im Arbeitsordner der Person.
+
 Fehlt `uv`, hilf bei der Installation (https://docs.astral.sh/uv/). Verlangt dein Programm eine Freigabe für Netz oder Ordner, bitte darum.
 
 ## Ablauf
@@ -26,7 +28,7 @@ Fehlt `uv`, hilf bei der Installation (https://docs.astral.sh/uv/). Verlangt dei
 1. `finden` zeigt die Module. Passt keines, sag das und hör auf.
 2. Nenne der Person das Modul, seinen Reifegrad und ob es fachlich begleitet ist.
 3. `laden <modul>` holt das Modul und nennt den Pfad seiner Anleitung. Lies sie. Gib den Hinweis zur Verantwortung aus der Ausgabe wörtlich weiter.
-4. `regeln <modul> <angaben.yaml>` prüft, ob der Fall passt. Lege dafür eine Datei mit den Antworten an, Feldnamen wie in `fragen.md` des Moduls. Endet eine Weiche mit nein, erkläre den Grund und hör auf. Rechne dann nichts.
+4. `regeln <modul> <angaben.yaml>` prüft, ob der Fall passt. Lege dafür eine Datei mit den Antworten an, Feldnamen und erlaubte Werte wie in `fragen.md` des Moduls. Endet eine Weiche mit nein, erkläre den Grund und hör auf. Rechne dann nichts.
 5. Passt der Fall, leg mit der Person eine Akte an: [references/akte.md](references/akte.md).
 6. `rechnen <modul> <datei.yaml>` berechnet die Beträge.
 

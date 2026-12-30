@@ -15,7 +15,7 @@ switches are yes. Prints the next question to ask and the gaps that apply.
 
 The output carries no values from the answers, only ids, texts from the module
 and field names, so an agent can read it without seeing amounts.
-Exit code 0, or 3 if a switch ends the module.
+Exit code 0, 3 if a switch ends the module, or 1 if the answers cannot be read.
 """
 
 from __future__ import annotations
@@ -41,6 +41,8 @@ def load_answers(path: Path | None) -> dict:
 
         return latest_answers(path if path.is_dir() else path.parent)
     data = yaml.safe_load(path.read_text()) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name} enthält keine Felder")
     if isinstance(data.get("angaben"), dict):
         data = data["angaben"]
     return data
@@ -101,6 +103,11 @@ def select(module: Module, answers: dict) -> dict:
         "modul": module.meta.get("id", module.path.name),
         "regeln_gesamt": len(module.rules),
         "weichen": switches,
+        "ungueltige_angaben": {
+            k: module.fields[k]["optionen"]
+            for k in answers
+            if k in module.fields and module.invalid_answer(k, answers)
+        },
         "unbekannte_angaben": sorted(k for k in answers if k not in module.fields),
     }
     ended = next((s for s in switches if s["zustand"] == "trifft nicht zu"), None)
@@ -186,6 +193,8 @@ def render(result: dict) -> str:
         lines.append("Frag die Person. Weiß sie es nicht, lass das Feld weg und nenn in der Antwort, was davon abhängt. Nichts annehmen, auch keine 0.")
     elif "ende" not in result:
         lines += ["", "Alle Regeln sind entschieden."]
+    for name, options in result["ungueltige_angaben"].items():
+        lines.append(f"Ungültige Antwort bei {name}, zählt als offen. Erlaubt: {', '.join(map(str, options))}")
     if result["unbekannte_angaben"]:
         lines.append(
             f"Nicht in fragen.md, ignoriert: {', '.join(result['unbekannte_angaben'])}"
@@ -204,7 +213,13 @@ def main(argv: list[str]) -> int:
         print("Modul fehlerhaft, zuerst pruefen.py ausführen:")
         print("\n".join(f"  - {e}" for e in module.errors))
         return 1
-    answers = load_answers(Path(args[1]) if len(args) == 2 else None)
+    try:
+        answers = load_answers(Path(args[1]) if len(args) == 2 else None)
+    except (ValueError, OSError, yaml.YAMLError) as error:
+        reason = "YAML nicht lesbar" if isinstance(error, yaml.YAMLError) else error
+        print(f"Angaben nicht lesbar: {reason}")
+        print("Für die Fallprüfung reicht eine einzelne YAML-Datei mit den Feldern aus fragen.md, eine Akte ist nicht nötig.")
+        return 1
     result = select(module, answers)
     print(
         json.dumps(result, ensure_ascii=False, indent=2) if as_json else render(result)

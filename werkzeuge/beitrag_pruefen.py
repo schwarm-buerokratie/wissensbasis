@@ -30,6 +30,7 @@ from pruefen import BLOCK, CENTS, DAY_DATE, REQUIRED_KEYS, Module, walk  # noqa:
 SHORT_DAY = re.compile(
     r"(?<![\d.])(?:0?[1-9]|[12]\d|3[01])\.(?:(?:0?[1-9]|1[0-2])\.(?!\d)| ?(?:Jan|Feb|März|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez))"
 )
+ANY_AMOUNT = re.compile(r"\d ?(?:€|Euro\b|EUR\b)")
 KINDS = ("abdeckung", "szenario")
 COVERAGE_KEYS = {*REQUIRED_KEYS["abdeckung"], "eingaben_aus_ergebnis", "luecken", "gelesen", "erkenntnisse"}
 
@@ -65,6 +66,8 @@ def problems(module: Module, text: str) -> list[str]:
         unknown = set(block) - COVERAGE_KEYS
         extra = [f"unbekanntes Feld: {', '.join(sorted(unknown))}"] if unknown else []
         extra += [f"{p}: Tagesdatum oder Betrag" for p, v in walk(block) if DAY_DATE.search(str(v)) or CENTS.search(str(v))]
+        if ANY_AMOUNT.search(text):
+            extra.append("Betrag im Text: ein Ergebnis nennt keine Beträge, auch keine ersetzten. Lass sie weg")
         return module.errors + extra + days
     module._check_scenarios()
     extra = [] if block["ausgedacht"] is False else ["ausgedacht: false und herkunft: verfremdet angeben"]

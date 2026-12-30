@@ -549,12 +549,26 @@ class Module:
             result = self.state(name, answers, seen)
             return UNKNOWN if result is None else ("ja" if result else "nein")
         if name in answers:
-            return answers[name]
+            return UNKNOWN if self.invalid_answer(name, answers) else self.answer(name, answers)
         condition = self.fields.get(name, {}).get("nur_wenn")
         if condition is None:
             return UNKNOWN
         asked = eval_node3(condition, lambda n: self._value3(n, answers, seen))
         return UNKNOWN if asked is not False else None
+
+    def answer(self, name: str, answers: dict):
+        """The answer as the rules spell it: YAML true and false mean ja and nein."""
+        value = answers.get(name)
+        options = self.fields.get(name, {}).get("optionen") or []
+        if isinstance(value, bool) and "ja" in options:
+            return "ja" if value else "nein"
+        return next((o for o in options if str(o) == str(value).strip().lower()), value)
+
+    def invalid_answer(self, name: str, answers: dict) -> bool:
+        """An answer outside the options decides nothing, it must not count as no."""
+        options = self.fields.get(name, {}).get("optionen")
+        value = self.answer(name, answers)
+        return bool(options) and value is not None and value not in options
 
     def missing_fields(self, node, answers: dict, seen: tuple = ()) -> list[str]:
         """Fields still missing below a condition, through referenced rules."""
@@ -571,7 +585,7 @@ class Module:
     def _value(self, name: str, answers: dict, seen: tuple):
         if name in self.rules:
             return "ja" if self.evaluate(name, answers, seen) else "nein"
-        return answers.get(name)
+        return self.answer(name, answers)
 
     def gaps_for(self, answers: dict) -> list[str]:
         """Ids of gaps whose condition holds for these answers ('immer' excluded)."""

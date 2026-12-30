@@ -128,3 +128,28 @@ def test_tantieme_rules_apply():
     applies = {e["id"] for e in result["zutreffend"]}
     assert {"tantieme_zufluss", "tantieme_sonstiger_bezug", "tantieme_jahresablauf"} <= applies
 
+
+def test_true_and_false_mean_ja_and_nein():
+    """Small models write false instead of nein; the case must not be turned away."""
+    module = Module(MODULE_DIR)
+    plain = {k: {"ja": True, "nein": False}.get(v, v) if isinstance(v, str) else v for k, v in FULL.items()}
+    assert plain != FULL
+    assert regeln_fuer_fall.select(module, plain) == regeln_fuer_fall.select(module, FULL)
+
+
+def test_answer_outside_the_options_is_open_not_no():
+    result = regeln_fuer_fall.select(Module(MODULE_DIR), {**FULL, "sonderverguetungen": 0})
+    assert "ende" not in result and result["naechste_frage"]["id"] == "sonderverguetungen"
+    text = regeln_fuer_fall.render(result)
+    assert "Ungültige Antwort bei sonderverguetungen" in text and "ja, nein" in text
+
+
+def test_unreadable_answers_give_a_message(tmp_path, capsys):
+    folder = tmp_path / "personen/1/angaben"
+    folder.mkdir(parents=True)
+    (folder / "stammdaten.yaml").write_text("staende:\n  - ab: 2027-01\n    steuerklasse: 1\n")
+    (tmp_path / "liste.yaml").write_text("- a\n")
+    (tmp_path / "kaputt.yaml").write_text("a: [\n")
+    for path in (folder, tmp_path / "liste.yaml", tmp_path / "kaputt.yaml", tmp_path / "fehlt.yaml"):
+        assert regeln_fuer_fall.main([str(MODULE_DIR), str(path)]) == 1
+        assert "Angaben nicht lesbar" in capsys.readouterr().out
