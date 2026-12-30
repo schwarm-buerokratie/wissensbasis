@@ -412,7 +412,7 @@ def cmd_report(file: str, despite: bool) -> int:
         print("OK   Formular im Browser geöffnet, noch nichts abgeschickt.")
     print("Sag der Person: Lies den Text im Formular und schick ihn selbst ab. Dein GitHub-Name steht dann öffentlich")
     print("daneben, und was einmal dort steht, lässt sich nicht vollständig zurückholen.")
-    print(f"Ohne GitHub-Konto oder ohne eigenen Namen: Die Modulpatin kann die Datei einreichen: {path}")
+    print(f"Zum Abschicken braucht es ein GitHub-Konto. Ohne Konto bleibt die Meldung nur hier: {path}")
     return 0
 
 

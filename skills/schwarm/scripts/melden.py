@@ -49,7 +49,7 @@ OPTIONAL = {"Was hätte geholfen?", "Was ist daran wichtig?", "Umgebung"}
 DISCLOSURE = (
     "Was du teilst, enthält keine Namen, Kennnummern oder echten Beträge. Dass dich jemand daraus wiedererkennt, "
     "ist sehr unwahrscheinlich. Das Restrisiko liegt bei Menschen, die schon etwas über dich wissen, und bei deinem "
-    "GitHub-Namen, der neben dem Beitrag steht. Wenn du das vermeiden willst, reicht die Modulpatin ihn für dich ein. "
+    "GitHub-Namen, der neben dem Beitrag steht. Wenn du das nicht willst, teil den Fall nicht. "
     "Ein Kirchensteuermerkmal sagt etwas über deine Religion. Was einmal öffentlich steht, lässt sich nicht "
     "vollständig zurückholen."
 )

@@ -1,6 +1,6 @@
 # Echten Fall beisteuern
 
-Echte Fälle zeigen, ob ein Modul so rechnet wie die Praxis. Biete es nur bei Anlass an, zuerst die niedrigere Stufe. Meist reicht es, dass die Person lokal prüft und nur Fehler meldet ([melden.md](melden.md)). Lehnt sie ab, frag in diesem Vorgang nicht wieder.
+Echte Fälle zeigen, ob ein Modul so rechnet wie die Praxis. Biete es nur bei Anlass an, zuerst die niedrigere Stufe. Meist reicht es, dass die Person lokal prüft und nur Fehler meldet ([melden.md](melden.md)). Sag gleich dazu, dass sie zum Abschicken ein GitHub-Konto braucht. Lehnt sie ab, frag in diesem Vorgang nicht wieder.
 
 | Anlass | Befehl | Was öffentlich wird |
 |---|---|---|
@@ -18,6 +18,6 @@ Echte Fälle zeigen, ob ein Modul so rechnet wie die Praxis. Biete es nur bei An
 3. `melden <datei>` prüft den Entwurf und öffnet noch nichts. `FORMAT` heißt: So nimmt das Projekt den Fall nicht an. `FUND` heißt: Etwas passt zu einer Kennnummer oder liegt an einem Wert der Akte. Ändere beides. Prüf, bis `OK` kommt. Nur einen sicher harmlosen `FUND` lässt du stehen und nennst ihn der Person.
 4. Zeig der Person den vollständigen Text, nach jeder Änderung neu. Erst nach ihrem Ja zu genau diesem Text: `zugestimmt: true` setzen und `melden <datei>` noch einmal aufrufen. Schon beim Öffnen des Formulars geht der Text an GitHub. `--trotzdem` übergeht dabei nur einen `FUND`, und nur, wenn die Person bestätigt, dass er harmlos ist.
 
-Abschicken klickt die Person selbst. Will sie nicht mit ihrem GitHub-Namen danebenstehen, kann die Modulpatin die Datei einreichen, sonst nichts aus der Akte.
+Abschicken klickt die Person selbst. Ihr GitHub-Name steht dann öffentlich daneben. Will sie das nicht, bleibt der Fall bei ihr.
 
 Unveränderte echte Abrechnungen nimmt das Projekt nicht an, auch nicht ohne Namen.

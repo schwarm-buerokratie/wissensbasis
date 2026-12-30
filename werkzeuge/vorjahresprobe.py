@@ -954,8 +954,8 @@ def cmd_compare(probe: Path, view_path: Path | None, module_path: Path = DEFAULT
         "# Vorschlag für module/<id>/abdeckung.md, ohne Beträge und ohne Personendaten.\n"
         "# Format: entscheidungen/0007-abdeckung-aus-echten-faellen.md. NN durch die nächste freie Nummer ersetzen.\n"
         "# Nur mit Zustimmung der Person einreichen: dann zugestimmt: true hier und\n"
-        "# rueckfluss_zugestimmt: true in ergebnis.yaml. Wer selbst einreicht, ist mit\n"
-        "# GitHub-Namen sichtbar; alternativ reicht die Patin den Vorschlag ein.\n"
+        "# rueckfluss_zugestimmt: true in ergebnis.yaml. Eingereicht wird mit dem eigenen\n"
+        "# GitHub-Konto, der Name ist dann neben den Merkmalen sichtbar.\n"
         + yaml.safe_dump(proposal, allow_unicode=True, sort_keys=False)
     )
     view_path = (
