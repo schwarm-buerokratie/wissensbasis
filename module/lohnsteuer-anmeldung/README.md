@@ -30,4 +30,6 @@ Dazu gehören die [Fristen und Nachweise](fristen-nachweise.md), die [Stolperste
 
 ## Empfohlener Einstieg
 
+Wie du das Modul mit deinem Agenten benutzt, steht in der [Installation](https://github.com/schwarm-buerokratie/wissensbasis/blob/main/INSTALLATION.md). Einen ausgedachten Fall zum Ausprobieren findest du dort auch.
+
 Vor dem Wechsel das Vorjahr nachrechnen (Vorjahresprobe): Die Werte des Rechners neben die Abrechnungen und Anmeldungen des Steuerbüros legen. So siehst du, ob das Modul deinen Fall richtig rechnet und ob es Besonderheiten gibt, die es noch nicht kennt. Stimmt alles oder ist jede Abweichung erklärt, die nächste Anmeldung selbst abgeben und das Lohnmandat danach kündigen.

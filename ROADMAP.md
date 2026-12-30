@@ -1,6 +1,6 @@
 # Roadmap
 
-*Stand: Entwurf, November 2026. Der Aufbau hängt an einer Förderung beim Prototype Fund, über die im Frühjahr 2027 entschieden wird. Ohne Förderung geht es weiter, nur langsamer.*
+*Stand: Entwurf, Dezember 2026. Der Aufbau hängt an einer Förderung beim Prototype Fund, über die im Frühjahr 2027 entschieden wird. Ohne Förderung geht es weiter, nur langsamer.*
 
 ## Warum diese drei Vorgänge zuerst
 
@@ -21,6 +21,7 @@ Wohngeld und Künstlersozialabgabe kommen regelmäßig wieder. Wer einen Vorgang
 - Vision, Werte und Konzept offen zur Diskussion stellen (dieses Repository)
 - weitere Tests mit GETTSIM: Bisher stimmt ein Musterhaushalt beim Wohngeld auf den Euro mit dem Rechner des Bauministeriums überein, ein Musterfall beim Elterngeld bis auf wenige Cent mit der gesetzlichen Formel
 - Entwurf des Modulformats, Entscheidungen dazu schriftlich festhalten
+- Format und Werkzeuge an einem ersten echten Vorgang erproben, der [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/) (Entwurf, seit Dezember 2026 mit dem eigenen Agenten nutzbar)
 - Gespräche mit Beratungsstellen und Fachleuten
 
 ### Juni bis November 2027: Aufbau (geplante Förderung)

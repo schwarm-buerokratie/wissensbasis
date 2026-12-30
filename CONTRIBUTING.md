@@ -13,7 +13,6 @@ Das Projekt steht am Anfang. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module
 - **Fachwissen.** Du arbeitest in einer Beratungsstelle, einer Behörde oder kennst ein Rechtsgebiet gut? Dann bist du für die Qualität der Module sehr wichtig.
 - **Hinweise auf Bestehendes.** Projekte, Daten oder Werkzeuge, auf denen wir aufbauen sollten.
 - **Modulwünsche.** Für welchen Vorgang hättest du gern ein Modul? Trag ihn in den [Discussions](../../discussions) unter „Modulwünsche“ ein oder vote einen vorhandenen Wunsch hoch. Selbst bauen musst du dafür nicht.
-
 - **Echte Fälle beisteuern.** Du hast alte Lohnabrechnungen oder andere Unterlagen zu einem Vorgang? Dann kann dein Agent ein Modul damit prüfen, lokal bei dir. Meist musst du dafür gar nichts teilen, nur gefundene Fehler melden (siehe unten).
 - **Sprachmodelle testen.** Du nutzt ein anderes Modell oder betreibst eines auf deinem Rechner? Sag uns, wie es mit dem Modul zurechtkommt. Was wir schon wissen, steht unter [Welches Sprachmodell?](MODELLE.md)
 
@@ -40,6 +39,18 @@ Wenn du einen Text konkret verbessern willst:
 1. Öffne die Datei hier im Repository und wähle „Bearbeiten“ (Stift-Symbol).
 2. Ändere den Text und beschreibe kurz, was und warum.
 3. Reiche die Änderung als Pull Request ein.
+
+## Am Repository arbeiten
+
+Nur wer Dateien im Repository ändern will, braucht einen Klon, dazu `git` und [uv](https://docs.astral.sh/uv/):
+
+```bash
+git clone https://github.com/schwarm-buerokratie/wissensbasis.git
+cd wissensbasis
+uv run werkzeuge/pruefen.py module/lohnsteuer-anmeldung
+```
+
+Die Ausgabe muss mit `OK` beginnen. Lass die Prüfung vor jedem Pull Request laufen. Öffnest du den Ordner mit deinem Agenten, liest er die Regeln in [`AGENTS.md`](AGENTS.md). Deine eigenen Akten gehören nie in diesen Ordner.
 
 ## Ab Juni 2027: Module beitragen
 

@@ -4,6 +4,15 @@ Hier entsteht das Schwarmwissen über Verwaltungsvorgänge: je Vorgang ein Modul
 
 > **Stand:** Konzeptphase. Eine Förderung beim Prototype Fund ist beantragt. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/), gibt es als Entwurf. Du kannst es mit deinem eigenen Agenten ausprobieren: [Installation](INSTALLATION.md). Vieles andere hier beschreibt noch den Plan.
 
+## Womit du anfängst
+
+| Du möchtest | Hier entlang |
+|---|---|
+| das Modul mit deinem Agenten ausprobieren | [Installation](INSTALLATION.md), dafür musst du nichts klonen |
+| wissen, welches Sprachmodell sich eignet | [Welches Sprachmodell?](MODELLE.md) |
+| wissen, ob das Modul zu dir passt | [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/), Abschnitt „Für wen“ |
+| einen Fehler melden, einen Fall beisteuern oder mitbauen | [Mitmachen](CONTRIBUTING.md) |
+
 Worum es im Ganzen geht, steht auf der [Projektseite](https://github.com/schwarm-buerokratie).
 
 ## Was hier entsteht
@@ -21,6 +30,8 @@ Das Format wird im Juni 2027 veröffentlicht, zusammen mit einer Vorlage für ne
 
 ### Die ersten Vorgänge
 
+Als Entwurf gibt es die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/) für Geschäftsführer der eigenen GmbH oder UG. An ihr erproben wir Format und Werkzeuge. Geplant sind:
+
 | Vorgang | Für wen | geplant |
 |---|---|---|
 | Elterngeld | Eltern | Juli 2027 |
@@ -31,7 +42,7 @@ Für die Berechnung binden wir [GETTSIM](https://github.com/iza-institute-of-lab
 
 ### Wie das Wissen gepflegt wird
 
-Wissen über Vorgänge veraltet, sobald niemand es pflegt. Deshalb sind diese Wege geplant:
+Wissen über Vorgänge veraltet, sobald niemand es pflegt. Stolpersteine, Fehler und echte Fälle bereitet der Skill `schwarm` schon heute als Meldung vor, abschicken musst du sie selbst. Außerdem sind diese Wege geplant:
 
 - Nach einem abgeschlossenen Antrag kann der Agent einen Erfahrungsbericht ohne Personendaten einreichen, nur mit Zustimmung der Person.
 - Tests und ein Prüf-Agent prüfen Beiträge vor, Patinnen und Paten eines Vorgangs geben sie frei.
@@ -53,8 +64,6 @@ Wir sagen zu, dass jede Regel ihre Quelle in einer bestimmten Fassung nennt, das
 
 | Dokument | Inhalt |
 |---|---|
-| [INSTALLATION.md](INSTALLATION.md) | Wie du das erste Modul mit deinem Agenten ausprobierst |
-| [MODELLE.md](MODELLE.md) | Welche Sprachmodelle wir empfehlen und welche wir getestet haben |
 | [MANIFEST.md](MANIFEST.md) | Warum wir das machen, wofür wir stehen, wie wir zusammenarbeiten |
 | [VISION.md](VISION.md) | Wohin das Projekt in zehn Jahren führen soll und wer es dann trägt |
 | [KONZEPT.md](KONZEPT.md) | Wie es funktioniert: Module, Reifegrade, Schnittstellen, Abgrenzung |

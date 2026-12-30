@@ -1,9 +1,9 @@
 # Konzept: Skills und Andocken
 
 - **Stand:** 29.12.2026
-- **Anlass:** Wer einen eigenen Agenten hat, soll ihn einfach an das Projekt anbinden können. Bisher geht das nur, indem man dieses Repository klont.
+- **Anlass:** Wer einen eigenen Agenten hat, soll ihn einfach an das Projekt anbinden können. Zu Beginn ging das nur, indem man dieses Repository klonte.
 - **Bezug:** [KONZEPT.md](../KONZEPT.md#schnittstellen) (Schnittstellen), [Entscheidung 0003](../entscheidungen/0003-modul-und-fallakte.md) (Akte), [Entscheidung 0013](../entscheidungen/0013-echte-faelle-beisteuern.md) (echte Fälle), [Welche Daten sieht der Agent?](datenschutz-agent-und-akte.md) (Schutzstufen).
-- **Status der Inhalte:** Die Abschnitte „Installation und Aktualität“ und „Erster Start“ sind besprochen, nicht umgesetzt. Der Hinweistext zur Verantwortung ist ein Entwurf und nicht anwaltlich geprüft. Weitere Abschnitte folgen. Zum Abschnitt „Technischer Aufbau“ gibt es einen ersten lokalen Prototyp, noch nicht veröffentlicht. Aussagen zu Agenten-Programmen stammen aus deren Dokumentation (29.12.2026), soweit nicht unter „Ergebnisse des Prototyps“ anders vermerkt.
+- **Status der Inhalte:** „Installation und Aktualität“ ist als Skill `schwarm` umgesetzt und seit dem 29.12.2026 als Testversion veröffentlicht ([INSTALLATION.md](../INSTALLATION.md)), „Erster Start“ erst zum Teil. Der Hinweistext zur Verantwortung ist ein Entwurf und nicht anwaltlich geprüft. Weitere Abschnitte folgen. Vom „Technischen Aufbau“ gibt es Stufe 1, den Skill-Ordner mit Skript. Aussagen zu Agenten-Programmen stammen aus deren Dokumentation (29.12.2026), soweit nicht unter „Ergebnisse des Prototyps“ anders vermerkt.
 
 ## Installation und Aktualität
 
