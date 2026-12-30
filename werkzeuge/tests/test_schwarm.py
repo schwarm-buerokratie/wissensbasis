@@ -348,8 +348,9 @@ def test_result_needs_consent_then_opens_form(env, tmp_path):
     proposal = tmp_path / "abdeckung-vorschlag.yaml"
     proposal.write_text(PROPOSAL, encoding="utf-8")
     path = new_case(env, "ergebnis", proposal)
-    code, out = env("melden", path)
-    assert code == 1 and "ohne Zustimmung" in out and "https://github" not in out
+    code, out = env("melden", path)  # a draft is checked, never opened
+    assert code == 0 and "Entwurf geprüft" in out and "https://github" not in out
+    assert "zugestimmt: false" in path.read_text(encoding="utf-8")
     edit(path, "zugestimmt: false", "zugestimmt: true")
     code, out = env("melden", path)
     assert code == 0, out
@@ -377,6 +378,8 @@ def test_result_without_proposal_explains(env):
         ("2026-04\n", "2026-04\n  lohnsteuer: 952.83\n", "Betrag mit Cent"),
         ("Beträge ersetzt", "Lohnsteuer 952,83", "Betrag mit Cent"),
         ("ablauf:", "ablauf: [", "YAML nicht lesbar"),
+        ("beleg: Vertrag", "beleg: Vertrag vom 11.05.", "genauer Tag"),
+        ("Beträge ersetzt", "bekannt am 11. Mai", "genauer Tag"),
     ],
 )
 def test_course_must_be_disguised(env, old, new, message):
@@ -399,6 +402,27 @@ def test_course_close_to_real_amount_is_found(env, tmp_path, real, stops):
     edit(path, melden.COURSE, COURSE)
     code, out = env("melden", path)
     assert code == int(stops) and ("FUND" in out) == stops and str(real) not in out.replace(COURSE, "")[:400]
+
+
+def test_draft_shows_all_problems_before_the_person_reads_it(env, tmp_path):
+    """Seen with Gemma 4 26B: company name in the title, a day in the text, module not loaded."""
+    assert "Noch kein Modul geladen" in env("melden", "ablauf")[1]
+    env("laden", MODULE)
+    folder = tmp_path / "akten/lohn/x/angaben"
+    folder.mkdir(parents=True)
+    (folder / "arbeitgeber.yaml").write_text("staende:\n- arbeitgeber:\n    name: Tannenwerk UG\n")
+    path = new_case(env, "ablauf")
+    edit(path, melden.COURSE, COURSE.replace("zugestimmt: true", "zugestimmt: false").replace("5000", "5123"))
+    edit(path, "Ein Fall", "Ein Fall der Tannenwerk UG")
+    edit(path, "wichtig?\n\n<ausfüllen>", "wichtig?\n\nBekannt seit 11.05., gebucht im Juni.")
+    code, out = env("melden", path)
+    assert code == 1 and "https://github" not in out
+    assert "10 € gerundet" in out and "Feld name" in out and "genaues Datum" in out and "Tannenwerk" not in out
+    edit(path, "5123", "5000")
+    edit(path, " der Tannenwerk UG", "")
+    edit(path, "seit 11.05.", "seit Mai")
+    code, out = env("melden", path)
+    assert code == 0 and "Entwurf geprüft" in out and "https://github" not in out
 
 
 def test_case_needs_a_package_that_can_check(env):

@@ -338,6 +338,8 @@ def cmd_new_report(kind: str, proposal: str | None = None) -> int:
             )
         lines = Path(proposal).read_text(encoding="utf-8").splitlines()
         result = "\n".join(line for line in lines if not line.startswith("#"))
+    if kind in melden.CASES:
+        package_dir()  # the check needs the module, say so before the work starts
     folder = data_dir() / "meldungen"
     folder.mkdir(parents=True, exist_ok=True)
     stem = f"{dt.date.today().isoformat()}-{kind}"
@@ -347,20 +349,24 @@ def cmd_new_report(kind: str, proposal: str | None = None) -> int:
     if kind in melden.CASES:
         print("Füll sie aus. Behalte, was passiert ist und in welcher Reihenfolge, und ersetz alle Beträge.")
         print(f"Sag der Person vor ihrer Entscheidung, wörtlich: {melden.DISCLOSURE}")
-        print("Stimmt sie dem fertigen Text zu, setz darin zugestimmt: true.")
-    else:
-        print("Füll sie aus, ohne Namen, Kennnummern und echte Beträge. Ein Fehler wird mit ausgedachten Werten nachgebaut.")
+        print(f"Nächster Schritt: Ausgefüllten Text prüfen, geöffnet wird dabei nichts: {call(f'melden {quote(path)}')}")
+        return 0
+    print("Füll sie aus, ohne Namen, Kennnummern und echte Beträge. Ein Fehler wird mit ausgedachten Werten nachgebaut.")
     print(f"Nächster Schritt: Text der Person vollständig zeigen, nach ihrem Ja: {call(f'melden {quote(path)}')}")
     return 0
 
 
-def case_format_ok(module: str, path: Path) -> bool:
+def case_format_ok(module: str, text: str) -> bool:
+    """Check the format as if the person had agreed, so a draft can be checked before they read it."""
     root = package_dir()
     if not (root / "werkzeuge/beitrag_pruefen.py").exists():
         raise SchwarmError(f"Dafür ist die geladene Version zu alt. Frag die Person, ob du aktualisieren sollst: {call('laden <modul>')}")
     if not re.fullmatch(r"[a-z0-9-]+", module) or not (root / "module" / module).is_dir():
         raise SchwarmError("Unter 'Modul' muss die Kennung eines geladenen Moduls stehen, wie 'finden' sie nennt.")
-    return run_tool("beitrag_pruefen", [str(root / "module" / module), str(path.resolve())]) == 0
+    with tempfile.TemporaryDirectory() as tmp:
+        draft = Path(tmp) / "beitrag.md"
+        draft.write_text(melden.with_consent(text), encoding="utf-8")
+        return run_tool("beitrag_pruefen", [str(root / "module" / module), str(draft)]) == 0
 
 
 def cmd_report(file: str, despite: bool) -> int:
@@ -373,16 +379,29 @@ def cmd_report(file: str, despite: bool) -> int:
         url = melden.form_url(kind, title, sections)
     except melden.ReportError as error:
         raise SchwarmError(str(error)) from error
-    if kind in melden.CASES and not case_format_ok(sections["Modul"], path):
-        print("Nichts geöffnet. So nimmt das Projekt den Fall nicht an, ändere die Stellen.")
-        return 1
+    is_case = kind in melden.CASES
+    format_ok = not is_case or case_format_ok(sections["Modul"], text)
     findings, hints = melden.check(text, akten_dir())
+    if is_case:  # a case names months only, in the free text as well
+        findings += [h for h in hints if h.endswith("genaues Datum")]
+        hints = [h for h in hints if h not in findings]
     if kind == "ablauf":
         findings += melden.near_values(text, akten_dir())
     for hint in hints:
         print(f"HINWEIS  {hint}. Ist es ausgedacht oder unverfänglich?")
     for finding in findings:
         print(f"FUND  {finding}")
+    if not format_ok:
+        print("Nichts geöffnet. So nimmt das Projekt den Fall nicht an. Ändere die Stellen und prüf noch einmal.")
+        return 1
+    if is_case and not melden.has_consent(text):
+        if findings:
+            print("Nichts geöffnet. Ändere die Stellen und prüf noch einmal, bevor du den Text zeigst. Ist ein Fund sicher")
+            print("harmlos, nenn ihn der Person zusammen mit dem Text.")
+            return 1
+        print("OK   Entwurf geprüft, nichts geöffnet. Zeig der Person jetzt den vollständigen Text und frag, ob sie zustimmt.")
+        print(f"Erst nach ihrem Ja: zugestimmt: true setzen, dann noch einmal {call(f'melden {quote(path)}')}")
+        return 0
     if findings and not despite:
         print("Nichts geöffnet. Ändere die Stellen. Ist ein Fund harmlos, etwa weil der Wert ausgedacht ist, und")
         print(f"die Person bestätigt das ausdrücklich: {call(f'melden {quote(path)} --trotzdem')}")

@@ -1,6 +1,6 @@
 ---
 name: schwarm
-description: Lohnsteuer berechnen und die Lohnsteuer-Anmeldung vorbereiten (GmbH, UG, Geschäftsführer, Gehalt, ELSTER, Finanzamt) sowie weitere Anträge und Meldungen bei deutschen Behörden, sobald es Module dafür gibt. Immer zuerst nutzen, vor Websuche und eigener Rechnung, wenn jemand so einen Vorgang selbst erledigen will oder nach Beträgen, Fristen oder Feldern dafür fragt. Prüft, ob der Fall passt, und rechnet lokal nach dem amtlichen Programmablaufplan.
+description: Lohnsteuer berechnen und die Lohnsteuer-Anmeldung vorbereiten (GmbH, UG, Geschäftsführer, Gehalt, ELSTER, Finanzamt) sowie weitere Anträge und Meldungen bei deutschen Behörden, sobald es Module dafür gibt. Immer zuerst nutzen, vor Websuche und eigener Rechnung, wenn jemand so einen Vorgang selbst erledigen will oder nach Beträgen, Fristen oder Feldern dafür fragt. Prüft, ob der Fall passt, und rechnet lokal nach dem amtlichen Programmablaufplan. Auch nutzen, wenn jemand die Schwarm-Bürokratie nennt, ihr einen Fall, Ablauf oder ein Ergebnis beisteuern oder einen Fehler melden will.
 license: AGPL-3.0
 compatibility: Braucht uv und Netzzugriff zum Laden. Skripte laufen auf dem Rechner der Person.
 metadata:
@@ -37,7 +37,9 @@ Hakt etwas, ist etwas unverständlich oder stimmt ein Ergebnis nicht, biete eine
 ## Feste Regeln
 
 - Nenne nur Beträge, die das Skript ausgegeben hat. Rechne und schätze nicht selbst.
+- Erfinde keine Angaben, auch keine 0. Was die Person nicht gesagt hat, lässt du in der Datei weg, fragst danach oder nennst es offen, samt dem, was davon abhängt.
 - Gib `WARNUNG` und `Hinweis` aus der Ausgabe an die Person weiter.
 - Personendaten gehören in die Akte, nie in Issues oder Discussions.
+- Nennt die Ausgabe einen nächsten Schritt, führ ihn selbst aus. Gib der Person keine Befehle zum Eintippen.
 - Meldet das Skript einen Fehler, den seine Ausgabe nicht löst, hör auf und frag die Person. Durchsuche nicht den Rechner, seine Prozesse oder Umgebungsvariablen.
 - Sende nichts ab, weder an Behörden noch an das Projekt.

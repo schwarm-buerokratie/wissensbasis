@@ -17,6 +17,7 @@ Exit codes: 0 ok, 1 not acceptable yet, 2 usage error.
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -25,6 +26,10 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pruefen import BLOCK, CENTS, DAY_DATE, REQUIRED_KEYS, Module, walk  # noqa: E402
 
+# 11.05. or 11. Mai: a day is as telling without the year
+SHORT_DAY = re.compile(
+    r"(?<![\d.])(?:0?[1-9]|[12]\d|3[01])\.(?:(?:0?[1-9]|1[0-2])\.(?!\d)| ?(?:Jan|Feb|März|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez))"
+)
 KINDS = ("abdeckung", "szenario")
 COVERAGE_KEYS = {*REQUIRED_KEYS["abdeckung"], "eingaben_aus_ergebnis", "luecken", "gelesen", "erkenntnisse"}
 
@@ -52,6 +57,7 @@ def problems(module: Module, text: str) -> list[str]:
     if wrong:
         return [f"falscher Aufbau: {', '.join(wrong)}"]
 
+    days = [f"{p}: genauer Tag, nur den Monat nennen" for p, v in walk(block) if SHORT_DAY.search(str(v))]
     module.errors.clear()  # only the contribution counts, not the module
     module.blocks[kind] = {str(block["id"]): block}
     if kind == "abdeckung":
@@ -59,14 +65,14 @@ def problems(module: Module, text: str) -> list[str]:
         unknown = set(block) - COVERAGE_KEYS
         extra = [f"unbekanntes Feld: {', '.join(sorted(unknown))}"] if unknown else []
         extra += [f"{p}: Tagesdatum oder Betrag" for p, v in walk(block) if DAY_DATE.search(str(v)) or CENTS.search(str(v))]
-        return module.errors + extra
+        return module.errors + extra + days
     module._check_scenarios()
     extra = [] if block["ausgedacht"] is False else ["ausgedacht: false und herkunft: verfremdet angeben"]
     extra += ["ablauf: je Schritt genau ein Eintrag" for step in block["ablauf"] if not isinstance(step, dict) or len(step) != 1]
     for path, value in walk({k: v for k, v in block.items() if k != "ablauf"}):  # ablauf: _check_scenarios
         if (isinstance(value, float) and value != int(value)) or CENTS.search(str(value)):
             extra.append(f"{path}: Betrag mit Cent, bitte weglassen, erwartete Beträge ergänzt das Projekt")
-    return module.errors + extra
+    return module.errors + extra + days
 
 
 def main(argv: list[str]) -> int:

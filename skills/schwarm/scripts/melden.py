@@ -81,7 +81,9 @@ PATTERNS = {
 }
 # worth a look, but often harmless
 HINTS = {
-    "genaues Datum": re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.\d{4}\b"),
+    "genaues Datum": re.compile(
+        r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.\d{4}\b|(?<![\d.])(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\.(?!\d)"
+    ),
     "Betrag mit Cent": re.compile(r"\d[.,]\d{2} ?(?:€|Euro\b|EUR\b)"),
 }
 CASE_LINE = re.compile(r"^[ \t]*(?:- )?(\w+):[ \t]+([^#\n]+)", re.M)
@@ -128,6 +130,18 @@ def parse(text: str) -> tuple[str, str, dict[str, str]]:
         raise ReportError(f"Noch auszufüllen: {', '.join((['Titel'] if '<' in title else []) + empty)}")
     sections = {h: b.replace(", <Agenten-Programm und Modell>", "") for h, b in sections.items()}
     return kind, title, {h: b for h, b in sections.items() if b and b != "<ausfüllen>"}
+
+
+CONSENT = re.compile(r"^(zugestimmt:[ \t]*)(\w+)", re.M)
+
+
+def has_consent(text: str) -> bool:
+    found = CONSENT.search(text)
+    return bool(found) and found[2].lower() in ("true", "ja", "yes")
+
+
+def with_consent(text: str) -> str:
+    return CONSENT.sub(r"\1true", text, count=1)
 
 
 def case_lines(folder: Path | None):

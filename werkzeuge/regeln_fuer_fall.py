@@ -183,6 +183,7 @@ def render(result: dict) -> str:
     question = result.get("naechste_frage")
     if question:
         lines += ["", f"Nächste Frage: {question['id']}, {question['frage']}"]
+        lines.append("Frag die Person. Weiß sie es nicht, lass das Feld weg und nenn in der Antwort, was davon abhängt. Nichts annehmen, auch keine 0.")
     elif "ende" not in result:
         lines += ["", "Alle Regeln sind entschieden."]
     if result["unbekannte_angaben"]:
