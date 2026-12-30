@@ -6,6 +6,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unveröffentlicht]
 
+## [0.2.0] 2026-12-30
+
+Zweite Testversion für Anwender. Die Liste enthält auch, was schon in der ersten Testversion v0.1.0 vom 29.12.2026 steckte.
+
 ### Hinzugefügt
 
 - Skill `schwarm` 0.2.0: echte Fälle beisteuern mit `melden ergebnis` (Vorjahresprobe ohne Beträge) und `melden ablauf` (verfremdeter Ablauf), Stufe 1 und 2 nach Entscheidung 0013. Neues Werkzeug `werkzeuge/beitrag_pruefen.py` prüft Format, Zustimmung und Verfremdung, das Skript warnt vor Beträgen nah am echten Wert. Vor der Zustimmung prüft `melden <datei>` nur den Entwurf und öffnet nichts, genaue Tage fallen auch ohne Jahr auf (beides nach Tests mit Gemma 4 26B).
@@ -13,6 +17,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Werkzeug `werkzeuge/lauf_begrenzen.py` für Modelltests (30.12.2026): bricht einen Agentenlauf ab, wenn er sich im Kreis dreht oder Schritte, Kosten oder Zeit überschreitet, mit gemeinsamem Budget für alle Läufe einer Runde. Regeln im Konzept „Kleine und lokale Modelle“. 13 neue Tests.
 - Seite [„Welches Sprachmodell?“](MODELLE.md) (30.12.2026) mit Empfehlung, getesteten Modellen und Hinweisen zu lokalem Betrieb, verlinkt aus Installation, README und CONTRIBUTING.
 - Einstieg überarbeitet (30.12.2026): `INSTALLATION.md` mit „Passt es zu dir?“, ausgedachtem Beispiel samt richtigem Ergebnis, Rückfragen in OpenCode und Hilfe bei Problemen, Wegweiser im README, Klonen und Prüfen in CONTRIBUTING, Stand in Roadmap und Konzept aktualisiert.
+- Lohnmodul: Fällt eine Frist auf ein Wochenende oder einen Feiertag, gilt der nächste Werktag (§ 108 Abs. 3 AO, 30.12.2026).
 - Regel für neue Versionen im Konzept „Skills und Andocken“: Korrekturen sofort, Funktionen gebündelt.
 - Skill `schwarm` 0.2.0: Meldungen ans Projekt mit `melden` (Stolperstein, Fehler). Der Agent schreibt den Text, das Skript prüft auf Kennnummern und Werte aus der eigenen Akte und öffnet das ausgefüllte GitHub-Formular, abschicken muss der Mensch. Dazu Issue-Vorlagen für beide Arten und ein Hinweis, wenn der Skill selbst veraltet ist.
 - Prototyp des Skills [`schwarm`](skills/schwarm/SKILL.md) für Anwender (29.12.2026): Module finden, laden, prüfen und rechnen über ein Startskript, dazu `werkzeuge/paket_bauen.py` für Paket und Statusdatei. Anleitung in [INSTALLATION.md](INSTALLATION.md), erste Testversion 0.1.0. Akte und Lohnkonto vermerken bei einem Paket die Versionsnummer statt des Commits, `modul.yaml` kennt `nicht_fuer`.
