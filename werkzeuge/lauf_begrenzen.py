@@ -6,13 +6,18 @@
 
 Usage: uv run werkzeuge/lauf_begrenzen.py --kasse <datei> --budget <USD> --ausgabe <datei> [Grenzen] -- opencode run "..." --format json
 
-Reads the JSON events of OpenCode while the agent runs. Stops at the first limit:
+Reads the JSON events of OpenCode or Claude Code (--output-format stream-json --verbose)
+while the agent runs. Stops at the first limit:
 same tool call too often, too many errors in a row, too many steps, cost, time,
-or a step without cost information (then the cost limit would be blind).
+a step without cost information, or a log in which no step is found: a limit that
+cannot see must not look like a passed run.
 
 The budget covers all runs that share the same --kasse file. Each run reserves its
 full cost limit before it starts, so parallel runs cannot exceed the budget together.
 Only the step in progress can go beyond a limit, because its cost is known afterwards.
+
+Claude Code reports its cost only at the end. Pass it --max-budget-usd as well, with the
+same amount as --kosten. All other limits work while it runs.
 
 Exit codes: 0 finished, 1 agent failed, 3 stopped at a limit, 4 not started (budget).
 """
@@ -30,6 +35,10 @@ import time
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+
+
+UNREADABLE = "Protokoll nicht lesbar, kein Schritt gefunden, die Grenzen wären wirkungslos"
+BLIND_LINES = 40  # start-up events before the first step, Claude Code sends a few
 
 
 @dataclass
@@ -50,13 +59,22 @@ class Watch:
     steps: int = 0
     errors: int = 0
     calls: Counter = field(default_factory=Counter)
+    messages: set = field(default_factory=set)
+    lines: int = 0
 
     def feed(self, line: str) -> str:
         """Take one output line, return the reason to stop or an empty string."""
+        self.lines += bool(line.strip())
+        reason = self._event(line)
+        return reason or (UNREADABLE if self.lines > BLIND_LINES and not self.steps else "")
+
+    def _event(self, line: str) -> str:
         try:
             event = json.loads(line)
         except ValueError:
             return ""
+        if isinstance(event, dict) and event.get("type") in ("assistant", "user", "result"):
+            return self._claude(event)
         part = event.get("part") if isinstance(event, dict) else None
         if not isinstance(part, dict):
             return ""
@@ -66,19 +84,47 @@ class Watch:
             if not self.limits.free and not part.get("cost"):
                 return "keine Kostenangabe im Protokoll, die Kostengrenze wäre wirkungslos"
             if self.cost >= self.limits.cost:
-                return f"Kostengrenze {self.limits.cost:.2f} $ erreicht"
+                return self._cost_reason()
             if self.steps >= self.limits.steps and part.get("reason") != "stop":
                 return f"Schrittgrenze {self.limits.steps} erreicht"
         elif event.get("type") == "tool_use":
             state = part.get("state") or {}
-            call = json.dumps([part.get("tool"), state.get("input")], sort_keys=True)
-            self.calls[call] += 1
-            self.errors = self.errors + 1 if state.get("status") == "error" else 0
-            if self.calls[call] >= self.limits.repeats:
-                return f"dreht sich im Kreis: {part.get('tool')} {self.limits.repeats}-mal gleich aufgerufen"
-            if self.errors >= self.limits.errors:
-                return f"dreht sich im Kreis: {self.limits.errors} Fehler in Folge"
+            return self._call(part.get("tool"), state.get("input")) or self._result(state.get("status") == "error")
         return ""
+
+    def _claude(self, event: dict) -> str:
+        if event["type"] == "result":
+            self.cost = event.get("total_cost_usd") or 0  # with --resume: the whole session so far
+            return self._cost_reason() if "budget" in str(event.get("subtype")) else ""
+        message = event.get("message") or {}
+        content = message.get("content")
+        blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
+        reason = ""
+        for block in blocks:
+            if block.get("type") == "tool_use":
+                reason = reason or self._call(block.get("name"), block.get("input"))
+            elif block.get("type") == "tool_result":
+                reason = reason or self._result(bool(block.get("is_error")))
+        if event["type"] == "assistant" and message.get("id") not in self.messages:
+            self.messages.add(message.get("id"))  # one message arrives in several events
+            self.steps += 1
+            if self.steps > self.limits.steps:
+                reason = reason or f"Schrittgrenze {self.limits.steps} erreicht"
+        return reason
+
+    def _cost_reason(self) -> str:
+        return f"Kostengrenze {self.limits.cost:.2f} $ erreicht"
+
+    def _call(self, tool: str, given: object) -> str:
+        call = json.dumps([tool, given], sort_keys=True)
+        self.calls[call] += 1
+        if self.calls[call] >= self.limits.repeats:
+            return f"dreht sich im Kreis: {tool} {self.limits.repeats}-mal gleich aufgerufen"
+        return ""
+
+    def _result(self, failed: bool) -> str:
+        self.errors = self.errors + 1 if failed else 0
+        return f"dreht sich im Kreis: {self.limits.errors} Fehler in Folge" if self.errors >= self.limits.errors else ""
 
 
 class Budget:
@@ -145,6 +191,8 @@ def run(command: list[str], output: Path, limits: Limits, **options) -> tuple[Wa
                     watch.feed(line)
         finally:
             end_group(process)
+    if not reason and not watch.steps and process.returncode == 0:
+        reason = UNREADABLE
     if reason:
         with open(output.with_suffix(".err"), "a", encoding="utf-8") as err:
             err.write(f"\nABGEBROCHEN: {reason}\n")

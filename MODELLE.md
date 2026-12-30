@@ -17,17 +17,19 @@ Auch mit einem empfohlenen Modell prüfst du jedes Ergebnis selbst. Es zählen n
 
 | Modell | Offene Gewichte | Programm | Rechnen | Ergebnis beisteuern | Ablauf beisteuern | Einschätzung |
 |---|---|---|---|---|---|---|
-| Claude Sonnet 5.6 | nein | Claude Code | 3 von 3 | 1 von 1 | 2 von 2 | **empfohlen** |
+| Claude Sonnet 5.6 | nein | Claude Code | 4 von 4 | 2 von 2 | 3 von 3 | **empfohlen** |
+| Claude Haiku 5.5 | nein | Claude Code | 3 von 3 | 1 von 3 | 2 von 3 | zum Rechnen brauchbar, Beisteuern ab der nächsten Version |
 | Qwen 3.8 27B | ja | OpenCode | 2 von 2 | 2 von 2 | 2 von 2, einmal mit falschem Monat | **empfohlen** |
 | gpt-6-luna, ohne Reasoning | nein | Codex CLI | 5 von 5, wenn der Skill genannt wird | nicht getestet | nicht getestet | zum Rechnen brauchbar |
 | Gemma 4 26B | ja | OpenCode | 0 von 2 | 0 von 2 | 0 von 2 | vorerst nicht |
 | Qwen 3.5 9B | ja | OpenCode | 0 von 2, erfand Beträge | 0 von 2 | 0 von 2 | nicht für Steuerfälle |
 | Qwen 3.5 4B | ja | OpenCode, lokal | 0 von 2, erfand Beträge | nicht getestet | nicht getestet | nicht für Steuerfälle |
 
+- **Claude Haiku 5.5:** Vor der Zustimmung zeigte es den Beitrag zweimal nur gekürzt. Mit der nächsten Version des Skills kam der Text in allen drei Läufen mit Entwurf vollständig. Einmal hielt es vorher an, weil die Werte im Testfall noch nicht als geprüft markiert waren.
 - **Gemma 4 26B:** Bei einem anderen Anbieter stimmten die Beträge in drei von drei Läufen, die Frist aber nur in einem. Ein Teil der Fehler kann also am Anbieter liegen.
 - **Noch nicht getestet:** Gemma 4 12B, größere offene Modelle und andere Programme wie Goose oder Mistral Vibe.
 
-Die meisten Läufe stammen vom 30.12.2026 mit einem Entwurf des Skills 0.2.0, die von Codex und Qwen 3.5 4B sowie zwei von Claude vom 29.12.2026 mit dem Prototyp. Einzelheiten stehen in den Konzepten [Kleine und lokale Modelle](konzepte/kleine-modelle.md) und [Skills und Andocken](konzepte/skills-und-andocken.md#ergebnisse-des-prototyps).
+Die meisten Läufe stammen vom 30.12.2026 mit einem Entwurf des Skills 0.2.0, die von Codex und Qwen 3.5 4B sowie zwei von Claude vom 29.12.2026 mit dem Prototyp. Neue Tests laufen vorerst nur mit Claude Code, weil Läufe mit offenen Modellen in der Cloud Geld kosten. Einzelheiten stehen in den Konzepten [Kleine und lokale Modelle](konzepte/kleine-modelle.md) und [Skills und Andocken](konzepte/skills-und-andocken.md#ergebnisse-des-prototyps).
 
 ## Auf dem eigenen Rechner oder in der Cloud?
 

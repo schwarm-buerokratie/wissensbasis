@@ -29,6 +29,37 @@ def agent(events, then="pass"):
 ENDLESS = "time.sleep(60)"
 
 
+def said(number, *blocks):
+    return {"type": "assistant", "message": {"id": f"m{number}", "content": list(blocks)}}
+
+
+def use(command):
+    return {"type": "tool_use", "name": "Bash", "input": {"command": command}}
+
+
+def answer(failed):
+    return {"type": "user", "message": {"content": [{"type": "tool_result", "is_error": failed}]}}
+
+
+@pytest.mark.parametrize("events, expected", [
+    ([said(n, use("ls")) for n in range(6)], "6-mal gleich"),
+    ([e for n in range(8) for e in (said(n, use(str(n))), answer(True))], "8 Fehler in Folge"),
+    ([said(n, use(str(n))) for n in range(51)], "Schrittgrenze"),
+    ([{"type": "result", "subtype": "error_max_budget_usd", "total_cost_usd": 0.31}], "Kostengrenze"),
+])
+def test_stops_claude_code(tmp_path, events, expected):
+    assert expected in run(agent(events, ENDLESS), tmp_path / "a.jsonl", Limits(seconds=30))[1]
+
+
+def test_useful_claude_run_passes(tmp_path):
+    # text and tool call of one message arrive as two events, the prompt is plain text
+    events = [{"type": "user", "message": {"content": "Hallo"}}]
+    events += [e for n in range(20) for e in (said(n, {"type": "text"}), said(n, use(str(n))), answer(n % 3 == 0))]
+    events += [{"type": "result", "subtype": "success", "total_cost_usd": 0.52}]
+    watch, reason, code = run(agent(events), tmp_path / "a.jsonl", Limits(cost=1))
+    assert (reason, code, watch.steps, watch.cost) == ("", 0, 20, 0.52)
+
+
 @pytest.mark.parametrize("events, expected", [
     ([e for _ in range(6) for e in (call("ls"), step())], "6-mal gleich"),
     # loop over two alternating calls, seen with Qwen 3.5 9B
@@ -43,6 +74,12 @@ def test_stops_while_agent_is_still_running(tmp_path, events, expected):
     watch, reason, code = run(agent(events, ENDLESS), tmp_path / "a.jsonl", Limits(seconds=30))
     assert expected in reason and code != 0
     assert "ABGEBROCHEN" in (tmp_path / "a.err").read_text()
+
+
+def test_unknown_log_is_no_passed_run(tmp_path):
+    other = [{"type": "something_new", "n": n} for n in range(50)]
+    assert "nicht lesbar" in run(agent(other, ENDLESS), tmp_path / "a.jsonl", Limits(seconds=30))[1]
+    assert "nicht lesbar" in run(agent(other[:3]), tmp_path / "b.jsonl", Limits())[1]
 
 
 def test_stops_silent_agent(tmp_path):
