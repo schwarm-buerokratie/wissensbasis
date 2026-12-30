@@ -429,6 +429,7 @@ def test_draft_shows_all_problems_before_the_person_reads_it(env, tmp_path):
     edit(path, "seit 11.05.", "seit Mai")
     code, out = env("melden", path)
     assert code == 0 and "Entwurf geprüft" in out and "https://github" not in out
+    assert path.read_text(encoding="utf-8").strip() in out  # Haiku 5.5 only summarised the draft
 
 
 def test_case_needs_a_package_that_can_check(env):

@@ -399,7 +399,10 @@ def cmd_report(file: str, despite: bool) -> int:
             print("Nichts geöffnet. Ändere die Stellen und prüf noch einmal, bevor du den Text zeigst. Ist ein Fund sicher")
             print("harmlos, nenn ihn der Person zusammen mit dem Text.")
             return 1
-        print("OK   Entwurf geprüft, nichts geöffnet. Zeig der Person jetzt den vollständigen Text und frag, ob sie zustimmt.")
+        print("OK   Entwurf geprüft, nichts geöffnet. Dieser Text würde öffentlich:\n")
+        print(f"{text.strip()}\n")
+        print("Kopier den Text zwischen OK und dieser Zeile Wort für Wort in deine Antwort, auch den Block unter 'Fall'.")
+        print("Eine Zusammenfassung oder der Dateipfad reicht nicht, die Person sieht diese Ausgabe nicht. Frag dann, ob sie zustimmt.")
         print(f"Erst nach ihrem Ja: zugestimmt: true setzen, dann noch einmal {call(f'melden {quote(path)}')}")
         return 0
     if findings and not despite:
