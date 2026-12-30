@@ -48,6 +48,25 @@ Mischen ist erlaubt: Ein lokales Modell liest zum Beispiel Bescheide, ein größ
 - Jede Aufgabe läuft mehrmals, weil Modelle nicht jedes Mal gleich antworten.
 - Festgehalten werden Modell, Größe, Einstellungen, Agenten-Programm und Rechner.
 
+### Grenzen für jeden Lauf
+
+Zwei Läufe drehten sich am 30.12.2026 rund 25 Minuten im Kreis und verbrauchten fast das ganze Geld der Runde. Deshalb startet kein Modelltest mehr ohne [`lauf_begrenzen.py`](../werkzeuge/lauf_begrenzen.py). Es liest das Protokoll von OpenCode mit und bricht beim ersten Treffer ab:
+
+| Grenze | Vorgabe | Höchster Wert in einem brauchbaren Lauf |
+|---|---|---|
+| gleicher Aufruf mit gleichen Angaben | beim 6. Mal | 3 |
+| Fehler in Folge | 8 | 4 (insgesamt, nicht nur in Folge) |
+| Schritte | 50 | 34 |
+| Kosten je Lauf | 0,30 $ | 0,17 $ |
+| Dauer | 10 Minuten | gut 4 Minuten |
+| Kosten fehlen im Protokoll | sofort | kam nicht vor |
+
+- **Budget für die ganze Runde:** Jeder Lauf reserviert vor dem Start seinen Höchstbetrag. Reicht das Budget dafür nicht, startet er nicht. So können auch gleichzeitige Läufe es nicht gemeinsam überziehen. Nur der gerade laufende Schritt kann eine Grenze leicht überschreiten, weil seine Kosten erst danach feststehen.
+- **Limit beim Anbieter:** Zusätzlich braucht der API-Schlüssel ein eigenes Guthabenlimit, am besten ein Schlüssel nur für Tests. Es greift auch dann, wenn unser Werkzeug versagt.
+- **OpenCode allein reicht nicht:** Es kann die Schritte begrenzen (`steps`), eine Kostengrenze ist nicht dokumentiert.
+
+Mit den Protokollen vom 30.12.2026 nachgespielt, hätte die Runde rund 1,10 $ statt 10 $ gekostet, ohne einen brauchbaren Lauf abzubrechen. Ein abgebrochener Lauf zählt als nicht bestanden.
+
 ## Modellklassen
 
 Maßstab sind Modelle mit offenen Gewichten, die auf einem eigenen Rechner laufen könnten. Als Programm dient OpenCode.

@@ -27,7 +27,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 INCLUDE = ("module/", "werkzeuge/", "vorlagen/", "entscheidungen/", "LICENSE", "README.md")
 SKIP_PARTS = {"testfaelle", "rechenfaelle", "pruefprotokolle", "tests"}
-SKIP_NAMES = {"szenarien.md", "lesefassung.html", "szenarien.py", "paket_bauen.py"}
+SKIP_NAMES = {"szenarien.md", "lesefassung.html", "szenarien.py", "paket_bauen.py", "lauf_begrenzen.py"}
 
 
 def tracked_files() -> list[str]:
