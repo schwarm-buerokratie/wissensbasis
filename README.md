@@ -2,7 +2,7 @@
 
 Hier entsteht das Schwarmwissen über Verwaltungsvorgänge: je Vorgang ein Modul, das beschreibt, wer betroffen ist, was zusteht oder zu tun ist, welches Formular wo gilt und auf welcher Rechtsgrundlage. KI-Agenten lesen diese Module und begleiten damit Menschen und Unternehmen sicher durch Anträge und Meldungen. Der Agent erklärt, rechnet, prüft und füllt vor, die Person entscheidet und reicht selbst ein.
 
-> **Stand:** Konzeptphase. Eine Förderung beim Prototype Fund ist beantragt. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/), gibt es als Entwurf. Du kannst es mit deinem eigenen Agenten ausprobieren: [Installation](INSTALLATION.md). Vieles andere hier beschreibt noch den Plan.
+> **Stand:** Konzeptphase. Eine Förderung beim Prototype Fund ist beantragt. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/), gibt es als Entwurf. Es ist vor der eigentlichen Planung entstanden, aus einem echten eigenen Fall: Die Lohnbuchhaltung der eigenen Firma sollte ohne Steuerbüro laufen. Du kannst es mit deinem eigenen Agenten ausprobieren: [Installation](INSTALLATION.md). Vieles andere hier beschreibt noch den Plan.
 
 ## Womit du anfängst
 
