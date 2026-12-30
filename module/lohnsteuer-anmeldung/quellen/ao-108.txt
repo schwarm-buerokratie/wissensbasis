@@ -1,0 +1,14 @@
+Quelle: ao-108, § 108 AO (Fristen und Termine), Ende einer Frist am Wochenende oder Feiertag (Abs. 3)
+Abgerufen: 2026-12-30 von https://www.gesetze-im-internet.de/ao_1977/__108.html
+Stand: Neuf Neugefasst durch Bek. v. 23.1.2025 I Nr. 24;; Stand zuletzt geändert durch Art. 6 G v. 22.10.2026 I Nr. 320; Hinweis Änderung durch Art. 20 G v. 21.12.2026 I Nr. 408 textlich nachgewiesen, dokumentarisch noch nicht abschließend bearbeitet; Hinweis Änderung durch Art. 21 G v. 21.12.2026 I Nr. 408 textlich nachgewiesen, dokumentarisch noch nicht abschließend bearbeitet; Hinweis Änderung durch Art. 1 G v. 21.12.2026 I Nr. 412 mWv 1.1.2027 noch nicht berücksichtigt; Hinweis Änderung durch Art. 2 G v. 21.12.2026 I Nr. 412 mWv 1.1.2027 noch nicht berücksichtigt; Hinweis Änderung durch Art. 3 G v. 21.12.2026 I Nr. 412 mWv 1.1.2028 noch nicht berücksichtigt; Hinweis Änderung durch Art. 4 G v. 21.12.2026 I Nr. 412 mWv 1.1.2029 noch nicht berücksichtigt; Hinweis Änderung durch Art. 16 G v. 22.12.2026 I Nr. 429 mWv 31.12.2026 noch nicht berücksichtigt; Hinweis Änderung durch Art. 10 G v. 21.12.2026 I Nr. 432 mWv 30.12.2026 noch nicht berücksichtigt; Hinweis Änderung durch Art. 11 G v. 21.12.2026 I Nr. 432 mWv 1.1.2027 noch nicht berücksichtigt
+SHA-256 des Abrufs: b47b6332ef8c773fa597961019b715459e91f2eee4f33637d5974151f48bc69b
+Satznummern stehen als [1], [2] vor dem Satz.
+
+§ 108 Fristen und Termine
+
+(1) Für die Berechnung von Fristen und für die Bestimmung von Terminen gelten die §§ 187 bis 193 des Bürgerlichen Gesetzbuchs entsprechend, soweit nicht durch die Absätze 2 bis 5 etwas anderes bestimmt ist.
+(2) Der Lauf einer Frist, die von einer Behörde gesetzt wird, beginnt mit dem Tag, der auf die Bekanntgabe der Frist folgt, außer wenn der betroffenen Person etwas anderes mitgeteilt wird.
+(3) Fällt das Ende einer Frist auf einen Sonntag, einen gesetzlichen Feiertag oder einen Sonnabend, so endet die Frist mit dem Ablauf des nächstfolgenden Werktags.
+(4) Hat eine Behörde Leistungen nur für einen bestimmten Zeitraum zu erbringen, so endet dieser Zeitraum auch dann mit dem Ablauf seines letzten Tages, wenn dieser auf einen Sonntag, einen gesetzlichen Feiertag oder einen Sonnabend fällt.
+(5) Der von einer Behörde gesetzte Termin ist auch dann einzuhalten, wenn er auf einen Sonntag, gesetzlichen Feiertag oder Sonnabend fällt.
+(6) Ist eine Frist nach Stunden bestimmt, so werden Sonntage, gesetzliche Feiertage oder Sonnabende mitgerechnet.

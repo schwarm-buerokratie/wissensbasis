@@ -93,6 +93,17 @@ schnappschuss: {pfad: quellen/stberg-2.txt, sha256: 8274986141c13fb181639f4763b5
 ```
 
 ```yaml schwarm:quelle
+id: ao-108
+titel: § 108 AO (Fristen und Termine), Ende einer Frist am Wochenende oder Feiertag (Abs. 3)
+url: https://www.gesetze-im-internet.de/ao_1977/__108.html
+fassung: Stand Dezember 2026
+art: gesetz
+abgerufen: '2026-12-30'
+veroeffentlichung: 'zuletzt geändert durch Art. 6 G v. 22.10.2026 (BGBl. I Nr. 320); noch nicht eingearbeitet: G v. 21.12.2026 (BGBl. I Nr. 408), G v. 21.12.2026 (BGBl. I Nr. 412), G v. 22.12.2026 (BGBl. I Nr. 429), G v. 21.12.2026 (BGBl. I Nr. 432)'
+schnappschuss: {pfad: quellen/ao-108.txt, sha256: ca6512fc044c60bd372216285228b11057c3ffa14e3604329afca618a5280ed1}
+```
+
+```yaml schwarm:quelle
 id: ao-240
 titel: § 240 AO (Säumniszuschläge)
 url: https://www.gesetze-im-internet.de/ao_1977/__240.html

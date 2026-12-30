@@ -2,27 +2,29 @@
 
 ## Fristen
 
+Fällt der letzte Tag auf einen Samstag, Sonntag oder gesetzlichen Feiertag, endet die Frist erst am nächsten Werktag (§ 108 Abs. 3 AO). Beispiel: Der 10.01.2027 ist ein Sonntag, die Frist endet am Montag, dem 11.01.2027.
+
 ```yaml schwarm:frist
 id: anmeldung_abgeben
 was: Lohnsteuer-Anmeldung elektronisch an das Finanzamt übermitteln
-stichtag: 10. Tag nach Ende des Anmeldezeitraums
-quellen: [estg-41a]
+stichtag: 10. Tag nach Ende des Anmeldezeitraums, am Wochenende oder Feiertag der nächste Werktag
+quellen: [estg-41a, ao-108]
 folge: Wer zu spät anmeldet, riskiert einen Verspätungszuschlag (§ 152 AO). Wer gar nicht anmeldet, bekommt eine Schätzung.
 ```
 
 ```yaml schwarm:frist
 id: lohnsteuer_zahlen
 was: Lohnsteuer, Solidaritätszuschlag und Kirchensteuer an das Finanzamt zahlen
-stichtag: 10. Tag nach Ende des Anmeldezeitraums
-quellen: [estg-41a, ao-240]
+stichtag: 10. Tag nach Ende des Anmeldezeitraums, am Wochenende oder Feiertag der nächste Werktag
+quellen: [estg-41a, ao-108, ao-240]
 folge: Für die Zahlung per Überweisung gilt eine Schonfrist von drei Tagen, maßgeblich ist der Eingang beim Finanzamt (§ 240 Abs. 3 AO). Für die Abgabe der Anmeldung gibt es keine Schonfrist. Danach 1 % Säumniszuschlag je angefangenem Monat, gerechnet auf den auf volle 50 € abgerundeten Betrag. Mit einem SEPA-Lastschriftmandat zieht das Finanzamt pünktlich selbst ein.
 ```
 
 ```yaml schwarm:frist
 id: lohnsteuerbescheinigung
 was: Elektronische Lohnsteuerbescheinigung für das abgelaufene Jahr übermitteln
-stichtag: 28.02. des Folgejahres
-quellen: [estg-41b]
+stichtag: 28.02. des Folgejahres, am Wochenende der nächste Werktag
+quellen: [estg-41b, ao-108]
 folge: Ohne Bescheinigung fehlen dem Finanzamt die Lohndaten für deine Einkommensteuererklärung. Verspätung kann ein Zwangs- oder Bußgeld nach sich ziehen.
 ```
 
