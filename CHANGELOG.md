@@ -9,7 +9,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 ### Hinzugefügt
 
 - Skill `schwarm` 0.2.0: echte Fälle beisteuern mit `melden ergebnis` (Vorjahresprobe ohne Beträge) und `melden ablauf` (verfremdeter Ablauf), Stufe 1 und 2 nach Entscheidung 0013. Neues Werkzeug `werkzeuge/beitrag_pruefen.py` prüft Format, Zustimmung und Verfremdung, das Skript warnt vor Beträgen nah am echten Wert. Vor der Zustimmung prüft `melden <datei>` nur den Entwurf und öffnet nichts, genaue Tage fallen auch ohne Jahr auf (beides nach Tests mit Gemma 4 26B).
-- Konzept „Kleine und lokale Modelle“: zwei Modellklassen als Maßstab (26 bis 27 und 9 bis 12 Milliarden Parameter) und Zwischenstand der Tests (30.12.2026).
+- Konzept „Kleine und lokale Modelle“: zwei Modellklassen als Maßstab (26 bis 27 und 9 bis 12 Milliarden Parameter) und Ergebnisse der Tests mit Qwen 3.8 27B, Gemma 4 26B und Qwen 3.5 9B (30.12.2026).
 - Regel für neue Versionen im Konzept „Skills und Andocken“: Korrekturen sofort, Funktionen gebündelt.
 - Skill `schwarm` 0.2.0: Meldungen ans Projekt mit `melden` (Stolperstein, Fehler). Der Agent schreibt den Text, das Skript prüft auf Kennnummern und Werte aus der eigenen Akte und öffnet das ausgefüllte GitHub-Formular, abschicken muss der Mensch. Dazu Issue-Vorlagen für beide Arten und ein Hinweis, wenn der Skill selbst veraltet ist.
 - Prototyp des Skills [`schwarm`](skills/schwarm/SKILL.md) für Anwender (29.12.2026): Module finden, laden, prüfen und rechnen über ein Startskript, dazu `werkzeuge/paket_bauen.py` für Paket und Statusdatei. Anleitung in [INSTALLATION.md](INSTALLATION.md), erste Testversion 0.1.0. Akte und Lohnkonto vermerken bei einem Paket die Versionsnummer statt des Commits, `modul.yaml` kennt `nicht_fuer`.
@@ -80,6 +80,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Behoben
 
+- Fallprüfung (`regeln_fuer_fall.py`, betrifft auch 0.1.0): `true` und `false` gelten als ja und nein. Bisher wies `false` einen passenden Fall ab. Eine Antwort außerhalb der erlaubten Werte zählt als offen und wird gemeldet, unlesbare Angaben geben eine Meldung statt eines Absturzes.
+- `beitrag_pruefen.py` lehnt Beträge im Begleittext eines Ergebnisses ab.
 - Lizenztext von LstGen beim erzeugten Lohnsteuer-Rechner beigelegt (`werkzeuge/pap/THIRD-PARTY.md`), Lizenzangabe des BMF zum PAP ergänzt.
 
 ## [0.1.0] 2026-11-30

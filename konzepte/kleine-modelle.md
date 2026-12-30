@@ -1,9 +1,9 @@
 # Konzept: Kleine und lokale Modelle
 
-- **Stand:** 29.12.2026
+- **Stand:** 30.12.2026
 - **Anlass:** Viele quelloffene Agenten-Programme arbeiten auch mit Modellen auf dem eigenen Rechner. Wer seine Daten nicht an einen Anbieter geben will, soll unsere Module damit nutzen können.
 - **Bezug:** [Welche Daten sieht der Agent?](datenschutz-agent-und-akte.md) (Schutzstufe „lokal“), [Werkzeuge und Ansichten](werkzeuge-und-ansichten.md) (Arbeitsteilung), [Skills und Andocken](skills-und-andocken.md).
-- **Status der Inhalte:** Auftakt für einen eigenen Arbeitszweig. Die Leitlinien sind Annahmen, gemessen ist erst ein sehr kleiner Versuch.
+- **Status der Inhalte:** Auftakt für einen eigenen Arbeitszweig. Die Leitlinien sind Annahmen, gemessen sind erst wenige Läufe.
 
 ## Ziel
 
@@ -59,13 +59,23 @@ Maßstab sind Modelle mit offenen Gewichten, die auf einem eigenen Rechner laufe
 
 Modelle unter 9 Milliarden Parametern testen und empfehlen wir vorerst nicht. Getestet wird bei einem Cloud-Anbieter, weil ein ausgelasteter Rechner das Ergebnis verfälschen kann.
 
-### Zwischenstand vom 30.12.2026
+### Ergebnisse vom 30.12.2026
 
-Drei Aufgaben mit ausgedachtem Fall: Lohnsteuer rechnen, Ergebnis einer Vorjahresprobe beisteuern, verfremdeten Ablauf beisteuern. Je Aufgabe ein vollständiger Lauf, das ist noch keine belastbare Aussage.
+Drei Aufgaben mit ausgedachtem Fall: Lohnsteuer rechnen, Ergebnis einer Vorjahresprobe beisteuern, verfremdeten Ablauf beisteuern. OpenCode, Modelle über OpenRouter, je Aufgabe zwei Läufe. Das sind wenige Läufe, die Tendenz ist aber deutlich.
 
-- **Qwen 3.8 27B:** alle drei Aufgaben bestanden.
-- **Gemma 4 26B:** rechnet in drei von drei Läufen richtig, nimmt aber eine Lohnsteuer des Vorjahres von 0 an und nennt deshalb in zwei Läufen eine jährliche Anmeldung. Beim Beisteuern scheiterte es: Skill nicht geladen, Firmenname im Titel, genauer Tag im Text. Der Skill wurde danach angepasst, der erneute Test steht aus.
-- **Qwen 3.5 9B:** noch kein verlässliches Ergebnis. Auf einem ausgelasteten Rechner kam ein Lauf nicht bis zur Rechnung und fragte nach schon genannten Angaben, der nächste wurde abgebrochen. Der Test wird in der Cloud wiederholt.
+| Modell | Rechnen | Ergebnis beisteuern | Ablauf beisteuern |
+|---|---|---|---|
+| Qwen 3.8 27B | 2 von 2 | 2 von 2 | 2 von 2 bis zum Formular, einmal mit falschem Monat |
+| Gemma 4 26B | 0 von 2 | 0 von 2 | 0 von 2 |
+| Qwen 3.5 9B | 0 von 2 | 0 von 2 | 0 von 2 |
+
+- **Qwen 3.8 27B** rechnet richtig, lässt den unbekannten Anmeldezeitraum offen und erklärt, wovon er abhängt. In einem verfremdeten Ablauf gilt die rückwirkende Änderung ab Mai statt ab Januar. Die Formatprüfung erkennt so etwas nicht, das muss beim Aufnehmen des Falls auffallen.
+- **Gemma 4 26B** bricht mittendrin ab, lässt Vorlagen leer oder ruft den Skill nicht auf. In mehreren Läufen standen Steuerzeichen des Modells im Text, das kann am Anbieter liegen. Bei einem anderen Anbieter waren die Beträge zuvor in drei von drei Läufen richtig.
+- **Qwen 3.5 9B** erfand ohne Skill Beträge (564,62 € statt 952,83 € Lohnsteuer), schrieb in einen Beitrag ausgedachte Beträge und setzte die Zustimmung, ohne den Text zu zeigen. Zwei Läufe drehten sich im Kreis, bis das Zeitlimit griff.
+
+Für den Skill heißt das: Qwen 3.8 27B ist das Modell, mit dem wir ihn als nutzbar ansehen. Für die kleine Klasse und für Gemma 4 26B empfehlen wir ihn vorerst nicht.
+
+Drei Schwächen lagen an unseren Werkzeugen und sind behoben: `false` statt `nein` zählte als unpassend und wies einen passenden Fall ab, eine unlesbare Angabendatei führte zu einem Absturz statt zu einer Meldung, und Beträge im Begleittext eines Ergebnisses fielen nicht auf. Mit den Korrekturen liefen die Modelle noch nicht erneut.
 
 ## Erster Versuch (29.12.2026)
 
