@@ -6,6 +6,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- Beiträge setzen vorerst ein GitHub-Konto voraus, der Weg über die Modulpatin ruht (Nachtrag in Entscheidung 0013, 30.12.2026). Eine Projekt-E-Mail steht als spätere Aufgabe in der Roadmap.
+
 ## [0.2.0] 2026-12-30
 
 Zweite Testversion für Anwender. Die Liste enthält auch, was schon in der ersten Testversion v0.1.0 vom 29.12.2026 steckte.

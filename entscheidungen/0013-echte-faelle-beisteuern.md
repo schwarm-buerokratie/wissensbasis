@@ -97,6 +97,10 @@ Der Skill `schwarm` bereitet ab 0.2.0 Stufe 1 (`melden ergebnis`) und Stufe 2 (`
 
 Aus der Erfahrung mit dem ersten Fall prüft das Skript außerdem, ob ein ersetzter Betrag weniger als 5 % vom Wert desselben Felds in der Akte entfernt ist.
 
+## Nachtrag: vorerst nur mit GitHub-Konto (30.12.2026)
+
+Wer etwas beisteuert, braucht vorerst ein GitHub-Konto und reicht selbst ein. Der Weg über die Patin (Abschnitt 5 und [0007](0007-abdeckung-aus-echten-faellen.md) Abschnitt 4) ruht, weil es keine Kontaktadresse dafür gibt. Eine eigene E-Mail-Adresse folgt, wenn das Projekt gefördert wird oder deutlich wächst. Wer nicht mit dem GitHub-Namen neben dem Fall stehen will, teilt ihn bis dahin nicht.
+
 ## Nicht entschieden
 
 - Ob ein verfremdetes Szenario ein ausgedachtes mit gleichen Klassen ersetzt oder daneben steht.

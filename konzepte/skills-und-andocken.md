@@ -114,7 +114,7 @@ Zum Start werden nur Agenten-Programme unterstützt, die Skripte lokal ausführe
 
 - Welche Freigaben verlangen die Agenten-Programme für Download, Start und Schreiben in die Akte?
 - Eine Prüfsumme erkennt beschädigte Downloads, aber kein übernommenes GitHub-Konto. Brauchen wir Signaturen?
-- Wie erreicht jemand ohne GitHub-Konto die Modulpatin?
+- Projekt-E-Mail für Menschen ohne GitHub-Konto: zurückgestellt (30.12.2026), siehe [Roadmap](../ROADMAP.md#später-wenn-das-projekt-wächst). Bis dahin setzt jeder Beitrag ein GitHub-Konto voraus.
 - Wo liegt die Statusdatei, und wer gibt Versionen und Warnungen frei?
 
 ## Technischer Aufbau
@@ -234,7 +234,7 @@ Mira ist ausgedacht. Sie hat eine UG, ist alleinige Gesellschafterin und Geschä
 | **2. Passt der Fall?** | Der Agent sagt, dass alles im Chat beim Anbieter des Sprachmodells ankommt und er noch keine Namen oder Nummern braucht. Dann stellt er die Fragen aus „Passt der Fall?“. | nichts, sie antwortet nur |
 | **3. Akte anlegen** | Der Fall passt, erst jetzt gibt es etwas zu speichern. Die Antworten aus Schritt 2 werden übernommen. | Speicherort und Schutzstufe |
 | **4. Vorjahresprobe** | Der Agent bietet an, alte Abrechnungen lokal nachzurechnen. | Probe machen? |
-| **5. Erster Beitrag** | Die Probe stimmt. Der Agent fragt, ob das Ergebnis ohne Beträge ins Projekt zurückfließen darf. | Teilen? Selbst oder über die Patin? |
+| **5. Erster Beitrag** | Die Probe stimmt. Der Agent fragt, ob das Ergebnis ohne Beträge ins Projekt zurückfließen darf. | Teilen? (mit GitHub-Konto) |
 | **6. Erster Monat** | Angaben sammeln, rechnen, Werte prüfen. Mira überträgt sie selbst in Mein ELSTER. | Stimmen die Werte? Absenden |
 | **7. Sichern** | In der Akte liegen jetzt Belege, die aufbewahrt werden müssen. | Sicherungsort |
 | **8. Folgemonate** | Der Agent erkennt die Akte wieder und fragt nur nach Änderungen. | nur bei Änderungen oder neuer Version |

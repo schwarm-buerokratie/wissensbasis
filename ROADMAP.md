@@ -46,6 +46,12 @@ Den Aufbau der Community leitet Etienne Petermann.
 | Februar 2028 | Verpackungsregister und Kinderzuschlag, erste Vorgänge von außen |
 | März 2028 | Anbindung an verbreitete Chat-Anwendungen, Trägermodell beschlossen |
 
+### Später, wenn das Projekt wächst
+
+Ohne festen Termin. Anlass ist eine bewilligte Förderung oder deutlich mehr Beteiligung.
+
+- [ ] eigene E-Mail-Adresse für das Projekt, damit auch Menschen ohne GitHub-Konto Fehler melden und Fälle beisteuern können. Dazu gehört, wer sie liest und wie lange Nachrichten aufbewahrt werden.
+
 ### Danach
 
 - jeder neue Vorgang kommt aus der Community, bis hin zur Dokumentation in der Landwirtschaft

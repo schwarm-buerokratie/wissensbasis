@@ -16,7 +16,7 @@ Das Projekt steht am Anfang. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module
 - **Echte Fälle beisteuern.** Du hast alte Lohnabrechnungen oder andere Unterlagen zu einem Vorgang? Dann kann dein Agent ein Modul damit prüfen, lokal bei dir. Meist musst du dafür gar nichts teilen, nur gefundene Fehler melden (siehe unten).
 - **Sprachmodelle testen.** Du nutzt ein anderes Modell oder betreibst eines auf deinem Rechner? Sag uns, wie es mit dem Modul zurechtkommt. Was wir schon wissen, steht unter [Welches Sprachmodell?](MODELLE.md)
 
-Der einfachste Weg ist ein [Issue](../../issues/new/choose). Formlos in Stichpunkten reicht völlig. Bitte ohne Personendaten.
+Für alle Beiträge brauchst du vorerst ein kostenloses [GitHub-Konto](https://github.com/signup). Der einfachste Weg ist ein [Issue](../../issues/new/choose). Formlos in Stichpunkten reicht völlig. Bitte ohne Personendaten.
 
 ## Echte Fälle beisteuern
 
@@ -28,7 +28,7 @@ Ausgedachte Testfälle zeigen, ob ein Modul in sich stimmt. Ob es so rechnet wie
 | 1. Ergebnis zurück | dazu, welche Art von Fall gestimmt hat, ohne Beträge |
 | 2. Verfremdeter Ablauf | den Ablauf deines Falls, mit ersetzten Werten |
 
-Namen, Kennnummern und echte Beträge stehen nie im Repository. Dein Agent sagt dir vorher, welches Restrisiko bleibt, und zeigt dir den Text, bevor etwas rausgeht. Wenn dein GitHub-Name nicht neben dem Beitrag stehen soll, reicht ihn die Modulpatin für dich ein.
+Namen, Kennnummern und echte Beträge stehen nie im Repository. Dein Agent sagt dir vorher, welches Restrisiko bleibt, und zeigt dir den Text, bevor etwas rausgeht. Dein GitHub-Name steht öffentlich neben dem Beitrag. Möchtest du das nicht, behalt den Fall für dich. Einen anderen Weg gibt es vorerst nicht.
 
 Mit dem Skill `schwarm` (ab 0.2.0) bereitet dein Agent Stufe 1 und 2 vor und öffnet das ausgefüllte Formular. Wer einen eingereichten Fall übernimmt, speichert den Block in einer Datei und prüft ihn mit `uv run werkzeuge/beitrag_pruefen.py module/<id> <datei.md>`. Bei einem Ablauf ergänzt das Projekt danach die erwarteten Beträge und lässt ihn mit `werkzeuge/szenarien.py` laufen.
 

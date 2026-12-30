@@ -58,6 +58,8 @@ Ein Pull Request trägt den Namen der Person, die ihn stellt. Zusammen mit den M
 | Die Person reicht selbst ein | Ihr GitHub-Name steht neben den Merkmalen |
 | Die Person schickt den Vorschlag an die Patin oder ein Mitglied des Kernteams, die ihn einreichen | Nur die einreichende Person ist sichtbar, nicht die Herkunft |
 
+*Seit 30.12.2026 ruht der zweite Weg, siehe [Nachtrag in 0013](0013-echte-faelle-beisteuern.md#nachtrag-vorerst-nur-mit-github-konto-30122026).*
+
 Der Agent nennt beide Wege, bevor die Person zustimmt. Wer über Dritte einreicht, schickt nur die Datei `abdeckung-vorschlag.yaml`, keine Teile der Akte.
 
 ### 5. Ein Fall reicht, die Zahl wird gezeigt

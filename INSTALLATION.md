@@ -94,6 +94,6 @@ Zum Entfernen löschst du den Ordner `schwarm` im Skill-Ordner und die geladenen
 
 Etwas hakt oder ist unverständlich? Sag deinem Agenten: „Melde das der Schwarm-Bürokratie.“ Er schreibt den Text ohne Personendaten und zeigt ihn dir. Nach deinem Ja prüft ihn das Skript auf Kennnummern und Angaben aus deiner Akte und öffnet das ausgefüllte Formular bei GitHub. Abschicken klickst du selbst, dafür brauchst du ein GitHub-Konto. Dein GitHub-Name steht dann öffentlich neben der Meldung.
 
-Auch ein echter Fall hilft, etwa wenn du alte Abrechnungen nachgerechnet hast: „Ich möchte meinen Fall beisteuern.“ Geteilt wird das Ergebnis ohne Beträge oder der Ablauf mit ersetzten Beträgen, du siehst den Text vorher. Welche Stufen es gibt, steht in [CONTRIBUTING.md](CONTRIBUTING.md#echte-fälle-beisteuern).
+Auch ein echter Fall hilft, etwa wenn du alte Abrechnungen nachgerechnet hast: „Ich möchte meinen Fall beisteuern.“ Geteilt wird das Ergebnis ohne Beträge oder der Ablauf mit ersetzten Beträgen, du siehst den Text vorher. Auch dafür brauchst du ein GitHub-Konto. Welche Stufen es gibt, steht in [CONTRIBUTING.md](CONTRIBUTING.md#echte-fälle-beisteuern).
 
 Du kannst auch direkt ein [Issue](https://github.com/schwarm-buerokratie/wissensbasis/issues/new/choose) schreiben, bitte ohne Namen, Kennnummern und echte Beträge.
