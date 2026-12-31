@@ -6,8 +6,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+
+- Verhaltenskodex nach dem Contributor Covenant 2.1, mit Verweis auf das Manifest (31.12.2026).
+
 ### Geändert
 
+- Lohnmodul, Lücke `sonstiger-bezug-ungeprueft`: Ein echter Fall mit Tantieme stimmt mit den Regeln überein, dort fiel aber keine Lohnsteuer an (31.12.2026).
 - Roadmap trennt, was vor einer Förderung entsteht und was erst die Förderung hinzufügt (31.12.2026). README: Stand als Testversion 0.2.0, Modulformat als erster Entwurf mit stabiler Fassung im Juni 2027. Versionen 0.x gelten als Beta, stabiler Betrieb ab Version 1.0 im November 2027.
 - Modelltests laufen vorerst nur mit Claude Code (30.12.2026). `lauf_begrenzen.py` liest auch dessen Protokoll und bricht ab, wenn es keinen Schritt erkennt. Claude Haiku 5.5 getestet, Ergebnisse in MODELLE.md.
 - Beiträge setzen vorerst ein GitHub-Konto voraus, der Weg über die Modulpatin ruht (Nachtrag in Entscheidung 0013, 30.12.2026). Eine Projekt-E-Mail steht als spätere Aufgabe in der Roadmap.

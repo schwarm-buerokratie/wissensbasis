@@ -91,7 +91,7 @@ folge: Das Jahr des Wechsels bleibt beim Steuerbüro oder Lohnprogramm, das Modu
 id: sonstiger-bezug-ungeprueft
 art: vermutet
 wann: tantieme == ja
-was: Den sonstigen Bezug rechnet der Rechner nach dem amtlichen Programmablaufplan. Geprüft ist er an zwei erfundenen Rechenfällen gegen die BMF-Testschnittstelle, noch nicht an einer echten Abrechnung. Ohne Angabe nimmt er als voraussichtlichen Jahresarbeitslohn das Zwölffache des Monatslohns. Die Vorjahresprobe berücksichtigt sonstige Bezüge nicht.
+was: Den sonstigen Bezug rechnet der Rechner nach dem amtlichen Programmablaufplan. Geprüft ist er an zwei erfundenen Rechenfällen gegen die BMF-Testschnittstelle. Ein echter Fall, eine Tantieme als sonstiger Bezug in der Januarabrechnung, stimmt mit den Regeln des Moduls überein. Dort fiel aber keine Lohnsteuer an, weil der Jahresarbeitslohn unter dem Grundfreibetrag blieb. Eine echte Abrechnung mit Steuer auf die Tantieme fehlt noch. Ohne Angabe nimmt er als voraussichtlichen Jahresarbeitslohn das Zwölffache des Monatslohns. Die Vorjahresprobe berücksichtigt sonstige Bezüge nicht.
 folge: Ändert sich das Gehalt im Jahr oder begann die Beschäftigung im Lauf des Jahres, `jahresarbeitslohn` angeben. Die erste Abrechnung mit Tantieme als nicht an einem echten Fall geprüft kennzeichnen.
 ```
 
