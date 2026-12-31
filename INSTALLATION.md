@@ -76,7 +76,7 @@ Der Agent lädt das Modul, prüft, ob es zu deinem Fall passt, und rechnet auf d
 
 ## Gut zu wissen
 
-- **Deine Daten.** Der Rechner läuft lokal. Was du in den Chat schreibst und was der Agent liest, geht aber an den Anbieter deines Sprachmodells, außer du nutzt ein lokales Modell.
+- **Deine Daten.** Das Berechnungstool läuft lokal. Was du in den Chat schreibst und was der Agent liest, geht aber an den Anbieter deines Sprachmodells, außer du nutzt ein lokales Modell.
 - **Freigaben.** Lass dein Programm vor Befehlen nachfragen und lies, was es ausführen will. Ein Agent ohne Rückfragen kann mehr sehen als deine Akte, auch Zugangsdaten auf deinem Rechner.
 - **Codex** sperrt Netz und fremde Ordner. Gib den Abruf und das Schreiben frei, wenn es fragt.
 - **Kleine Modelle** mit 4 und 9 Milliarden Parametern haben in unseren Tests Beträge erfunden. Es zählen nur Beträge, die das Skript ausgegeben hat.

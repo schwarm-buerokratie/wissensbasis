@@ -1,6 +1,6 @@
 # Lohnsteuer-Anmeldung für den eigenen Geschäftsführer
 
-*Reifegrad 1, Entwurf. Regeln mit Testfällen und ein Rechner nach dem amtlichen Programmablaufplan sind da, an einem echten Jahresverlauf 2026 einer Kanzlei-Abrechnung auf den Cent nachgeprüft. Reifegrad 2 ist erreicht, sobald die erste echte Anmeldung damit vorbereitet ist (geplant für den Anmeldezeitraum Januar 2027). Ohne Fachbegleitung. Keine Steuerberatung.*
+*Reifegrad 1, Entwurf. Regeln mit Testfällen und ein Berechnungstool nach dem amtlichen Programmablaufplan sind da, an einem echten Jahresverlauf 2026 einer Kanzlei-Abrechnung auf den Cent nachgeprüft. Reifegrad 2 ist erreicht, sobald die erste echte Anmeldung damit vorbereitet ist (geplant für den Anmeldezeitraum Januar 2027). Ohne Fachbegleitung. Keine Steuerberatung.*
 
 Modulpate: [@jakobwowy](https://github.com/jakobwowy) · Diskussion und Fortschritt: [Discussion #2](https://github.com/schwarm-buerokratie/wissensbasis/discussions/2)
 
@@ -32,4 +32,4 @@ Dazu gehören die [Fristen und Nachweise](fristen-nachweise.md), die [Stolperste
 
 Wie du das Modul mit deinem Agenten benutzt, steht in der [Installation](https://github.com/schwarm-buerokratie/wissensbasis/blob/main/INSTALLATION.md). Einen ausgedachten Fall zum Ausprobieren findest du dort auch.
 
-Vor dem Wechsel das Vorjahr nachrechnen (Vorjahresprobe): Die Werte des Rechners neben die Abrechnungen und Anmeldungen des Steuerbüros legen. So siehst du, ob das Modul deinen Fall richtig rechnet und ob es Besonderheiten gibt, die es noch nicht kennt. Stimmt alles oder ist jede Abweichung erklärt, die nächste Anmeldung selbst abgeben und das Lohnmandat danach kündigen.
+Vor dem Wechsel das Vorjahr nachrechnen (Vorjahresprobe): Die Werte des Berechnungstools neben die Abrechnungen und Anmeldungen des Steuerbüros legen. So siehst du, ob das Modul deinen Fall richtig rechnet und ob es Besonderheiten gibt, die es noch nicht kennt. Stimmt alles oder ist jede Abweichung erklärt, die nächste Anmeldung selbst abgeben und das Lohnmandat danach kündigen.
