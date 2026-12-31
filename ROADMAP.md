@@ -6,6 +6,8 @@
 
 Wir arbeiten schon vor einer Förderung weiter. Der Lohnsteuer-Anmeldung liegt ein eigener Bedarf zugrunde, und ob ein Format trägt, zeigt sich erst an einem echten Vorgang. Diese Arbeit ist unbezahlt. Gefördert würde ab Juni 2027 der nächste Schritt: von einem einzelnen Vorgang zu einem Kern, auf dem viele Vorgänge entstehen, gebaut und gepflegt von vielen Beitragenden.
 
+Bis dahin ist alles Beta. Die Versionen 0.x sind nutzbar, und es kann vorher schon viel umgesetzt sein. Format, Werkzeuge und Schnittstellen dürfen sich aber noch ändern, ohne dass alte Fassungen weiter gepflegt werden, und jedes Ergebnis prüfst du selbst. Mit der Version 1.0 im November 2027 geht das Projekt in einen stabilen Betrieb über: Das Format ist festgelegt, Änderungen kommen mit Versionsnummer und Vorlauf, Wächter melden Änderungen an Gesetzen und Formularen, und jeder Vorgang hat eine Patin oder einen Paten. Wie erprobt ein einzelnes Modul ist, zeigt daneben weiter sein [Reifegrad](KONZEPT.md#reifegrade).
+
 | Bereich | Schon da (Stand Dezember 2026) | Was die Förderung hinzufügt |
 |---|---|---|
 | Modulformat | erster Entwurf, 14 schriftliche Entscheidungen, erprobt an einer Meldung für Unternehmen | stabile Fassung, erprobt an Anträgen mit Nachweisen, Formularen je Bundesland und Berechnung über GETTSIM |
