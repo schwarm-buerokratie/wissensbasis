@@ -2,7 +2,7 @@
 
 *Vom Wunsch bis zum erprobten Modul: wer was tut, wer entscheidet und was passiert, wenn es stockt. Stand: Entwurf, Dezember 2026. Die Regeln zu Fristen und paralleler Arbeit sind vorläufig und werden nach den ersten Fällen überprüft.*
 
-> **Beta bis Juni 2027.** Modulformat und Regeln für das gemeinsame Bauen sind noch Entwurf, veröffentlicht werden sie im Juni 2027. Bis dahin nehmen wir nur wenige Patenschaften an, in enger Absprache mit Jakob Wowy. Wer jetzt ein Modul übernimmt, baut mit, während sich das Format noch ändert, zieht Änderungen im eigenen Modul nach und meldet zurück, wo Format und Skill nicht passen. Interesse an einer Patenschaft oder an Mitarbeit kannst du jederzeit unter einem Modulwunsch eintragen.
+> **Erste Patenschaften bis Juni 2027.** Modulformat und Regeln für das gemeinsame Bauen sind noch Entwurf, veröffentlicht werden sie im Juni 2027 (zur Beta bis Version 1.0 siehe [Roadmap](ROADMAP.md)). Bis dahin nehmen wir nur wenige Patenschaften an, in enger Absprache mit Jakob Wowy. Wer jetzt ein Modul übernimmt, baut mit, während sich das Format noch ändert, zieht Änderungen im eigenen Modul nach und meldet zurück, wo Format und Skill nicht passen. Interesse an einer Patenschaft oder an Mitarbeit kannst du jederzeit unter einem Modulwunsch eintragen.
 
 Forken und für dich entwickeln darfst du jederzeit, dafür brauchst du niemanden zu fragen. Dieses Dokument beschreibt den gemeinsamen Weg im Hauptrepository: Wir stimmen ab, welche Module entstehen, wer sie verantwortet und wie andere mitmachen.
 
