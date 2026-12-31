@@ -2,6 +2,17 @@
 
 *Stand: Entwurf, Dezember 2026. Der Aufbau hängt an einer Förderung beim Prototype Fund, über die im Frühjahr 2027 entschieden wird. Ohne Förderung geht es weiter, nur langsamer.*
 
+## Vor der Förderung und mit ihr
+
+Wir arbeiten schon vor einer Förderung weiter. Der Lohnsteuer-Anmeldung liegt ein eigener Bedarf zugrunde, und ob ein Format trägt, zeigt sich erst an einem echten Vorgang. Diese Arbeit ist unbezahlt. Gefördert würde ab Juni 2027 der nächste Schritt: von einem einzelnen Vorgang zu einem Kern, auf dem viele Vorgänge entstehen, gebaut und gepflegt von vielen Beitragenden.
+
+| Bereich | Schon da (Stand Dezember 2026) | Was die Förderung hinzufügt |
+|---|---|---|
+| Modulformat | erster Entwurf, 14 schriftliche Entscheidungen, erprobt an einer Meldung für Unternehmen | stabile Fassung, erprobt an Anträgen mit Nachweisen, Formularen je Bundesland und Berechnung über GETTSIM |
+| Vorgänge | Lohnsteuer-Anmeldung für Geschäftsführer der eigenen GmbH oder UG, Testversion 0.2.0 | Elterngeld, Wohngeld und Künstlersozialabgabe für deutlich größere Gruppen, mit Fachpartnern geprüft |
+| Werkzeuge | Prüfskript, Herkunft jeder Zahl bis zur Quelle, Szenarien als Testfälle, Skill `schwarm` | gemeinsamer Kern für alle Module, MCP-Server, Formularkatalog für 16 Bundesländer, Wächter für Gesetze und Formulare |
+| Beiträge | Meldungen und echte Fälle über den Skill vorbereiten, Prüfung vor dem Absenden | Beitragsweg mit Prüf-Agent und Patenschaften, Beratungsstellen als Partner, Version 1.0 an echten Fällen geprüft |
+
 ## Warum diese drei Vorgänge zuerst
 
 | Vorgang | Für wen | Art | Rolle |

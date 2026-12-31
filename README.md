@@ -2,7 +2,7 @@
 
 Hier entsteht das Schwarmwissen über Verwaltungsvorgänge: je Vorgang ein Modul, das beschreibt, wer betroffen ist, was zusteht oder zu tun ist, welches Formular wo gilt und auf welcher Rechtsgrundlage. KI-Agenten lesen diese Module und begleiten damit Menschen und Unternehmen sicher durch Anträge und Meldungen. Der Agent erklärt, rechnet, prüft und füllt vor, die Person entscheidet und reicht selbst ein.
 
-> **Stand:** Konzeptphase. Eine Förderung beim Prototype Fund ist beantragt. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/), gibt es als Entwurf. Es ist vor der eigentlichen Planung entstanden, aus einem echten eigenen Fall: Die Lohnbuchhaltung der eigenen Firma sollte ohne Steuerbüro laufen. Du kannst es mit deinem eigenen Agenten ausprobieren: [Installation](INSTALLATION.md). Vieles andere hier beschreibt noch den Plan.
+> **Stand:** Testversion 0.2.0. Eine Förderung beim Prototype Fund ist beantragt. Ein erstes Modul, die [Lohnsteuer-Anmeldung](module/lohnsteuer-anmeldung/), gibt es als Entwurf. Es ist vor der eigentlichen Planung entstanden, aus einem echten eigenen Fall: Die Lohnbuchhaltung der eigenen Firma sollte ohne Steuerbüro laufen. An ihm erproben wir Format, Prüfwerkzeuge und den Weg für Beiträge. Du kannst es mit deinem eigenen Agenten ausprobieren: [Installation](INSTALLATION.md). Was schon vor der Förderung entsteht und was erst die Förderung möglich macht, steht in der [Roadmap](ROADMAP.md#vor-der-förderung-und-mit-ihr).
 
 ## Womit du anfängst
 
@@ -26,7 +26,7 @@ Jeder Vorgang wird ein Modul aus Markdown-Dateien, versioniert in Git. Das Forma
 - **Ein Skill**, der dem Agenten den Ablauf erklärt und die Grenzen nennt: was er vorbereiten darf, wo er auf eine Beratungsstelle verweist.
 - **Testfälle** mit Musterhaushalten oder Musterbetrieben und dem erwarteten Ergebnis.
 
-Das Format wird im Juni 2027 veröffentlicht, zusammen mit einer Vorlage für neue Module.
+Einen ersten Entwurf des Formats gibt es ([Entscheidung 0001](entscheidungen/0001-modulformat-erster-entwurf.md)), dazu den Skill [`modul-bauen`](skills/modul-bauen/SKILL.md) für neue Module. Als stabile Fassung erscheint das Format im Juni 2027, wenn es auch an Anträgen mit Nachweisen und Formularen je Bundesland erprobt ist.
 
 ### Die ersten Vorgänge
 
